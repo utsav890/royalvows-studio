@@ -301,7 +301,7 @@ export function RoyalBurgundyWebsite({
   } as React.CSSProperties;
 
   const enabledSections = content.sections
-    .filter((s) => s.enabled && s.id !== 'moments')
+    .filter((s) => s.enabled)
     .map((s) => ({ id: s.id, label: s.label }));
 
   const bgAmbience = content.animations?.backgroundAmbience || 'subtle-glow';

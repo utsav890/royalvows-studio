@@ -38,11 +38,14 @@ import {
   PanelRightOpen,
   CheckCircle2,
   RotateCcw,
+  FileJson,
+  FolderPlus,
+  FileInput,
 } from 'lucide-react';
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
 import { useToast } from '@/components/Toast';
-import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS } from '@/website/defaults';
+import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, DEFAULT_SECTIONS } from '@/website/defaults';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import { getAllLayoutVariants } from '@/website/templates/layoutRegistry';
@@ -61,7 +64,7 @@ import type {
   WebsiteSectionMeta,
 } from '@/types';
 
-type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'theme' | 'animations' | 'music';
+type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'theme' | 'animations' | 'music' | 'templates';
 type MobilePane = 'editor' | 'preview' | 'properties';
 
 interface StudioSnapshot {
@@ -367,6 +370,7 @@ export function WebsiteStudioPage() {
     { id: 'theme', label: 'Theme & templates', icon: Palette },
     { id: 'animations', label: 'Animations', icon: Sparkles },
     { id: 'music', label: 'Music & media', icon: Music },
+    { id: 'templates', label: 'Template Manager', icon: FolderPlus },
   ];
 
   return (
@@ -980,60 +984,126 @@ export function WebsiteStudioPage() {
               )}
 
               {activeTab === 'sections' && (
-                <div className="space-y-2">
-                  {content.sections.map((sec, idx) => (
-                    <div
-                      key={sec.id}
-                      onClick={() => setSelectedSection(sec.id)}
-                      className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer ${selectedSection === sec.id
-                        ? 'border-burgundy-950 bg-burgundy-50'
-                        : 'border-champagne-200'
-                        }`}
-                    >
-                      <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={sec.enabled}
-                          onChange={(e) =>
-                            commitChange((s) => {
-                              const arr = [...s.content.sections];
-                              arr[idx] = { ...arr[idx], enabled: e.target.checked };
-                              return { ...s, content: { ...s.content, sections: arr } };
-                            })
-                          }
-                        />
-                        {sec.label}
-                      </label>
-                      <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          disabled={idx === 0}
-                          onClick={() =>
-                            commitChange((s) => {
-                              const arr = [...s.content.sections];
-                              [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
-                              return { ...s, content: { ...s.content, sections: arr } };
-                            })
-                          }
-                          className="p-1 rounded border disabled:opacity-40"
-                        >
-                          <ArrowUp className="w-3 h-3" />
-                        </button>
-                        <button
-                          disabled={idx === content.sections.length - 1}
-                          onClick={() =>
-                            commitChange((s) => {
-                              const arr = [...s.content.sections];
-                              [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
-                              return { ...s, content: { ...s.content, sections: arr } };
-                            })
-                          }
-                          className="p-1 rounded border disabled:opacity-40"
-                        >
-                          <ArrowDown className="w-3 h-3" />
-                        </button>
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    {content.sections.map((sec, idx) => (
+                      <div
+                        key={sec.id}
+                        onClick={() => setSelectedSection(sec.id)}
+                        className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer ${selectedSection === sec.id
+                          ? 'border-burgundy-950 bg-burgundy-50'
+                          : 'border-champagne-200'
+                          }`}
+                      >
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={sec.enabled}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) =>
+                              commitChange((s) => {
+                                const arr = [...s.content.sections];
+                                arr[idx] = { ...arr[idx], enabled: e.target.checked };
+                                return { ...s, content: { ...s.content, sections: arr } };
+                              })
+                            }
+                          />
+                          <input
+                            type="text"
+                            value={sec.label}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) =>
+                              commitChange((s) => {
+                                const arr = [...s.content.sections];
+                                arr[idx] = { ...arr[idx], label: e.target.value };
+                                return { ...s, content: { ...s.content, sections: arr } };
+                              })
+                            }
+                            className="w-full bg-transparent text-xs font-medium text-burgundy-950 focus:outline-none focus:bg-white focus:px-1.5 rounded"
+                          />
+                        </div>
+                        <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() =>
+                              commitChange((s) => {
+                                const arr = [...s.content.sections];
+                                [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+                                return { ...s, content: { ...s.content, sections: arr } };
+                              })
+                            }
+                            className="p-1 rounded border disabled:opacity-40"
+                            title="Move up"
+                          >
+                            <ArrowUp className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === content.sections.length - 1}
+                            onClick={() =>
+                              commitChange((s) => {
+                                const arr = [...s.content.sections];
+                                [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+                                return { ...s, content: { ...s.content, sections: arr } };
+                              })
+                            }
+                            className="p-1 rounded border disabled:opacity-40"
+                            title="Move down"
+                          >
+                            <ArrowDown className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  sections: s.content.sections.filter((_, i) => i !== idx),
+                                },
+                              }));
+                              if (selectedSection === sec.id) setSelectedSection(null);
+                            }}
+                            className="p-1 rounded border border-red-200 text-red-600 hover:bg-red-50"
+                            title="Remove section"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Add back removed sections / pages */}
+                  {DEFAULT_SECTIONS.filter((ds) => !content.sections.some((s) => s.id === ds.id)).length > 0 && (
+                    <div className="pt-3 border-t border-champagne-200 space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-champagne-600">
+                        Add Section / Page
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {DEFAULT_SECTIONS.filter((ds) => !content.sections.some((s) => s.id === ds.id)).map((ds) => (
+                          <button
+                            key={ds.id}
+                            type="button"
+                            onClick={() =>
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  sections: [...s.content.sections, { ...ds, enabled: true }],
+                                },
+                              }))
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-burgundy-50 text-burgundy-900 border border-burgundy-200 hover:bg-burgundy-100"
+                          >
+                            <Plus className="w-3 h-3" />
+                            {ds.label}
+                          </button>
+                        ))}
                       </div>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
 
@@ -1673,6 +1743,76 @@ export function WebsiteStudioPage() {
                   </button>
                 </div>
               )}
+
+              {activeTab === 'templates' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="label-field text-xs">Upload Template</label>
+                    <div className="border-2 border-dashed border-champagne-200 rounded-xl p-6 text-center">
+                      <FileJson className="w-8 h-8 mx-auto mb-2 text-champagne-400" />
+                      <p className="text-sm text-champagne-600 mb-3">Drag & drop or click to upload a template JSON file</p>
+                      <input
+                        type="file"
+                        accept=".json"
+                        className="hidden"
+                        id="template-upload"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const text = await file.text();
+                            const templateData = JSON.parse(text);
+                            // Validate template structure
+                            if (templateData.theme && templateData.content) {
+                              commitChange((s) => ({
+                                ...s,
+                                theme: { ...DEFAULT_ANIMATIONS, ...templateData.theme },
+                                content: { ...s.content, ...templateData.content },
+                              }));
+                              success('Template Loaded', 'Template has been loaded and is now editable');
+                            } else {
+                              toastError('Invalid Template', 'Template must have theme and content properties');
+                            }
+                          } catch {
+                            toastError('Invalid File', 'Could not parse JSON file');
+                          }
+                          e.target.value = '';
+                        }}
+                      />
+                      <label htmlFor="template-upload" className="btn-primary inline-flex items-center gap-2 mt-3 cursor-pointer">
+                        <Upload className="w-4 h-4" />
+                        Select Template File
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="label-field text-xs">Download Current Template</label>
+                    <button
+                      onClick={() => {
+                        const templateJson = JSON.stringify({ theme, content }, null, 2);
+                        const blob = new Blob([templateJson], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `template-${project.bride_name}-${project.groom_name}-${Date.now()}.json`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        success('Template Downloaded', 'Template saved as JSON file');
+                      }}
+                      className="btn-secondary w-full py-2 text-xs flex items-center justify-center gap-2"
+                    >
+                      <FileJson className="w-4 h-4" />
+                      Download as JSON
+                    </button>
+                  </div>
+                  <div className="p-3 rounded-xl bg-champagne-50 border border-champagne-100">
+                    <p className="text-xs font-medium text-burgundy-950 mb-1">Template Structure</p>
+                    <p className="text-[11px] text-champagne-600">
+                      Templates contain <code className="font-mono">theme</code> (colors, fonts, spacing) and <code className="font-mono">content</code> (text, images, events). Upload a JSON file with both properties to load a complete template.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </aside>
@@ -1823,6 +1963,37 @@ export function WebsiteStudioPage() {
                             onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, announcement: e.target.value } }))}
                           />
                         </div>
+                        <div className="pt-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-[11px] text-dark-brown-700">Hero Background Image</label>
+                            {content.heroBgUrl && (
+                              <button
+                                type="button"
+                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: '' } }))}
+                                className="text-[10px] text-red-600 hover:underline"
+                              >
+                                Reset
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="Image URL or upload below"
+                            value={content.heroBgUrl || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: e.target.value } }))}
+                          />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="block w-full text-[11px] text-champagne-700"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUrl = await optimizeImageToDataUrl(file, 1400);
+                              commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: dataUrl } }));
+                            }}
+                          />
+                        </div>
                       </>
                     )}
                     {selectedSection === 'couple' && (
@@ -1850,6 +2021,56 @@ export function WebsiteStudioPage() {
                             className="input-field py-1.5 text-xs"
                             value={content.blessingSubtitle}
                             onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
+                          />
+                        </div>
+                        <div className="pt-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-[11px] text-dark-brown-700">Groom Portrait</label>
+                            {content.groomPhotoUrl && (
+                              <button
+                                type="button"
+                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: '' } }))}
+                                className="text-[10px] text-red-600 hover:underline"
+                              >
+                                Reset
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="block w-full text-[11px] text-champagne-700"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUrl = await optimizeImageToDataUrl(file, 900);
+                              commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: dataUrl } }));
+                            }}
+                          />
+                        </div>
+                        <div className="pt-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-[11px] text-dark-brown-700">Bride Portrait</label>
+                            {content.bridePhotoUrl && (
+                              <button
+                                type="button"
+                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: '' } }))}
+                                className="text-[10px] text-red-600 hover:underline"
+                              >
+                                Reset
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="block w-full text-[11px] text-champagne-700"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUrl = await optimizeImageToDataUrl(file, 900);
+                              commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: dataUrl } }));
+                            }}
                           />
                         </div>
                       </>
@@ -1931,9 +2152,52 @@ export function WebsiteStudioPage() {
                       </>
                     )}
                     {selectedSection === 'events' && (
-                      <p className="text-[11px] text-champagne-600">
-                        Edit event titles, dates, times, venues, and photos in the <strong>Wedding events</strong> tab on the left.
-                      </p>
+                      <div className="space-y-2">
+                        <p className="text-[11px] text-champagne-600">
+                          Edit all events in the <strong>Wedding events</strong> tab on the left, or upload a featured ceremony photo below:
+                        </p>
+                        {content.events[0] && (
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between">
+                              <label className="block text-[11px] text-dark-brown-700">Featured Event Photo</label>
+                              {content.events[0].imageUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    commitChange((s) => ({
+                                      ...s,
+                                      content: {
+                                        ...s.content,
+                                        events: s.content.events.map((ev, i) => (i === 0 ? { ...ev, imageUrl: '' } : ev)),
+                                      },
+                                    }))
+                                  }
+                                  className="text-[10px] text-red-600 hover:underline"
+                                >
+                                  Reset
+                                </button>
+                              )}
+                            </div>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="block w-full text-[11px] text-champagne-700"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const dataUrl = await optimizeImageToDataUrl(file, 1200);
+                                commitChange((s) => ({
+                                  ...s,
+                                  content: {
+                                    ...s.content,
+                                    events: s.content.events.map((ev, i) => (i === 0 ? { ...ev, imageUrl: dataUrl } : ev)),
+                                  },
+                                }));
+                              }}
+                            />
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
 

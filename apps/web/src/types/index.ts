@@ -227,6 +227,7 @@ export interface WebsiteContentConfig {
   musicUrl?: string;
   musicTitle?: string;
   heroLocationLabel?: string;
+  heroBgUrl?: string;
   momentsTitle?: string;
   momentsSubtitle?: string;
   rsvpHeading?: string;

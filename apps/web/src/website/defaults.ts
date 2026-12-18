@@ -199,11 +199,12 @@ export const DEFAULT_SECTIONS: WebsiteSectionMeta[] = [
   { id: 'hero', label: 'Hero', enabled: true },
   { id: 'blessings', label: 'Blessings (श्री गणेशाय नमः)', enabled: true },
   { id: 'couple', label: 'Couple Introduction', enabled: true },
+  { id: 'moments', label: 'Our Moments', enabled: true },
   { id: 'events', label: 'Celebration Schedule', enabled: true },
   { id: 'venue', label: 'Venue & Location', enabled: true },
   { id: 'countdown', label: 'Countdown', enabled: true },
   { id: 'family', label: 'Family Invitation', enabled: true },
-  { id: 'footer', label: 'Footer', enabled: true },
+  { id: 'footer', label: 'Footer / RSVP', enabled: true },
 ];
 
 export const DEFAULT_MOMENTS = [
@@ -328,7 +329,7 @@ export function buildInitialWebsiteState(
       ...(project.content_config?.animations || {}),
     },
     sections: project.content_config?.sections?.length
-      ? project.content_config.sections.filter((s) => s.id !== 'moments')
+      ? project.content_config.sections
       : DEFAULT_SECTIONS,
     moments: project.content_config?.moments?.length
       ? project.content_config.moments

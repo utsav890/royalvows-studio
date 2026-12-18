@@ -659,6 +659,7 @@ export function buildZipArchive(
   };
 
   maybeExtractDataUrl('blessing', content.blessingImageUrl);
+  maybeExtractDataUrl('heroBg', content.heroBgUrl);
   maybeExtractDataUrl('bride', content.bridePhotoUrl);
   maybeExtractDataUrl('groom', content.groomPhotoUrl);
   maybeExtractDataUrl('couple', content.couplePhotoUrl);

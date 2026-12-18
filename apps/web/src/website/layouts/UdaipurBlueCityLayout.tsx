@@ -273,11 +273,12 @@ export function UdaipurBlueCityLayout({
 
   const groom = groomName(project);
   const bride = brideName(project);
+  const enabledSectionIds = content.sections.filter((s) => s.enabled).map((s) => s.id);
+  const sectionMap: Partial<Record<WebsiteSectionId, JSX.Element>> = {};
 
-  return (
-    <div className="w-full" style={{ backgroundColor: '#faf6ef', color: '#0f1c30', overflowX: 'clip' }}>
-      {/* 1. DUAL GOLDEN JHAROKHA ARCH COUPLE INTRO (STAGGERED REVEAL) */}
+  sectionMap.hero = (
       <section
+        key="hero"
         data-rv-section="hero"
         {...sectionClick('hero')}
         className={`relative rv-hero-vh min-h-[700px] sm:min-h-[820px] px-4 sm:px-8 pt-12 pb-20 text-center overflow-hidden flex flex-col justify-center ${sectionClick('hero').className || ''}`}
@@ -287,7 +288,7 @@ export function UdaipurBlueCityLayout({
       >
         {/* Hand-painted Udaipur Blue City watercolor courtyard background */}
         <img
-          src="/assets/templates/udaipur-courtyard-bg.jpg"
+          src={content.heroBgUrl || '/assets/templates/udaipur-courtyard-bg.jpg'}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
@@ -364,9 +365,11 @@ export function UdaipurBlueCityLayout({
           </div>
         </div>
       </section>
+  );
 
-      {/* 2. COUPLE NAMES & 2x2 ACTION PILL GRID */}
+  sectionMap.couple = (
       <section
+        key="couple"
         data-rv-section="couple"
         {...sectionClick('couple')}
         className={`relative px-6 py-16 sm:py-24 text-center rv-reveal ${doubleBorderClass} ${sectionClick('couple').className || ''}`}
@@ -443,9 +446,11 @@ export function UdaipurBlueCityLayout({
           <FloralVineBorder flip />
         </div>
       </section>
+  );
 
-      {/* 3. EVENT SPLIT SECTION (MANDAP / CEREMONY) */}
+  sectionMap.events = (
       <section
+        key="events"
         data-rv-section="events"
         {...sectionClick('events')}
         className={`w-full border-y rv-reveal ${sectionClick('events').className || ''}`}
@@ -528,9 +533,11 @@ export function UdaipurBlueCityLayout({
           </div>
         )}
       </section>
+  );
 
-      {/* 4. DARK NAVY POLAROID CAROUSEL ("OUR MOMENTS") */}
+  sectionMap.moments = (
       <section
+        key="moments"
         data-rv-section="moments"
         {...sectionClick('moments')}
         className={`relative px-4 sm:px-8 py-20 sm:py-28 text-center rv-reveal ${sectionClick('moments').className || ''}`}
@@ -644,9 +651,11 @@ export function UdaipurBlueCityLayout({
           </p>
         </div>
       </section>
+  );
 
-      {/* 5. VENUE & COUNTDOWN + FAMILY INVITATION */}
+  sectionMap.venue = (
       <section
+        key="venue"
         data-rv-section="venue"
         {...sectionClick('venue')}
         className={`px-6 py-16 sm:py-24 text-center rv-reveal ${doubleBorderClass} ${sectionClick('venue').className || ''}`}
@@ -684,9 +693,11 @@ export function UdaipurBlueCityLayout({
           </div>
         </div>
       </section>
+  );
 
-      {/* RSVP & FOOTER */}
+  sectionMap.footer = (
       <footer
+        key="footer"
         id="udaipur-rsvp"
         data-rv-section="footer"
         {...sectionClick('footer')}
@@ -769,6 +780,11 @@ export function UdaipurBlueCityLayout({
           </p>
         </div>
       </footer>
+  );
+
+  return (
+    <div className="w-full" style={{ backgroundColor: '#faf6ef', color: '#0f1c30', overflowX: 'clip' }}>
+      {enabledSectionIds.map((secId) => sectionMap[secId] || null)}
     </div>
   );
 }

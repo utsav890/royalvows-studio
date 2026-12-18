@@ -529,7 +529,7 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
             primary_ev_img = _load_template_img("udaipur-mandap-bg.jpg")
 
         courtyard_bg_css = "linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%)"
-        courtyard_ref = _load_template_img("udaipur-courtyard-bg.jpg")
+        courtyard_ref = _extract_image("heroBg", content.get("heroBgUrl")) or _load_template_img("udaipur-courtyard-bg.jpg")
         if courtyard_ref:
             courtyard_bg_css = (
                 f"linear-gradient(180deg, rgba(184,206,245,0.34) 0%, rgba(155,183,232,0.16) 52%, rgba(15,28,48,0.28) 100%), "

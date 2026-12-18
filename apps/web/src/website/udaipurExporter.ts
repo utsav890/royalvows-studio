@@ -35,6 +35,7 @@ export function generateUdaipurStandaloneHtml(
 
   const groomImg = resolveAsset('groom', content.groomPhotoUrl) || '/assets/templates/udaipur-groom-portrait.jpg';
   const brideImg = resolveAsset('bride', content.bridePhotoUrl) || '/assets/templates/udaipur-bride-portrait.jpg';
+  const heroBgImg = resolveAsset('heroBg', content.heroBgUrl) || '/assets/templates/udaipur-courtyard-bg.jpg';
 
   const moments = (content.moments && content.moments.length > 0 ? content.moments : DEFAULT_MOMENTS).map(
     (m, idx) => ({
@@ -170,7 +171,7 @@ export function generateUdaipurStandaloneHtml(
       background-color: #9bb7e8;
       background-image:
         linear-gradient(180deg, rgba(184, 206, 245, 0.34) 0%, rgba(155, 183, 232, 0.16) 52%, rgba(15, 28, 48, 0.28) 100%),
-        url('/assets/templates/udaipur-courtyard-bg.jpg');
+        url('${escapeHtml(heroBgImg)}');
       background-size: cover;
       background-position: center;
       padding: 48px 14px 72px;
