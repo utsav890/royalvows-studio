@@ -137,11 +137,11 @@ export function ClassicArchLayout({
               <div className="w-10 h-10 mx-auto mb-3 rounded-full flex items-center justify-center border" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(197,160,89,0.16)', color: theme.secondaryColor }}>
                 <span className="text-base" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif` }}>ॐ</span>
               </div>
-              <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] mb-3 opacity-90 max-w-[82%] mx-auto">{content.announcement}</p>
-              <h1 className="font-semibold leading-tight" style={{ ...headingStyle, color: '#FBF7F0', fontSize: 'clamp(2rem, 8vw, 3.25rem)', overflowWrap: 'anywhere' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
+              <p data-rv-drag="hero-announcement" className="text-[11px] sm:text-xs uppercase tracking-[0.2em] mb-3 opacity-90 max-w-[82%] mx-auto">{content.announcement}</p>
+              <h1 data-rv-drag="hero-names" className="font-semibold leading-tight" style={{ ...headingStyle, color: '#FBF7F0', fontSize: 'clamp(2rem, 8vw, 3.25rem)', overflowWrap: 'anywhere' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
               {renderDivider(theme, 'diamond')}
-              <p className="text-lg font-medium" style={{ ...headingStyle, color: theme.secondaryColor }}>{project.wedding_date || 'Date TBD'} {project.wedding_time ? `· ${project.wedding_time}` : ''}</p>
-              <p className="text-sm mt-1 opacity-90">{project.venue_name || 'Venue TBD'}</p>
+              <p data-rv-drag="hero-date" className="text-lg font-medium" style={{ ...headingStyle, color: theme.secondaryColor }}>{project.wedding_date || 'Date TBD'} {project.wedding_time ? `· ${project.wedding_time}` : ''}</p>
+              <p data-rv-drag="hero-venue" className="text-sm mt-1 opacity-90">{project.venue_name || 'Venue TBD'}</p>
             </div>
             <div className="relative z-10 mt-6 flex items-center gap-1 text-xs uppercase tracking-widest opacity-80" style={{ color: theme.secondaryColor }}><span>Scroll</span><ArrowDown className="w-3.5 h-3.5 animate-bounce" /></div>
           </section>

@@ -133,6 +133,7 @@ export function WebsiteStudioPage() {
 
   const [activeTab, setActiveTab] = useState<StudioTab>('wedding');
   const [selectedSection, setSelectedSection] = useState<WebsiteSectionId | null>('hero');
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [zoom, setZoom] = useState<number>(100);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -1923,6 +1924,20 @@ export function WebsiteStudioPage() {
               animFocus={animFocus}
               selectedSection={selectedSection}
               onSelectSection={(secId) => setSelectedSection(secId)}
+              selectedElementId={selectedElementId}
+              onSelectElement={(elId) => setSelectedElementId(elId)}
+              onUpdateElementPosition={(elId, pos) =>
+                commitChange((s) => ({
+                  ...s,
+                  content: {
+                    ...s.content,
+                    elementPositions: {
+                      ...(s.content.elementPositions || {}),
+                      [elId]: pos,
+                    },
+                  },
+                }))
+              }
             />
           </div>
         </section>
@@ -2053,6 +2068,79 @@ export function WebsiteStudioPage() {
                       Remove Page
                     </button>
                   </div>
+
+                  {/* Element Position (X, Y) + Reset Position */}
+                  {selectedElementId && (
+                    <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-blue-950 truncate">
+                          Element: {selectedElementId}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            commitChange((s) => {
+                              const next = { ...(s.content.elementPositions || {}) };
+                              delete next[selectedElementId];
+                              return { ...s, content: { ...s.content, elementPositions: next } };
+                            })
+                          }
+                          className="text-[11px] font-medium text-blue-700 hover:underline shrink-0"
+                        >
+                          Reset Position
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[10px] text-blue-900 mb-0.5">X (px)</label>
+                          <input
+                            type="number"
+                            className="input-field py-1 text-xs"
+                            value={content.elementPositions?.[selectedElementId]?.x ?? 0}
+                            onChange={(e) => {
+                              const x = Number(e.target.value) || 0;
+                              const y = content.elementPositions?.[selectedElementId]?.y ?? 0;
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  elementPositions: {
+                                    ...(s.content.elementPositions || {}),
+                                    [selectedElementId]: { x, y },
+                                  },
+                                },
+                              }));
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-blue-900 mb-0.5">Y (px)</label>
+                          <input
+                            type="number"
+                            className="input-field py-1 text-xs"
+                            value={content.elementPositions?.[selectedElementId]?.y ?? 0}
+                            onChange={(e) => {
+                              const y = Number(e.target.value) || 0;
+                              const x = content.elementPositions?.[selectedElementId]?.x ?? 0;
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  elementPositions: {
+                                    ...(s.content.elementPositions || {}),
+                                    [selectedElementId]: { x, y },
+                                  },
+                                },
+                              }));
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-blue-800/80">
+                        Drag on canvas or use Arrow keys (Shift = 10px) to nudge.
+                      </p>
+                    </div>
+                  )}
 
                   {/* Contextual Editable Text for Selected Section */}
                   <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2.5">

@@ -167,6 +167,23 @@
     backdrop-filter: blur(2px);
   }
 
+  [data-rv-edit-mode="1"] [data-rv-drag] {
+    cursor: grab;
+    touch-action: none;
+  }
+  [data-rv-edit-mode="1"] [data-rv-drag]:hover {
+    outline: 1.5px dashed rgba(212, 175, 55, 0.85);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  [data-rv-edit-mode="1"] [data-rv-drag][data-rv-selected="1"] {
+    outline: 2px solid #286fd1;
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  [data-rv-edit-mode="1"] [data-rv-drag]:active {
+    cursor: grabbing;
+  }
   .rv-card-veil {
     background: linear-gradient(180deg, rgba(15, 76, 92, 0.65) 0%, rgba(10, 53, 64, 0.74) 100%);
     border-bottom: 2px solid #C5A059;
@@ -174,6 +191,23 @@
     will-change: transform, opacity;
   }
 
+  [data-rv-edit-mode="1"] [data-rv-drag] {
+    cursor: grab;
+    touch-action: none;
+  }
+  [data-rv-edit-mode="1"] [data-rv-drag]:hover {
+    outline: 1.5px dashed rgba(212, 175, 55, 0.85);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  [data-rv-edit-mode="1"] [data-rv-drag][data-rv-selected="1"] {
+    outline: 2px solid #286fd1;
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  [data-rv-edit-mode="1"] [data-rv-drag]:active {
+    cursor: grabbing;
+  }
   .rv-card-veil {
     touch-action: manipulation;
   }

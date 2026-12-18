@@ -147,11 +147,11 @@ export function generateStandaloneHtml(
         <div class="rv-particles" aria-hidden="true"></div>
         <div class="rv-arch rv-arch-shimmer" style="position:relative;z-index:2">
           <div class="rv-arch-crest">ॐ</div>
-          <p class="rv-kicker">${escapeHtml(content.announcement)}</p>
-          <h1 class="rv-couple">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h1>
+          <p class="rv-kicker" data-rv-drag="hero-announcement">${escapeHtml(content.announcement)}</p>
+          <h1 class="rv-couple" data-rv-drag="hero-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h1>
           <div class="rv-divider"><span></span><i>✦</i><span></span></div>
-          <p class="rv-date">${escapeHtml(project.wedding_date || 'Date TBD')}${project.wedding_time ? ` · ${escapeHtml(project.wedding_time)}` : ''}</p>
-          <p class="rv-venue">${escapeHtml(project.venue_name || '')}</p>
+          <p class="rv-date" data-rv-drag="hero-date">${escapeHtml(project.wedding_date || 'Date TBD')}${project.wedding_time ? ` · ${escapeHtml(project.wedding_time)}` : ''}</p>
+          <p class="rv-venue" data-rv-drag="hero-venue">${escapeHtml(project.venue_name || '')}</p>
         </div>
         <a href="#sec-next" class="rv-scroll" style="z-index:2">Scroll ↓</a>
       </section>
@@ -648,6 +648,13 @@ export function generateStandaloneHtml(
       }
       tick();
       setInterval(tick, 1000);
+    })();
+    (function(){
+      var pos = ${JSON.stringify(content.elementPositions || {}).replace(/</g, '\\u003c')};
+      document.querySelectorAll('[data-rv-drag]').forEach(function(el){
+        var p = pos[el.getAttribute('data-rv-drag')];
+        if (p && (p.x || p.y)) el.style.transform = 'translate(' + (p.x || 0) + 'px,' + (p.y || 0) + 'px)';
+      });
     })();
   </script>
 </body>

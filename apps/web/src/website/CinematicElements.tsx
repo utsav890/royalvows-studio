@@ -706,22 +706,23 @@ export function CustomThemeSection({
         style={{ borderColor: theme.secondaryColor }}
       >
         {section.subtitle && (
-          <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>
+          <p data-rv-drag={`${section.id}-subtitle`} className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>
             {section.subtitle}
           </p>
         )}
-        <h2 className="text-3xl font-semibold mb-4" style={{ ...headingStyle, color: theme.primaryColor }}>
+        <h2 data-rv-drag={`${section.id}-title`} className="text-3xl font-semibold mb-4" style={{ ...headingStyle, color: theme.primaryColor }}>
           {section.label}
         </h2>
         {section.imageUrl && (
           <img
+            data-rv-drag={`${section.id}-image`}
             src={section.imageUrl}
             alt={section.label}
             className="w-full max-w-md mx-auto h-56 object-cover rounded-xl mb-5 border"
             style={{ borderColor: theme.secondaryColor }}
           />
         )}
-        {section.body && <p className="text-sm leading-relaxed opacity-85 mb-4">{section.body}</p>}
+        {section.body && <p data-rv-drag={`${section.id}-body`} className="text-sm leading-relaxed opacity-85 mb-4">{section.body}</p>}
         {section.ctaLabel && section.ctaUrl && (
           <a
             href={section.ctaUrl}

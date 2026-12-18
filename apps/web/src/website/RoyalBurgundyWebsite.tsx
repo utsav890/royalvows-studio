@@ -14,6 +14,9 @@ interface RoyalBurgundyWebsiteProps {
   animFocus?: { section?: WebsiteSectionId; kind?: string; nonce: number };
   selectedSection?: WebsiteSectionId | null;
   onSelectSection?: (id: WebsiteSectionId) => void;
+  selectedElementId?: string | null;
+  onSelectElement?: (id: string | null) => void;
+  onUpdateElementPosition?: (id: string, pos: { x: number; y: number }) => void;
 }
 
 export function RoyalBurgundyWebsite({
@@ -26,6 +29,9 @@ export function RoyalBurgundyWebsite({
   animFocus,
   selectedSection = null,
   onSelectSection,
+  selectedElementId = null,
+  onSelectElement,
+  onUpdateElementPosition,
 }: RoyalBurgundyWebsiteProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -34,7 +40,9 @@ export function RoyalBurgundyWebsite({
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const [isRsvpVisible, setIsRsvpVisible] = useState(false);
   const [transitionPulse, setTransitionPulse] = useState(false);
+  const [showCenterGuide, setShowCenterGuide] = useState(false);
   const isUdaipur = theme.layoutVariant === 'udaipur-blue-city';
+  const isEditMode = Boolean(onUpdateElementPosition);
 
   const openingGate = content.animations?.openingGate || (isUdaipur ? 'skip' : 'royal-doors');
   const veilEnabled = Boolean(content.enableVeilIntro) && openingGate !== 'skip';
@@ -179,6 +187,111 @@ export function RoyalBurgundyWebsite({
       });
     }
   }, [animFocus?.nonce, animFocus?.kind, animFocus?.section, isUdaipur]);
+
+  // Apply saved elementPositions and selection highlight to [data-rv-drag] elements
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    const positions = content.elementPositions || {};
+    root.querySelectorAll<HTMLElement>('[data-rv-drag]').forEach((el) => {
+      const id = el.getAttribute('data-rv-drag');
+      if (!id) return;
+      const pos = positions[id];
+      if (pos && (pos.x !== 0 || pos.y !== 0)) {
+        el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+      } else {
+        el.style.transform = '';
+      }
+      if (isEditMode && selectedElementId === id) {
+        el.setAttribute('data-rv-selected', '1');
+      } else {
+        el.removeAttribute('data-rv-selected');
+      }
+    });
+  }, [content.elementPositions, selectedElementId, isEditMode, theme.layoutVariant, content.sections]);
+
+  // Keyboard arrow-key nudging (1px or 10px with Shift) in Studio edit mode
+  useEffect(() => {
+    if (!isEditMode || !selectedElementId || !onUpdateElementPosition) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const step = e.shiftKey ? 10 : 1;
+      const cur = content.elementPositions?.[selectedElementId] || { x: 0, y: 0 };
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        onUpdateElementPosition(selectedElementId, { x: cur.x - step, y: cur.y });
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        onUpdateElementPosition(selectedElementId, { x: cur.x + step, y: cur.y });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        onUpdateElementPosition(selectedElementId, { x: cur.x, y: cur.y - step });
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        onUpdateElementPosition(selectedElementId, { x: cur.x, y: cur.y + step });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isEditMode, selectedElementId, content.elementPositions, onUpdateElementPosition]);
+
+  const handleContainerPointerDown = (e: React.PointerEvent) => {
+    if (!isEditMode || !onUpdateElementPosition) return;
+    const target = e.target as HTMLElement | null;
+    const tag = (target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a') {
+      // Allow normal interaction on inputs/buttons unless dragging a data-rv-drag wrapper directly
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    }
+    const dragEl = target?.closest<HTMLElement>('[data-rv-drag]');
+    if (!dragEl) {
+      onSelectElement?.(null);
+      return;
+    }
+    const id = dragEl.getAttribute('data-rv-drag');
+    if (!id) return;
+    onSelectElement?.(id);
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const init = content.elementPositions?.[id] || { x: 0, y: 0 };
+    let moved = false;
+    let lastX = init.x;
+    let lastY = init.y;
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      moved = true;
+      document.body.style.userSelect = 'none';
+      let nx = Math.round(init.x + dx);
+      const ny = Math.round(init.y + dy);
+      if (Math.abs(nx) <= 6) {
+        nx = 0;
+        setShowCenterGuide(true);
+      } else {
+        setShowCenterGuide(false);
+      }
+      lastX = nx;
+      lastY = ny;
+      dragEl.style.transform = `translate(${nx}px, ${ny}px)`;
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.userSelect = '';
+      setShowCenterGuide(false);
+      if (moved) {
+        onUpdateElementPosition(id, { x: lastX, y: lastY });
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
 
   // Hide floating RSVP pill when #udaipur-rsvp footer is in view
   useEffect(() => {
@@ -329,8 +442,10 @@ export function RoyalBurgundyWebsite({
   return (
     <div
       ref={containerRef}
+      onPointerDown={handleContainerPointerDown}
       data-template={theme.templateId}
       data-layout={theme.layoutVariant}
+      data-rv-edit-mode={isEditMode ? '1' : undefined}
       data-rv-hero={content.animations?.heroEntrance || 'majestic-bloom'}
       data-rv-card-reveal={content.animations?.cardRevealStyle || 'fade-reveal'}
       data-rv-scroll={content.animations?.scrollEntrance || 'fade-up'}
@@ -341,6 +456,12 @@ export function RoyalBurgundyWebsite({
       className="relative w-full min-h-full rounded-xl shadow-inner border border-champagne-200 rv-safe-bottom"
       style={{ ...bodyStyle, ...cssVars, backgroundColor: theme.backgroundColor, color: textColor, overflowX: 'clip' }}
     >
+      {showCenterGuide && (
+        <div
+          className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px border-l border-dashed border-[#286fd1] z-50 pointer-events-none"
+          aria-hidden="true"
+        />
+      )}
       {bgAmbience !== 'none' && (
         <div className={`rv-ambience-layer rv-ambience--${bgAmbience}`} aria-hidden="true" />
       )}

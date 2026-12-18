@@ -410,29 +410,34 @@ export function UdaipurBlueCityLayout({
 
         <div className="rv-hero-card relative z-10 max-w-4xl mx-auto w-full">
           {/* Hindi Blessing Header */}
-          <p className="text-lg sm:text-xl mb-1 drop-shadow-[0_1px_2px_rgba(250,246,239,0.9)]" style={{ ...blessingFont, color: '#0f1c30' }}>
+          <p data-rv-drag="hero-blessing" className="text-lg sm:text-xl mb-1 drop-shadow-[0_1px_2px_rgba(250,246,239,0.9)]" style={{ ...blessingFont, color: '#0f1c30' }}>
             {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
           </p>
-          <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-2 text-[#0f1c30]/85 drop-shadow-[0_1px_2px_rgba(250,246,239,0.8)]">
+          <p data-rv-drag="hero-location" className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-2 text-[#0f1c30]/85 drop-shadow-[0_1px_2px_rgba(250,246,239,0.8)]">
             {content.heroLocationLabel || 'Udaipur · City of Lakes'}
           </p>
 
           {/* Marigold Garland across top of both arches */}
-          <MarigoldGarlandSvg />
+          <div data-rv-drag="hero-garland">
+            <MarigoldGarlandSvg />
+          </div>
 
           {/* Dual Jharokha Arches + Centered Lotus Crest */}
           <div className="relative grid grid-cols-2 gap-3 sm:gap-8 items-end mt-1">
             {/* Left Arch: Groom (0ms) */}
-            <JharokhaArchCard
-              name={groom}
-              roleLabel="The Groom"
-              photoUrl={content.groomPhotoUrl || '/assets/templates/udaipur-groom-portrait.jpg'}
-              delayMs={0}
-              isGroom
-            />
+            <div data-rv-drag="hero-groom-arch">
+              <JharokhaArchCard
+                name={groom}
+                roleLabel="The Groom"
+                photoUrl={content.groomPhotoUrl || '/assets/templates/udaipur-groom-portrait.jpg'}
+                delayMs={0}
+                isGroom
+              />
+            </div>
 
             {/* Centered Circular Golden Lotus Crest Medallion */}
             <div
+              data-rv-drag="hero-crest"
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-xl border-2"
               style={{
                 background: 'radial-gradient(circle at 30% 30%, #f7e49c, #d4af37 65%, #9c7a1c 100%)',
@@ -458,12 +463,14 @@ export function UdaipurBlueCityLayout({
             </div>
 
             {/* Right Arch: Bride (~600ms staggered reveal) */}
-            <JharokhaArchCard
-              name={bride}
-              roleLabel="The Bride"
-              photoUrl={content.bridePhotoUrl || '/assets/templates/udaipur-bride-portrait.jpg'}
-              delayMs={600}
-            />
+            <div data-rv-drag="hero-bride-arch">
+              <JharokhaArchCard
+                name={bride}
+                roleLabel="The Bride"
+                photoUrl={content.bridePhotoUrl || '/assets/templates/udaipur-bride-portrait.jpg'}
+                delayMs={600}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -480,21 +487,22 @@ export function UdaipurBlueCityLayout({
         <div className="max-w-2xl mx-auto">
           <FloralVineBorder />
 
-          <p className="text-xs uppercase tracking-[0.24em] font-semibold mt-5 mb-2" style={{ color: '#286fd1' }}>
+          <p data-rv-drag="couple-announcement" className="text-xs uppercase tracking-[0.24em] font-semibold mt-5 mb-2" style={{ color: '#286fd1' }}>
             {content.announcement || 'Together with their families'}
           </p>
           <h1
+            data-rv-drag="couple-names"
             className="text-4xl sm:text-5xl font-semibold italic leading-tight mb-3"
             style={{ ...headingFont, color: '#0f1c30' }}
           >
             {groom} <span style={{ color: '#d4af37' }}>&amp;</span> {bride}
           </h1>
-          <p className="text-sm text-[#0f1c30]/75 mb-7 max-w-md mx-auto">
+          <p data-rv-drag="couple-subtitle" className="text-sm text-[#0f1c30]/75 mb-7 max-w-md mx-auto">
             {content.blessingSubtitle || 'Request the honour of your presence as we begin our forever in the City of Lakes.'}
           </p>
 
           {/* 2x2 Action Pill Grid */}
-          <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
+          <div data-rv-drag="couple-pills" className="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
             <button
               type="button"
               onClick={(e) => {
@@ -560,7 +568,7 @@ export function UdaipurBlueCityLayout({
       >
         <div className={`grid grid-cols-1 ${isMobilePreview ? '' : 'md:grid-cols-12'}`}>
           {/* ~2/3 Left: Palace/Mandap Artwork or Featured Event Photo */}
-          <div className={`${isMobilePreview ? '' : 'md:col-span-8'} relative overflow-hidden min-h-[340px] sm:min-h-[500px]`}>
+          <div data-rv-drag="events-artwork" className={`${isMobilePreview ? '' : 'md:col-span-8'} relative overflow-hidden min-h-[340px] sm:min-h-[500px]`}>
             <img
               src={primaryEvent.imageUrl || '/assets/templates/udaipur-mandap-bg.jpg'}
               alt={primaryEvent.name}
@@ -575,6 +583,7 @@ export function UdaipurBlueCityLayout({
 
           {/* ~1/3 Right: Cream Info Panel */}
           <div
+            data-rv-drag="events-info"
             className={`rv-event-panel rv-event-card relative ${isMobilePreview ? '' : 'md:col-span-4'} p-7 sm:p-10 flex flex-col justify-center text-left rv-reveal`}
             style={{ backgroundColor: '#faf6ef' }}
           >
@@ -646,10 +655,10 @@ export function UdaipurBlueCityLayout({
         style={{ backgroundColor: '#0f1c30', color: '#faf6ef', overflowX: 'clip' }}
       >
         <div className="max-w-5xl mx-auto">
-          <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#9bb7e8' }}>
+          <p data-rv-drag="moments-subtitle" className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#9bb7e8' }}>
             {content.momentsSubtitle || 'Captured Forever'}
           </p>
-          <h2 className="text-3xl sm:text-4xl font-semibold italic mb-10" style={{ ...headingFont, color: '#faf6ef' }}>
+          <h2 data-rv-drag="moments-title" className="text-3xl sm:text-4xl font-semibold italic mb-10" style={{ ...headingFont, color: '#faf6ef' }}>
             {content.momentsTitle || 'Our Moments'}
           </h2>
 
@@ -767,10 +776,10 @@ export function UdaipurBlueCityLayout({
           <p className="text-[11px] uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: '#286fd1' }}>
             Venue &amp; Countdown
           </p>
-          <h2 className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#0f1c30' }}>
+          <h2 data-rv-drag="venue-title" className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#0f1c30' }}>
             {project.venue_name || 'Taj Lake Palace, Udaipur'}
           </h2>
-          <p className="text-xs sm:text-sm text-[#0f1c30]/75 mb-6">
+          <p data-rv-drag="venue-address" className="text-xs sm:text-sm text-[#0f1c30]/75 mb-6">
             {project.venue_address || 'Lake Pichola, Udaipur, Rajasthan'}
           </p>
 
@@ -808,10 +817,10 @@ export function UdaipurBlueCityLayout({
       >
         <div className="max-w-md mx-auto">
           <Heart className="w-5 h-5 mx-auto mb-2" style={{ color: '#f58220' }} />
-          <h2 className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#d4af37' }}>
+          <h2 data-rv-drag="rsvp-heading" className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#d4af37' }}>
             {content.rsvpHeading || 'Kindly RSVP'}
           </h2>
-          <p className="text-xs text-[#9bb7e8] mb-6">
+          <p data-rv-drag="rsvp-thankyou" className="text-xs text-[#9bb7e8] mb-6">
             {content.thankYouMessage || 'We cannot wait to celebrate with you in Udaipur.'}
           </p>
 

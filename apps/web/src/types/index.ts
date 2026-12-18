@@ -241,6 +241,7 @@ export interface WebsiteContentConfig {
   enableCardVeil?: boolean;
   enableFloatingPetals?: boolean;
   animations?: AnimationSettings;
+  elementPositions?: Record<string, { x: number; y: number }>;
   sections: WebsiteSectionMeta[];
 }
 

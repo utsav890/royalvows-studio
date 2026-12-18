@@ -130,6 +130,7 @@ export function generateUdaipurStandaloneHtml(
   `;
 
   const momentsJson = JSON.stringify(moments).replace(/</g, '\\u003c');
+  const positionsJson = JSON.stringify(content.elementPositions || {}).replace(/</g, '\\u003c');
 
   const customPagesHtml = content.sections
     .filter((s) => s.enabled && String(s.id).startsWith('custom-'))
@@ -592,8 +593,8 @@ export function generateUdaipurStandaloneHtml(
   ${content.musicUrl ? `<audio id="ud-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
 
   <section class="ud-hero" id="rv-sec-hero">
-    <p class="ud-hindi">${escapeHtml(content.hindiBlessing || 'ॐ श्री गणेशाय नमः')}</p>
-    <p class="ud-eyebrow">${escapeHtml(content.heroLocationLabel || 'Udaipur · City of Lakes')}</p>
+    <p class="ud-hindi" data-rv-drag="hero-blessing">${escapeHtml(content.hindiBlessing || 'ॐ श्री गणेशाय नमः')}</p>
+    <p class="ud-eyebrow" data-rv-drag="hero-location">${escapeHtml(content.heroLocationLabel || 'Udaipur · City of Lakes')}</p>
     <svg viewBox="0 0 520 74" class="ud-garland" aria-hidden="true">
       <path d="M12,8 Q130,66 260,16 Q390,66 508,8" fill="none" stroke="#2f6f3e" stroke-width="3" stroke-linecap="round" />
       <circle cx="40" cy="24" r="9" fill="#f58220" /><circle cx="68" cy="36" r="10" fill="#fbbf24" />
@@ -621,10 +622,10 @@ export function generateUdaipurStandaloneHtml(
 
   <section class="ud-intro rv-reveal" id="rv-sec-couple">
     ${vineSvg(false)}
-    <p class="ud-eyebrow" style="color:var(--royal-blue);margin-top:16px">${escapeHtml(content.announcement)}</p>
-    <h1 class="ud-names">${escapeHtml(groom)} <span>&amp;</span> ${escapeHtml(bride)}</h1>
-    <p style="max-width:460px;margin:0 auto;font-size:0.9rem;opacity:0.78">${escapeHtml(content.blessingSubtitle)}</p>
-    <div class="ud-pill-grid">
+    <p class="ud-eyebrow" data-rv-drag="couple-announcement" style="color:var(--royal-blue);margin-top:16px">${escapeHtml(content.announcement)}</p>
+    <h1 class="ud-names" data-rv-drag="couple-names">${escapeHtml(groom)} <span>&amp;</span> ${escapeHtml(bride)}</h1>
+    <p data-rv-drag="couple-subtitle" style="max-width:460px;margin:0 auto;font-size:0.9rem;opacity:0.78">${escapeHtml(content.blessingSubtitle)}</p>
+    <div class="ud-pill-grid" data-rv-drag="couple-pills">
       <a href="#rv-sec-events" class="ud-pill ud-pill--fill">View Events</a>
       <a href="${escapeHtml(content.mapUrl || '#rv-sec-venue')}" ${content.mapUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} class="ud-pill ud-pill--outline">Venue Map</a>
       <a href="#rv-sec-moments" class="ud-pill ud-pill--outline">Our Story</a>
@@ -817,6 +818,13 @@ export function generateUdaipurStandaloneHtml(
         else floatBtn.classList.remove('is-hidden');
       }, { threshold: 0.15 });
       ro.observe(rsvpSec);
+    })();
+    (function(){
+      var pos = ${positionsJson};
+      document.querySelectorAll('[data-rv-drag]').forEach(function(el){
+        var p = pos[el.getAttribute('data-rv-drag')];
+        if (p && (p.x || p.y)) el.style.transform = 'translate(' + (p.x || 0) + 'px,' + (p.y || 0) + 'px)';
+      });
     })();
   </script>
 </body>
