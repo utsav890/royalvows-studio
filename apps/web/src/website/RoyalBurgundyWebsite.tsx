@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
+import type {
+  Project,
+  WebsiteThemeConfig,
+  WebsiteContentConfig,
+  WebsiteSectionId,
+  ElementStyleConfig,
+} from '@/types';
 import { LayoutRenderer } from './LayoutRenderer';
 import { VeilIntroOverlay, FloatingCornerControls } from './CinematicElements';
 import { createAnimationEngine } from './animationEngine';
@@ -17,8 +23,13 @@ interface RoyalBurgundyWebsiteProps {
   selectedSection?: WebsiteSectionId | null;
   onSelectSection?: (id: WebsiteSectionId) => void;
   selectedElementId?: string | null;
-  onSelectElement?: (id: string | null) => void;
+  multiSelectedIds?: string[];
+  showGrid?: boolean;
+  snapToGrid?: boolean;
+  onSelectElement?: (id: string | null, additive?: boolean) => void;
   onUpdateElementPosition?: (id: string, pos: { x: number; y: number }) => void;
+  onUpdateElementStyle?: (id: string, patch: Partial<ElementStyleConfig>) => void;
+  onReportElementIds?: (ids: string[]) => void;
 }
 
 export function RoyalBurgundyWebsite({
@@ -32,8 +43,13 @@ export function RoyalBurgundyWebsite({
   selectedSection = null,
   onSelectSection,
   selectedElementId = null,
+  multiSelectedIds = [],
+  showGrid = false,
+  snapToGrid = false,
   onSelectElement,
   onUpdateElementPosition,
+  onUpdateElementStyle,
+  onReportElementIds,
 }: RoyalBurgundyWebsiteProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -196,9 +212,11 @@ export function RoyalBurgundyWebsite({
     if (!root) return;
     const positions = content.elementPositions || {};
     const styles = content.elementStyles || {};
+    const foundIds: string[] = [];
     root.querySelectorAll<HTMLElement>('[data-rv-drag]').forEach((el) => {
       const id = el.getAttribute('data-rv-drag');
       if (!id) return;
+      foundIds.push(id);
       const pos = positions[id] || { x: 0, y: 0 };
       const st = styles[id] || {};
       const parts: string[] = [];
@@ -209,28 +227,77 @@ export function RoyalBurgundyWebsite({
       el.style.opacity = st.hidden ? '0.15' : st.opacity !== undefined ? String(st.opacity) : '';
       if (!isEditMode && st.hidden) el.style.display = 'none';
       else el.style.display = '';
-      if (st.color) el.style.color = st.color;
-      else el.style.color = '';
-      if (st.bgColor) el.style.backgroundColor = st.bgColor;
-      else el.style.backgroundColor = '';
-      if (st.textAlign) el.style.textAlign = st.textAlign;
-      else el.style.textAlign = '';
-      if (st.fontSize) el.style.fontSize = `${st.fontSize}px`;
-      else el.style.fontSize = '';
-      if (st.fontWeight) el.style.fontWeight = st.fontWeight;
-      else el.style.fontWeight = '';
-      if (st.letterSpacing !== undefined) el.style.letterSpacing = `${st.letterSpacing}em`;
-      else el.style.letterSpacing = '';
-      if (st.borderRadius !== undefined) el.style.borderRadius = `${st.borderRadius}px`;
-      else el.style.borderRadius = '';
+      el.style.color = st.color || '';
+      el.style.backgroundColor = st.bgColor || '';
+      el.style.textAlign = st.textAlign || '';
+      el.style.fontSize = st.fontSize ? `${st.fontSize}px` : '';
+      el.style.fontWeight = st.fontWeight || '';
+      el.style.letterSpacing = st.letterSpacing !== undefined ? `${st.letterSpacing}em` : '';
+      el.style.lineHeight = st.lineHeight !== undefined ? String(st.lineHeight) : '';
+      el.style.textTransform = st.textTransform || '';
+      el.style.zIndex = st.zIndex !== undefined ? String(st.zIndex) : '';
 
-      if (isEditMode && selectedElementId === id) {
+      if (st.textShadow === 'soft') el.style.textShadow = '0 2px 8px rgba(0,0,0,0.25)';
+      else if (st.textShadow === 'gold') el.style.textShadow = '0 2px 12px rgba(212,175,55,0.55)';
+      else if (st.textShadow === 'strong') el.style.textShadow = '0 3px 14px rgba(0,0,0,0.55)';
+      else el.style.textShadow = '';
+
+      if (st.shadow === 'soft') el.style.boxShadow = '0 10px 25px rgba(0,0,0,0.14)';
+      else if (st.shadow === 'gold') el.style.boxShadow = '0 8px 28px rgba(212,175,55,0.45)';
+      else if (st.shadow === 'dramatic') el.style.boxShadow = '0 20px 40px rgba(0,0,0,0.32)';
+      else el.style.boxShadow = '';
+
+      if (st.frameShape === 'circle') {
+        el.style.borderRadius = '9999px';
+        el.style.clipPath = '';
+      } else if (st.frameShape === 'oval') {
+        el.style.borderRadius = '50% / 44%';
+        el.style.clipPath = '';
+      } else if (st.frameShape === 'arch') {
+        el.style.borderRadius = '9999px 9999px 12px 12px';
+        el.style.clipPath = '';
+      } else if (st.frameShape === 'ornamental-arch') {
+        el.style.borderRadius = '0';
+        el.style.clipPath = 'polygon(50% 0%, 88% 12%, 100% 35%, 100% 100%, 0% 100%, 0% 35%, 12% 12%)';
+      } else {
+        el.style.clipPath = '';
+        el.style.borderRadius = st.borderRadius !== undefined ? `${st.borderRadius}px` : '';
+      }
+
+      const filters: string[] = [];
+      if (st.filterBrightness !== undefined && st.filterBrightness !== 100) filters.push(`brightness(${st.filterBrightness}%)`);
+      if (st.filterContrast !== undefined && st.filterContrast !== 100) filters.push(`contrast(${st.filterContrast}%)`);
+      if (st.filterSaturate !== undefined && st.filterSaturate !== 100) filters.push(`saturate(${st.filterSaturate}%)`);
+      if (st.filterBlur) filters.push(`blur(${st.filterBlur}px)`);
+      el.style.filter = filters.join(' ');
+
+      if (st.textOverride !== undefined && el.childElementCount === 0) {
+        if (!el.hasAttribute('data-rv-orig-text')) {
+          el.setAttribute('data-rv-orig-text', el.textContent || '');
+        }
+        el.textContent = st.textOverride;
+      } else if (st.textOverride === undefined && el.hasAttribute('data-rv-orig-text')) {
+        el.textContent = el.getAttribute('data-rv-orig-text') || '';
+        el.removeAttribute('data-rv-orig-text');
+      }
+
+      if (isEditMode && (selectedElementId === id || multiSelectedIds.includes(id))) {
         el.setAttribute('data-rv-selected', '1');
       } else {
         el.removeAttribute('data-rv-selected');
       }
     });
-  }, [content.elementPositions, content.elementStyles, selectedElementId, isEditMode, theme.layoutVariant, content.sections]);
+    onReportElementIds?.(foundIds);
+  }, [
+    content.elementPositions,
+    content.elementStyles,
+    content.canvasElements,
+    selectedElementId,
+    multiSelectedIds,
+    isEditMode,
+    theme.layoutVariant,
+    content.sections,
+  ]);
 
   // Apply per-page background image/color/gradient and overlay dim to every built-in [data-rv-section]
   useEffect(() => {
@@ -323,7 +390,8 @@ export function RoyalBurgundyWebsite({
     }
     const id = dragEl.getAttribute('data-rv-drag');
     if (!id) return;
-    onSelectElement?.(id);
+    onSelectElement?.(id, e.shiftKey);
+    if (content.elementStyles?.[id]?.locked) return;
 
     const startX = e.clientX;
     const startY = e.clientY;
@@ -339,7 +407,11 @@ export function RoyalBurgundyWebsite({
       moved = true;
       document.body.style.userSelect = 'none';
       let nx = Math.round(init.x + dx);
-      const ny = Math.round(init.y + dy);
+      let ny = Math.round(init.y + dy);
+      if (snapToGrid) {
+        nx = Math.round(nx / 8) * 8;
+        ny = Math.round(ny / 8) * 8;
+      }
       if (Math.abs(nx) <= 6) {
         nx = 0;
         setShowCenterGuide(true);
@@ -546,10 +618,27 @@ export function RoyalBurgundyWebsite({
       SPEED_MODIFIERS[studioCfg.speed || 'normal'].duration
     : 1;
 
+  const handleContainerDoubleClick = (e: React.MouseEvent) => {
+    if (!isEditMode || !onUpdateElementStyle) return;
+    const target = e.target as HTMLElement | null;
+    const dragEl = target?.closest<HTMLElement>('[data-rv-drag]');
+    if (!dragEl) return;
+    const id = dragEl.getAttribute('data-rv-drag');
+    if (!id || content.elementStyles?.[id]?.locked) return;
+    if (dragEl.tagName.toLowerCase() === 'img' || dragEl.childElementCount > 0) return;
+    e.stopPropagation();
+    const current = dragEl.textContent || '';
+    const updated = window.prompt('Edit text:', current);
+    if (updated !== null && updated !== current) {
+      onUpdateElementStyle(id, { textOverride: updated });
+    }
+  };
+
   return (
     <div
       ref={containerRef}
       onPointerDown={handleContainerPointerDown}
+      onDoubleClick={handleContainerDoubleClick}
       data-template={theme.templateId}
       data-layout={theme.layoutVariant}
       data-rv-edit-mode={isEditMode ? '1' : undefined}
@@ -572,6 +661,17 @@ export function RoyalBurgundyWebsite({
         overflowX: 'clip',
       }}
     >
+      {showGrid && isEditMode && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none z-20"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(40,111,209,0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(40,111,209,0.1) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
+        />
+      )}
       {showCenterGuide && (
         <div
           className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px border-l border-dashed border-[#286fd1] z-50 pointer-events-none"
@@ -606,6 +706,35 @@ export function RoyalBurgundyWebsite({
         selectedSection={selectedSection}
         onSelectSection={onSelectSection}
       />
+
+      {(content.canvasElements || []).length > 0 && (
+        <div className="relative z-20 pointer-events-none">
+          <div className="max-w-3xl mx-auto px-4 py-4 flex flex-wrap items-center justify-center gap-4">
+            {(content.canvasElements || []).map((el) => (
+              <div
+                key={el.id}
+                data-rv-drag={el.id}
+                className="pointer-events-auto inline-flex items-center justify-center p-2"
+                style={{
+                  width: el.width ? `${el.width}px` : undefined,
+                  height: el.height ? `${el.height}px` : undefined,
+                }}
+              >
+                {el.kind === 'text' ? (
+                  <span className="text-lg font-heading">{el.content}</span>
+                ) : el.kind === 'image' ? (
+                  <img src={el.content} alt={el.label} className="w-full h-full object-cover rounded-xl shadow-md" />
+                ) : (
+                  <div
+                    className="w-full h-full flex items-center justify-center text-antique-gold-950"
+                    dangerouslySetInnerHTML={{ __html: el.content }}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {isUdaipur ? (
         <div

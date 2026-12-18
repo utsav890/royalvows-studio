@@ -584,6 +584,7 @@ export function generateStandaloneHtml(
   ${veilIntroHtml}
   ${content.musicUrl ? `<audio id="rv-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
   ${renderedSections}
+  ${(content.canvasElements || []).length > 0 ? `<div style="max-width:780px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px">${(content.canvasElements || []).map((el) => `<div data-rv-drag="${escapeHtml(el.id)}" style="${el.width ? `width:${el.width}px;` : ''}${el.height ? `height:${el.height}px;` : ''}display:inline-flex;align-items:center;justify-content:center;padding:8px">${el.kind === 'text' ? `<span style="font-size:1.125rem">${escapeHtml(el.content)}</span>` : el.kind === 'image' ? `<img src="${escapeHtml(el.content)}" alt="${escapeHtml(el.label)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--secondary,#d4af37)">${el.content}</div>`}</div>`).join('')}</div>` : ''}
   <button type="button" class="rv-fab rv-fab--left" id="rv-music-btn" onclick="rvToggleMusic()" aria-label="Toggle music">♫</button>
   <div class="rv-menu-drawer" id="rv-menu-drawer">${menuItemsHtml}</div>
   <button type="button" class="rv-fab rv-fab--right" onclick="rvToggleMenu()" aria-label="Section menu">☰</button>
@@ -686,7 +687,27 @@ export function generateStandaloneHtml(
         if (s.fontSize) el.style.fontSize = s.fontSize + 'px';
         if (s.fontWeight) el.style.fontWeight = s.fontWeight;
         if (s.letterSpacing !== undefined) el.style.letterSpacing = s.letterSpacing + 'em';
-        if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
+        if (s.lineHeight !== undefined) el.style.lineHeight = String(s.lineHeight);
+        if (s.textTransform) el.style.textTransform = s.textTransform;
+        if (s.zIndex !== undefined) el.style.zIndex = String(s.zIndex);
+        if (s.textShadow === 'soft') el.style.textShadow = '0 2px 8px rgba(0,0,0,0.25)';
+        else if (s.textShadow === 'gold') el.style.textShadow = '0 2px 12px rgba(212,175,55,0.55)';
+        else if (s.textShadow === 'strong') el.style.textShadow = '0 3px 14px rgba(0,0,0,0.55)';
+        if (s.shadow === 'soft') el.style.boxShadow = '0 10px 25px rgba(0,0,0,0.14)';
+        else if (s.shadow === 'gold') el.style.boxShadow = '0 8px 28px rgba(212,175,55,0.45)';
+        else if (s.shadow === 'dramatic') el.style.boxShadow = '0 20px 40px rgba(0,0,0,0.32)';
+        if (s.frameShape === 'circle') el.style.borderRadius = '9999px';
+        else if (s.frameShape === 'oval') el.style.borderRadius = '50% / 44%';
+        else if (s.frameShape === 'arch') el.style.borderRadius = '9999px 9999px 12px 12px';
+        else if (s.frameShape === 'ornamental-arch') el.style.clipPath = 'polygon(50% 0%, 88% 12%, 100% 35%, 100% 100%, 0% 100%, 0% 35%, 12% 12%)';
+        else if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
+        var flt = [];
+        if (s.filterBrightness !== undefined && s.filterBrightness !== 100) flt.push('brightness(' + s.filterBrightness + '%)');
+        if (s.filterContrast !== undefined && s.filterContrast !== 100) flt.push('contrast(' + s.filterContrast + '%)');
+        if (s.filterSaturate !== undefined && s.filterSaturate !== 100) flt.push('saturate(' + s.filterSaturate + '%)');
+        if (s.filterBlur) flt.push('blur(' + s.filterBlur + 'px)');
+        if (flt.length) el.style.filter = flt.join(' ');
+        if (s.textOverride !== undefined && el.childElementCount === 0) el.textContent = s.textOverride;
         if (s.hidden) el.style.display = 'none';
       });
       var secBgs = ${JSON.stringify(

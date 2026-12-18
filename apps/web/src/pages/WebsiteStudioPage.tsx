@@ -43,6 +43,8 @@ import {
   FolderPlus,
   FileInput,
   Edit3,
+  Grid3X3,
+  Magnet,
 } from 'lucide-react';
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
@@ -57,6 +59,8 @@ import { StudioBackgroundsDrawer } from '@/components/studio/StudioBackgroundsDr
 import { CanvaFloatingToolbar } from '@/components/studio/CanvaFloatingToolbar';
 import { CinematicReelModal } from '@/components/studio/CinematicReelModal';
 import { AnimationStudioModal } from '@/components/studio/AnimationStudioModal';
+import { StudioLayersDrawer } from '@/components/studio/StudioLayersDrawer';
+import { ElementInspectorPanel } from '@/components/studio/ElementInspectorPanel';
 import {
   validateProjectForExport,
   generateStandaloneHtml,
@@ -71,9 +75,11 @@ import type {
   WebsiteSectionMeta,
   AnimationSettings,
   AnimationStudioConfig,
+  CanvasOverlayElement,
+  ElementStyleConfig,
 } from '@/types';
 
-type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'elements' | 'backgrounds' | 'theme' | 'animations' | 'music' | 'templates';
+type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'layers' | 'elements' | 'backgrounds' | 'theme' | 'animations' | 'music' | 'templates';
 type MobilePane = 'editor' | 'preview' | 'properties';
 
 interface StudioSnapshot {
@@ -144,6 +150,11 @@ export function WebsiteStudioPage() {
   const [activeTab, setActiveTab] = useState<StudioTab>('wedding');
   const [selectedSection, setSelectedSection] = useState<WebsiteSectionId | null>('hero');
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
+  const [multiSelectedIds, setMultiSelectedIds] = useState<string[]>([]);
+  const [canvasElementIds, setCanvasElementIds] = useState<string[]>([]);
+  const [showGrid, setShowGrid] = useState(false);
+  const [snapToGrid, setSnapToGrid] = useState(false);
+  const [clipboardElement, setClipboardElement] = useState<CanvasOverlayElement | null>(null);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [zoom, setZoom] = useState<number>(100);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -240,20 +251,62 @@ export function WebsiteStudioPage() {
     setDraft(next);
   }, [redoStack, draft]);
 
-  // Keyboard shortcuts: Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y / Ctrl+S
+  // Keyboard shortcuts: Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y / Ctrl+S / Ctrl+C / Ctrl+V / Ctrl+D / Delete
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
       const mod = e.ctrlKey || e.metaKey;
-      if (!mod) return;
-      if (e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
         handleUndo();
-      } else if ((e.key.toLowerCase() === 'z' && e.shiftKey) || e.key.toLowerCase() === 'y') {
+      } else if (mod && ((e.key.toLowerCase() === 'z' && e.shiftKey) || e.key.toLowerCase() === 'y')) {
         e.preventDefault();
         handleRedo();
-      } else if (e.key.toLowerCase() === 's') {
+      } else if (mod && e.key.toLowerCase() === 's') {
         e.preventDefault();
         handleSave();
+      } else if (!inInput && mod && e.key.toLowerCase() === 'c' && selectedElementId && draft) {
+        const found = (draft.content.canvasElements || []).find((c) => c.id === selectedElementId);
+        if (found) setClipboardElement(found);
+      } else if (!inInput && mod && e.key.toLowerCase() === 'v' && clipboardElement && draft) {
+        e.preventDefault();
+        const copy: CanvasOverlayElement = {
+          ...clipboardElement,
+          id: `${clipboardElement.id}-paste-${Date.now()}`,
+          label: `${clipboardElement.label} (Copy)`,
+        };
+        commitChange((s) => ({
+          ...s,
+          content: { ...s.content, canvasElements: [...(s.content.canvasElements || []), copy] },
+        }));
+        setSelectedElementId(copy.id);
+      } else if (!inInput && mod && e.key.toLowerCase() === 'd' && selectedElementId && draft) {
+        const found = (draft.content.canvasElements || []).find((c) => c.id === selectedElementId);
+        if (!found) return;
+        e.preventDefault();
+        const copy: CanvasOverlayElement = {
+          ...found,
+          id: `${found.id}-dup-${Date.now()}`,
+          label: `${found.label} (Copy)`,
+        };
+        commitChange((s) => ({
+          ...s,
+          content: { ...s.content, canvasElements: [...(s.content.canvasElements || []), copy] },
+        }));
+        setSelectedElementId(copy.id);
+      } else if (!inInput && (e.key === 'Delete' || e.key === 'Backspace') && selectedElementId && draft) {
+        const found = (draft.content.canvasElements || []).find((c) => c.id === selectedElementId);
+        if (!found) return;
+        e.preventDefault();
+        commitChange((s) => ({
+          ...s,
+          content: {
+            ...s.content,
+            canvasElements: (s.content.canvasElements || []).filter((c) => c.id !== selectedElementId),
+          },
+        }));
+        setSelectedElementId(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -417,6 +470,7 @@ export function WebsiteStudioPage() {
     { id: 'photos', label: 'Couple photos', icon: ImageIcon },
     { id: 'events', label: 'Wedding events', icon: CalendarHeart },
     { id: 'sections', label: 'Sections', icon: Layers },
+    { id: 'layers', label: 'Layers', icon: Layers },
     { id: 'elements', label: 'Elements', icon: Plus },
     { id: 'backgrounds', label: 'Backgrounds', icon: Paintbrush },
     { id: 'theme', label: 'Theme & templates', icon: Palette },
@@ -555,6 +609,26 @@ export function WebsiteStudioPage() {
             </button>
           </div>
 
+          <button
+            onClick={() => setShowGrid((g) => !g)}
+            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${
+              showGrid ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
+            }`}
+            title="Toggle alignment grid"
+            aria-label="Toggle alignment grid"
+          >
+            <Grid3X3 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => setSnapToGrid((s) => !s)}
+            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${
+              snapToGrid ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
+            }`}
+            title="Toggle snap to 8px grid"
+            aria-label="Toggle snap to grid"
+          >
+            <Magnet className="w-3.5 h-3.5" />
+          </button>
           <button
             onClick={() => setIsFullscreen((f) => !f)}
             className="hidden sm:inline-flex btn-ghost p-2"
@@ -1226,10 +1300,85 @@ export function WebsiteStudioPage() {
                 </div>
               )}
 
+              {activeTab === 'layers' && (
+                <StudioLayersDrawer
+                  selectedSection={selectedSection}
+                  selectedElementId={selectedElementId}
+                  multiSelectedIds={multiSelectedIds}
+                  elementIdsOnCanvas={canvasElementIds}
+                  canvasElements={content.canvasElements || []}
+                  elementStyles={content.elementStyles || {}}
+                  onSelectElement={(elId, additive) => {
+                    if (additive) {
+                      setMultiSelectedIds((prev) =>
+                        prev.includes(elId) ? prev.filter((x) => x !== elId) : [...prev, elId]
+                      );
+                    } else {
+                      setMultiSelectedIds([elId]);
+                    }
+                    setSelectedElementId(elId);
+                  }}
+                  onUpdateElementStyle={(elId, patch) =>
+                    commitChange((s) => ({
+                      ...s,
+                      content: {
+                        ...s.content,
+                        elementStyles: {
+                          ...(s.content.elementStyles || {}),
+                          [elId]: { ...(s.content.elementStyles?.[elId] || {}), ...patch },
+                        },
+                      },
+                    }))
+                  }
+                  onDuplicateCanvasElement={(el) => {
+                    const copy: CanvasOverlayElement = { ...el, id: `${el.id}-copy-${Date.now()}`, label: `${el.label} (Copy)` };
+                    commitChange((s) => ({
+                      ...s,
+                      content: {
+                        ...s.content,
+                        canvasElements: [...(s.content.canvasElements || []), copy],
+                      },
+                    }));
+                    setSelectedElementId(copy.id);
+                  }}
+                  onDeleteCanvasElement={(id) => {
+                    commitChange((s) => ({
+                      ...s,
+                      content: {
+                        ...s.content,
+                        canvasElements: (s.content.canvasElements || []).filter((c) => c.id !== id),
+                      },
+                    }));
+                    if (selectedElementId === id) setSelectedElementId(null);
+                  }}
+                  onGroupSelected={() => {
+                    const gid = `grp-${Date.now()}`;
+                    commitChange((s) => {
+                      const next = { ...(s.content.elementStyles || {}) };
+                      multiSelectedIds.forEach((id) => {
+                        next[id] = { ...(next[id] || {}), groupId: gid };
+                      });
+                      return { ...s, content: { ...s.content, elementStyles: next } };
+                    });
+                  }}
+                  onUngroupSelected={() => {
+                    commitChange((s) => {
+                      const next = { ...(s.content.elementStyles || {}) };
+                      multiSelectedIds.forEach((id) => {
+                        if (next[id]) next[id] = { ...next[id], groupId: undefined };
+                      });
+                      return { ...s, content: { ...s.content, elementStyles: next } };
+                    });
+                  }}
+                />
+              )}
+
               {activeTab === 'elements' && (
                 <StudioElementsDrawer
                   theme={theme}
                   mapUrl={content.mapUrl}
+                  selectedSection={selectedSection}
+                  optimizeImage={optimizeImageToDataUrl}
                   onInsertComponent={(newSection) => {
                     commitChange((s) => ({
                       ...s,
@@ -1239,6 +1388,16 @@ export function WebsiteStudioPage() {
                       },
                     }));
                     setSelectedSection(newSection.id);
+                  }}
+                  onInsertCanvasElement={(el) => {
+                    commitChange((s) => ({
+                      ...s,
+                      content: {
+                        ...s.content,
+                        canvasElements: [...(s.content.canvasElements || []), el],
+                      },
+                    }));
+                    setSelectedElementId(el.id);
                   }}
                 />
               )}
@@ -2004,7 +2163,7 @@ export function WebsiteStudioPage() {
             )}
             canMoveDown={Boolean(
               activeSectionMeta &&
-                content.sections.findIndex((s) => s.id === activeSectionMeta.id) < content.sections.length - 1
+              content.sections.findIndex((s) => s.id === activeSectionMeta.id) < content.sections.length - 1
             )}
             onUpdateElementStyle={(patch) => {
               if (!selectedElementId) return;
@@ -2114,7 +2273,21 @@ export function WebsiteStudioPage() {
               selectedSection={selectedSection}
               onSelectSection={(secId) => setSelectedSection(secId)}
               selectedElementId={selectedElementId}
-              onSelectElement={(elId) => setSelectedElementId(elId)}
+              multiSelectedIds={multiSelectedIds}
+              showGrid={showGrid}
+              snapToGrid={snapToGrid}
+              onSelectElement={(elId, additive) => {
+                setSelectedElementId(elId);
+                if (!elId) {
+                  setMultiSelectedIds([]);
+                } else if (additive) {
+                  setMultiSelectedIds((prev) =>
+                    prev.includes(elId) ? prev.filter((x) => x !== elId) : [...prev, elId]
+                  );
+                } else {
+                  setMultiSelectedIds([elId]);
+                }
+              }}
               onUpdateElementPosition={(elId, pos) =>
                 commitChange((s) => ({
                   ...s,
@@ -2127,7 +2300,79 @@ export function WebsiteStudioPage() {
                   },
                 }))
               }
+              onUpdateElementStyle={(elId, patch) =>
+                commitChange((s) => ({
+                  ...s,
+                  content: {
+                    ...s.content,
+                    elementStyles: {
+                      ...(s.content.elementStyles || {}),
+                      [elId]: {
+                        ...(s.content.elementStyles?.[elId] || {}),
+                        ...patch,
+                      },
+                    },
+                  },
+                }))
+              }
+              onReportElementIds={(ids) => {
+                setCanvasElementIds((prev) =>
+                  prev.length === ids.length && prev.every((v, i) => v === ids[i]) ? prev : ids
+                );
+              }}
             />
+          </div>
+
+          {/* Bottom Multi-Page Navigator Strip */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sticky bottom-0 z-20 mt-4 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur border border-champagne-300 shadow-md max-w-full overflow-x-auto"
+          >
+            {content.sections.filter((s) => s.enabled).map((sec, idx) => (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => {
+                  setSelectedSection(sec.id);
+                  const el = document.querySelector(`[data-rv-section="${sec.id}"]`);
+                  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  selectedSection === sec.id
+                    ? 'bg-burgundy-950 text-white shadow-sm'
+                    : 'bg-champagne-100 text-dark-brown-700 hover:bg-champagne-200'
+                }`}
+              >
+                {idx + 1}. {sec.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                const newId = `custom-${Date.now()}`;
+                commitChange((s) => ({
+                  ...s,
+                  content: {
+                    ...s.content,
+                    sections: [
+                      ...s.content.sections,
+                      {
+                        id: newId,
+                        label: 'New Page',
+                        enabled: true,
+                        subtitle: 'Wedding Details',
+                        body: 'Add your custom invitation message here.',
+                      },
+                    ],
+                  },
+                }));
+                setSelectedSection(newId);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-antique-gold-100 text-burgundy-950 hover:bg-antique-gold-200 whitespace-nowrap"
+            >
+              <Plus className="w-3 h-3" />
+              Page
+            </button>
           </div>
         </section>
 
@@ -2262,77 +2507,88 @@ export function WebsiteStudioPage() {
                     </button>
                   </div>
 
-                  {/* Element Position (X, Y) + Reset Position */}
+                  {/* Contextual Element Studio (Typography, Photo Filters, Frame, Layer, Position) */}
                   {selectedElementId && (
-                    <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-blue-950 truncate">
-                          Element: {selectedElementId}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            commitChange((s) => {
-                              const next = { ...(s.content.elementPositions || {}) };
-                              delete next[selectedElementId];
-                              return { ...s, content: { ...s.content, elementPositions: next } };
-                            })
-                          }
-                          className="text-[11px] font-medium text-blue-700 hover:underline shrink-0"
-                        >
-                          Reset Position
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-[10px] text-blue-900 mb-0.5">X (px)</label>
-                          <input
-                            type="number"
-                            className="input-field py-1 text-xs"
-                            value={content.elementPositions?.[selectedElementId]?.x ?? 0}
-                            onChange={(e) => {
-                              const x = Number(e.target.value) || 0;
-                              const y = content.elementPositions?.[selectedElementId]?.y ?? 0;
-                              commitChange((s) => ({
-                                ...s,
-                                content: {
-                                  ...s.content,
-                                  elementPositions: {
-                                    ...(s.content.elementPositions || {}),
-                                    [selectedElementId]: { x, y },
-                                  },
-                                },
-                              }));
-                            }}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-blue-900 mb-0.5">Y (px)</label>
-                          <input
-                            type="number"
-                            className="input-field py-1 text-xs"
-                            value={content.elementPositions?.[selectedElementId]?.y ?? 0}
-                            onChange={(e) => {
-                              const y = Number(e.target.value) || 0;
-                              const x = content.elementPositions?.[selectedElementId]?.x ?? 0;
-                              commitChange((s) => ({
-                                ...s,
-                                content: {
-                                  ...s.content,
-                                  elementPositions: {
-                                    ...(s.content.elementPositions || {}),
-                                    [selectedElementId]: { x, y },
-                                  },
-                                },
-                              }));
-                            }}
-                          />
-                        </div>
-                      </div>
-                      <p className="text-[10px] text-blue-800/80">
-                        Drag on canvas or use Arrow keys (Shift = 10px) to nudge.
-                      </p>
-                    </div>
+                    <ElementInspectorPanel
+                      selectedElementId={selectedElementId}
+                      position={content.elementPositions?.[selectedElementId] || { x: 0, y: 0 }}
+                      style={content.elementStyles?.[selectedElementId] || {}}
+                      customElement={(content.canvasElements || []).find((c) => c.id === selectedElementId)}
+                      onUpdatePosition={(pos) =>
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            elementPositions: {
+                              ...(s.content.elementPositions || {}),
+                              [selectedElementId]: pos,
+                            },
+                          },
+                        }))
+                      }
+                      onUpdateStyle={(patch: Partial<ElementStyleConfig>) =>
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            elementStyles: {
+                              ...(s.content.elementStyles || {}),
+                              [selectedElementId]: {
+                                ...(s.content.elementStyles?.[selectedElementId] || {}),
+                                ...patch,
+                              },
+                            },
+                          },
+                        }))
+                      }
+                      onUpdateCustomContent={(nextContent) =>
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            canvasElements: (s.content.canvasElements || []).map((c) =>
+                              c.id === selectedElementId ? { ...c, content: nextContent } : c
+                            ),
+                          },
+                        }))
+                      }
+                      onDuplicateCustom={() => {
+                        const found = (content.canvasElements || []).find((c) => c.id === selectedElementId);
+                        if (!found) return;
+                        const copy: CanvasOverlayElement = {
+                          ...found,
+                          id: `${found.id}-copy-${Date.now()}`,
+                          label: `${found.label} (Copy)`,
+                        };
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            canvasElements: [...(s.content.canvasElements || []), copy],
+                          },
+                        }));
+                        setSelectedElementId(copy.id);
+                      }}
+                      onDeleteCustom={() => {
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            canvasElements: (s.content.canvasElements || []).filter((c) => c.id !== selectedElementId),
+                          },
+                        }));
+                        setSelectedElementId(null);
+                      }}
+                      onResetElement={() =>
+                        commitChange((s) => {
+                          const nextPos = { ...(s.content.elementPositions || {}) };
+                          const nextSty = { ...(s.content.elementStyles || {}) };
+                          delete nextPos[selectedElementId];
+                          delete nextSty[selectedElementId];
+                          return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
+                        })
+                      }
+                    />
                   )}
 
                   {/* Contextual Editable Text for Selected Section */}

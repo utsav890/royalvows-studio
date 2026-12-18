@@ -236,6 +236,49 @@ export interface AnimationStudioConfig {
   lastAutoAnimated?: string;
 }
 
+export interface ElementStyleConfig {
+  scale?: number;
+  rotate?: number;
+  opacity?: number;
+  color?: string;
+  bgColor?: string;
+  fontSize?: number;
+  fontWeight?: 'normal' | 'bold';
+  letterSpacing?: number;
+  lineHeight?: number;
+  textTransform?: 'none' | 'uppercase' | 'capitalize' | 'lowercase';
+  textShadow?: 'none' | 'soft' | 'gold' | 'strong';
+  textAlign?: 'left' | 'center' | 'right';
+  borderRadius?: number;
+  borderWidth?: number;
+  borderColor?: string;
+  shadow?: 'none' | 'soft' | 'gold' | 'dramatic';
+  frameShape?: 'none' | 'arch' | 'oval' | 'circle' | 'ornamental-arch';
+  filterBrightness?: number;
+  filterContrast?: number;
+  filterSaturate?: number;
+  filterBlur?: number;
+  zIndex?: number;
+  locked?: boolean;
+  hidden?: boolean;
+  groupId?: string;
+  textOverride?: string;
+  entranceAnim?: 'none' | 'fade-up' | 'scale-in' | 'slide-left' | 'slide-right' | 'blur-reveal';
+  animDelay?: number;
+}
+
+export interface CanvasOverlayElement {
+  id: string;
+  sectionId: WebsiteSectionId;
+  kind: 'text' | 'svg' | 'image';
+  label: string;
+  content: string; // text string, SVG markup, or image URL
+  x: number;
+  y: number;
+  width?: number;
+  height?: number;
+}
+
 export interface WebsiteContentConfig {
   announcement: string;
   hindiBlessing: string;
@@ -267,22 +310,8 @@ export interface WebsiteContentConfig {
   animations?: AnimationSettings;
   animationStudio?: AnimationStudioConfig;
   elementPositions?: Record<string, { x: number; y: number }>;
-  elementStyles?: Record<
-    string,
-    {
-      scale?: number;
-      rotate?: number;
-      opacity?: number;
-      color?: string;
-      bgColor?: string;
-      fontSize?: number;
-      fontWeight?: 'normal' | 'bold';
-      letterSpacing?: number;
-      textAlign?: 'left' | 'center' | 'right';
-      borderRadius?: number;
-      hidden?: boolean;
-    }
-  >;
+  elementStyles?: Record<string, ElementStyleConfig>;
+  canvasElements?: CanvasOverlayElement[];
   sections: WebsiteSectionMeta[];
 }
 
