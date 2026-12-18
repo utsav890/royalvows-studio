@@ -1,11 +1,42 @@
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Crown, Users, LayoutTemplate, Settings, Globe, Film, Share2 } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Crown,
+  Users,
+  LayoutTemplate,
+  Settings,
+  Globe,
+  Film,
+  Share2,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import { useState } from 'react';
 import clsx from 'clsx';
 
 export function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('rv_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
   const location = useLocation();
+
+  const toggleDesktopSidebar = () => {
+    setDesktopCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('rv_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const navItems = [
     { path: '/', label: 'Dashboard', icon: Crown },
@@ -31,19 +62,22 @@ export function MainLayout() {
       {/* Sidebar */}
       <aside
         className={clsx(
-          'fixed top-0 left-0 z-50 h-full w-64 bg-white border-r border-champagne-200 transform transition-transform duration-300 ease-in-out lg:translate-x-0',
+          'fixed top-0 left-0 z-50 h-full bg-white border-r border-champagne-200 transform transition-all duration-300 ease-in-out lg:translate-x-0',
+          desktopCollapsed ? 'w-64 lg:w-[76px]' : 'w-64',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
         aria-label="Main navigation"
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="flex items-center justify-between h-16 px-6 border-b border-champagne-200">
-            <NavLink to="/" className="flex items-center gap-3" aria-label="RoyalVows Studio Home">
-              <div className="w-10 h-10 rounded-lg bg-burgundy-950 flex items-center justify-center">
+          <div className={clsx('flex items-center h-16 border-b border-champagne-200', desktopCollapsed ? 'justify-between lg:justify-center px-4 lg:px-2' : 'justify-between px-5')}>
+            <NavLink to="/" className="flex items-center gap-3 min-w-0" aria-label="RoyalVows Studio Home">
+              <div className="w-10 h-10 rounded-lg bg-burgundy-950 flex items-center justify-center shrink-0">
                 <Crown className="w-6 h-6 text-antique-gold-950" aria-hidden="true" />
               </div>
-              <span className="font-heading text-xl font-semibold text-burgundy-950">RoyalVows</span>
+              <span className={clsx('font-heading text-xl font-semibold text-burgundy-950 truncate', desktopCollapsed && 'lg:hidden')}>
+                RoyalVows
+              </span>
             </NavLink>
             <button
               className="lg:hidden p-2 rounded-lg hover:bg-champagne-100 text-burgundy-700"
@@ -55,7 +89,7 @@ export function MainLayout() {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto" aria-label="Main menu">
+          <nav className={clsx('flex-1 py-6 space-y-1 overflow-y-auto', desktopCollapsed ? 'px-4 lg:px-2.5' : 'px-4')} aria-label="Main menu">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.path || 
@@ -64,8 +98,10 @@ export function MainLayout() {
                 <NavLink
                   key={item.path}
                   to={item.path}
+                  title={desktopCollapsed ? item.label : undefined}
                   className={clsx(
-                    'flex items-center gap-3 px-4 py-3 rounded-lg text-dark-brown-700 font-body font-medium transition-colors duration-200',
+                    'flex items-center gap-3 py-3 rounded-lg text-dark-brown-700 font-body font-medium transition-colors duration-200',
+                    desktopCollapsed ? 'px-4 lg:px-0 lg:justify-center' : 'px-4',
                     isActive
                       ? 'bg-burgundy-50 text-burgundy-950 border-l-4 border-burgundy-950'
                       : 'hover:bg-champagne-50 hover:text-burgundy-950'
@@ -73,33 +109,53 @@ export function MainLayout() {
                   aria-current={isActive ? 'page' : undefined}
                 >
                   <Icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <span className={clsx(desktopCollapsed && 'lg:hidden')}>{item.label}</span>
                 </NavLink>
               );
             })}
           </nav>
 
           {/* Footer */}
-          <div className="p-4 border-t border-champagne-200">
-            <p className="text-xs text-champagne-500 font-body text-center">
+          <div className="p-3 border-t border-champagne-200 flex items-center justify-between gap-2">
+            <p className={clsx('text-xs text-champagne-500 font-body truncate', desktopCollapsed && 'lg:hidden')}>
               RoyalVows Studio v1.0.0
             </p>
+            <button
+              type="button"
+              onClick={toggleDesktopSidebar}
+              className="hidden lg:inline-flex p-2 rounded-lg hover:bg-champagne-100 text-burgundy-800 mx-auto"
+              title={desktopCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={desktopCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {desktopCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            </button>
           </div>
         </div>
       </aside>
 
       {/* Main content */}
-      <main className="lg:ml-64 min-h-screen">
+      <main className={clsx('min-h-screen transition-all duration-300', desktopCollapsed ? 'lg:ml-[76px]' : 'lg:ml-64')}>
         {/* Top bar */}
         <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-sm border-b border-champagne-200">
           <div className="flex items-center justify-between h-16 px-6">
-            <button
-              className="lg:hidden p-2 rounded-lg hover:bg-champagne-100 text-burgundy-700"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open menu"
-            >
-              <Menu className="w-6 h-6" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                className="lg:hidden p-2 rounded-lg hover:bg-champagne-100 text-burgundy-700"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Open menu"
+              >
+                <Menu className="w-6 h-6" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleDesktopSidebar}
+                className="hidden lg:inline-flex p-2 rounded-lg hover:bg-champagne-100 text-burgundy-800"
+                title={desktopCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-label={desktopCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              >
+                {desktopCollapsed ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+              </button>
+            </div>
 
             <div className="flex-1 lg:flex-none" />
 
