@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { LayoutRenderer } from './LayoutRenderer';
 import { VeilIntroOverlay, FloatingCornerControls } from './CinematicElements';
+import { createAnimationEngine } from './animationEngine';
+import { DEFAULT_ANIMATIONS, INTENSITY_MODIFIERS, SPEED_MODIFIERS } from './defaults';
 import { Play, Pause } from 'lucide-react';
 
 interface RoyalBurgundyWebsiteProps {
@@ -440,6 +442,36 @@ export function RoyalBurgundyWebsite({
     };
   }, [isUdaipur, isAutoScrolling]);
 
+  // Run centralized Auto Animate engine when Animation Studio is enabled
+  useEffect(() => {
+    const root = containerRef.current;
+    const studio = content.animationStudio;
+    if (!root || !studio?.enabled) return;
+
+    const scope = studio.scope || 'all';
+    const sectionKeys = Object.keys(studio.sectionAnimations || {});
+    root.querySelectorAll<HTMLElement>('[data-rv-section]').forEach((sec) => {
+      const id = sec.getAttribute('data-rv-section') || '';
+      const inScope =
+        scope === 'all' ||
+        (scope === 'selected' ? (selectedSection ? id === selectedSection : sectionKeys.includes(id)) : true);
+      if (inScope) sec.removeAttribute('data-rv-anim-skip');
+      else sec.setAttribute('data-rv-anim-skip', '1');
+    });
+
+    const engine = createAnimationEngine({
+      root,
+      animations: content.animations || DEFAULT_ANIMATIONS,
+      intensity: studio.intensity || 'balanced',
+      speed: studio.speed || 'normal',
+      reducedMotion: Boolean(studio.reducedMotion),
+    });
+
+    return () => {
+      engine.destroy();
+    };
+  }, [content.animationStudio, content.animations, selectedSection, animFocus?.nonce, theme.layoutVariant]);
+
   const handleToggleUdaipurPlay = () => {
     const next = !isAutoScrolling;
     setIsAutoScrolling(next);
@@ -504,6 +536,11 @@ export function RoyalBurgundyWebsite({
 
   const bgAmbience = content.animations?.backgroundAmbience || 'subtle-glow';
   const secTransition = content.animations?.sectionTransition || 'royal-curtain';
+  const studioCfg = content.animationStudio;
+  const durMult = studioCfg?.enabled
+    ? INTENSITY_MODIFIERS[studioCfg.intensity || 'balanced'].duration *
+      SPEED_MODIFIERS[studioCfg.speed || 'normal'].duration
+    : 1;
 
   return (
     <div
@@ -512,6 +549,8 @@ export function RoyalBurgundyWebsite({
       data-template={theme.templateId}
       data-layout={theme.layoutVariant}
       data-rv-edit-mode={isEditMode ? '1' : undefined}
+      data-rv-reduced-motion={studioCfg?.reducedMotion ? '1' : undefined}
+      data-rv-auto-animate={studioCfg?.enabled ? studioCfg.preset : undefined}
       data-rv-hero={content.animations?.heroEntrance || 'majestic-bloom'}
       data-rv-card-reveal={content.animations?.cardRevealStyle || 'fade-reveal'}
       data-rv-scroll={content.animations?.scrollEntrance || 'fade-up'}
@@ -520,7 +559,14 @@ export function RoyalBurgundyWebsite({
       data-rv-ambience={bgAmbience}
       data-rv-transition={secTransition}
       className="relative w-full min-h-full rounded-xl shadow-inner border border-champagne-200 rv-safe-bottom"
-      style={{ ...bodyStyle, ...cssVars, backgroundColor: theme.backgroundColor, color: textColor, overflowX: 'clip' }}
+      style={{
+        ...bodyStyle,
+        ...cssVars,
+        ['--rv-anim-duration-mult' as string]: String(durMult),
+        backgroundColor: theme.backgroundColor,
+        color: textColor,
+        overflowX: 'clip',
+      }}
     >
       {showCenterGuide && (
         <div

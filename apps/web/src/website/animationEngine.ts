@@ -34,6 +34,7 @@ const ANIMATION_VARIANTS: Record<string, ElementAnimationConfig> = {
   rotateIn: { selector: '', animation: 'rvRotateIn', delay: 0, duration: 0.8, stagger: 0.1, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
   parallax: { selector: '', animation: 'rvParallax', delay: 0, duration: 20, stagger: 0, easing: 'linear' },
   goldShimmer: { selector: '', animation: 'rvGoldShimmer', delay: 0, duration: 2, stagger: 0, easing: 'linear' },
+  flipDigit: { selector: '', animation: 'rvFlipDigit', delay: 0, duration: 0.45, stagger: 0.05, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
 };
 
 function getModifiedDuration(baseDuration: number, intensity: AnimationIntensity, speed: AnimationSpeed): number {
@@ -168,7 +169,9 @@ export function resetAnimations(root: HTMLElement): void {
   animatedElements.forEach((el) => {
     el.style.animation = '';
     el.style.opacity = '';
-    el.style.transform = '';
+    if (!el.hasAttribute('data-rv-drag')) {
+      el.style.transform = '';
+    }
   });
 }
 

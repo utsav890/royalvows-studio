@@ -200,6 +200,8 @@ export function AnimationStudioModal({
       setPreviewEngine(null);
     }
     setIsPreviewing(false);
+    setStudioConfig({ ...DEFAULT_ANIMATION_STUDIO_CONFIG, enabled: false });
+    setActivePreset('royal-cinematic');
     onResetAnimations();
   };
 
@@ -236,13 +238,13 @@ export function AnimationStudioModal({
     setStudioConfig((prev) => ({ ...prev, reducedMotion: enabled }));
   };
 
-  if (!open) return null;
-
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = 0.3;
     }
   }, [content.musicUrl]);
+
+  if (!open) return null;
 
   return (
     <div

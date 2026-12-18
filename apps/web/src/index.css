@@ -649,4 +649,21 @@
       display: none !important;
     }
   }
+
+  [data-rv-reduced-motion="1"] *,
+  [data-rv-reduced-motion="1"] *::before,
+  [data-rv-reduced-motion="1"] *::after,
+  [data-rv-anim-skip="1"],
+  [data-rv-anim-skip="1"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-rv-reduced-motion="1"] .rv-reveal,
+  [data-rv-anim-skip="1"].rv-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-rv-reduced-motion="1"] .rv-petal {
+    display: none !important;
+  }
 }

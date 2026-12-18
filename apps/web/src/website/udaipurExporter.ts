@@ -600,9 +600,11 @@ export function generateUdaipurStandaloneHtml(
       .rv-reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
       [data-rv-countdown="flip-digit"] .rv-cd-flip { animation: none !important; }
     }
+    [data-rv-reduced-motion="1"] *, [data-rv-reduced-motion="1"] *::before, [data-rv-reduced-motion="1"] *::after { animation: none !important; transition: none !important; }
+    [data-rv-reduced-motion="1"] .ud-arch-wrap, [data-rv-reduced-motion="1"] .rv-reveal { opacity: 1 !important; transform: none !important; }
   </style>
 </head>
-<body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}">
+<body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}" ${content.animationStudio?.reducedMotion ? 'data-rv-reduced-motion="1"' : ''} ${content.animationStudio?.enabled ? `data-rv-auto-animate="${escapeHtml(content.animationStudio.preset)}"` : ''}>
   ${content.musicUrl ? `<audio id="ud-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
 
   <section class="ud-hero" id="rv-sec-hero">
