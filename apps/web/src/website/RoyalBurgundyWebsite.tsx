@@ -11,6 +11,7 @@ interface RoyalBurgundyWebsiteProps {
   isMobilePreview?: boolean;
   isPreview?: boolean;
   veilReplayKey?: number;
+  animFocus?: { section?: WebsiteSectionId; kind?: string; nonce: number };
   selectedSection?: WebsiteSectionId | null;
   onSelectSection?: (id: WebsiteSectionId) => void;
 }
@@ -22,6 +23,7 @@ export function RoyalBurgundyWebsite({
   isMobilePreview = false,
   isPreview = false,
   veilReplayKey = 0,
+  animFocus,
   selectedSection = null,
   onSelectSection,
 }: RoyalBurgundyWebsiteProps) {
@@ -86,6 +88,61 @@ export function RoyalBurgundyWebsite({
     content.animations?.cardRevealStyle,
     veilReplayKey,
   ]);
+
+  // Immediate live replay when an animation dropdown changes in Studio
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root || !animFocus?.nonce) return;
+
+    const targetSecId =
+      isUdaipur && animFocus.section === 'countdown' ? 'venue' : animFocus.section;
+    if (targetSecId) {
+      const secEl = root.querySelector(`[data-rv-section="${targetSecId}"]`);
+      secEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    if (animFocus.kind === 'hero') {
+      root.querySelectorAll<HTMLElement>('.rv-hero-card').forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    } else if (animFocus.kind === 'scroll') {
+      const els = root.querySelectorAll<HTMLElement>('.rv-reveal');
+      els.forEach((el) => el.classList.remove('is-visible'));
+      const raf = window.requestAnimationFrame(() => {
+        window.setTimeout(() => {
+          els.forEach((el) => el.classList.add('is-visible'));
+        }, 60);
+      });
+      return () => window.cancelAnimationFrame(raf);
+    } else if (animFocus.kind === 'card-reveal') {
+      const veils = root.querySelectorAll<HTMLElement>('.rv-card-veil');
+      veils.forEach((el) => el.classList.remove('rv-card-veil--lifted'));
+      const tid = window.setTimeout(() => {
+        veils.forEach((el) => el.classList.add('rv-card-veil--lifted'));
+      }, 260);
+      return () => window.clearTimeout(tid);
+    } else if (animFocus.kind === 'countdown') {
+      root.querySelectorAll<HTMLElement>('.rv-cd-flip').forEach((el) => {
+        el.classList.remove('rv-cd-flip');
+        void el.offsetWidth;
+        el.classList.add('rv-cd-flip');
+      });
+    } else if (animFocus.kind === 'accent') {
+      root.querySelectorAll<HTMLElement>('.rv-event-card').forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    } else if (animFocus.kind === 'particles') {
+      root.querySelectorAll<HTMLElement>('.rv-petal').forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }
+  }, [animFocus?.nonce, animFocus?.kind, animFocus?.section, isUdaipur]);
 
   // Hide floating RSVP pill when #udaipur-rsvp footer is in view
   useEffect(() => {

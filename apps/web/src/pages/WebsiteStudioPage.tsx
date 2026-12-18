@@ -147,6 +147,10 @@ export function WebsiteStudioPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isTestingAudio, setIsTestingAudio] = useState(false);
   const [veilReplayKey, setVeilReplayKey] = useState(0);
+  const [animFocus, setAnimFocus] = useState<{ section?: WebsiteSectionId; kind?: string; nonce: number }>({ nonce: 0 });
+  const triggerAnimPreview = useCallback((section: WebsiteSectionId, kind: string) => {
+    setAnimFocus((prev) => ({ section, kind, nonce: prev.nonce + 1 }));
+  }, []);
 
   useEffect(() => {
     if (!fetchedProject) return;
@@ -1268,6 +1272,8 @@ export function WebsiteStudioPage() {
                               },
                             },
                           }));
+                          setVeilReplayKey((k) => k + 1);
+                          triggerAnimPreview('hero', 'gate');
                         }}
                       >
                         <option value="royal-doors">Royal Palace Doors</option>
@@ -1288,7 +1294,8 @@ export function WebsiteStudioPage() {
                       <select
                         className="input-field py-1.5 text-xs"
                         value={content.animations?.heroEntrance || 'majestic-bloom'}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const val = e.target.value as any;
                           commitChange((s) => ({
                             ...s,
                             content: {
@@ -1296,11 +1303,12 @@ export function WebsiteStudioPage() {
                               animations: {
                                 ...DEFAULT_ANIMATIONS,
                                 ...(s.content.animations || {}),
-                                heroEntrance: e.target.value as any,
+                                heroEntrance: val,
                               },
                             },
-                          }))
-                        }
+                          }));
+                          triggerAnimPreview('hero', 'hero');
+                        }}
                       >
                         <option value="none">None</option>
                         <option value="majestic-bloom">Majestic Bloom</option>
@@ -1322,19 +1330,22 @@ export function WebsiteStudioPage() {
                       <select
                         className="input-field py-1.5 text-xs"
                         value={content.animations?.cardRevealStyle || 'fade-reveal'}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const val = e.target.value as any;
                           commitChange((s) => ({
                             ...s,
                             content: {
                               ...s.content,
+                              enableCardVeil: true,
                               animations: {
                                 ...DEFAULT_ANIMATIONS,
                                 ...(s.content.animations || {}),
-                                cardRevealStyle: e.target.value as any,
+                                cardRevealStyle: val,
                               },
                             },
-                          }))
-                        }
+                          }));
+                          triggerAnimPreview('events', 'card-reveal');
+                        }}
                       >
                         <option value="fade-reveal">Fade Reveal</option>
                         <option value="3d-flip">3D Flip</option>
@@ -1361,7 +1372,8 @@ export function WebsiteStudioPage() {
                       <select
                         className="input-field py-1.5 text-xs"
                         value={content.animations?.scrollEntrance || 'fade-up'}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const val = e.target.value as any;
                           commitChange((s) => ({
                             ...s,
                             content: {
@@ -1369,11 +1381,12 @@ export function WebsiteStudioPage() {
                               animations: {
                                 ...DEFAULT_ANIMATIONS,
                                 ...(s.content.animations || {}),
-                                scrollEntrance: e.target.value as any,
+                                scrollEntrance: val,
                               },
                             },
-                          }))
-                        }
+                          }));
+                          triggerAnimPreview('events', 'scroll');
+                        }}
                       >
                         <option value="none">None</option>
                         <option value="fade-up">Fade Up</option>
@@ -1399,7 +1412,8 @@ export function WebsiteStudioPage() {
                       <select
                         className="input-field py-1.5 text-xs"
                         value={content.animations?.cardAccentEffect || 'none'}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const val = e.target.value as any;
                           commitChange((s) => ({
                             ...s,
                             content: {
@@ -1407,11 +1421,12 @@ export function WebsiteStudioPage() {
                               animations: {
                                 ...DEFAULT_ANIMATIONS,
                                 ...(s.content.animations || {}),
-                                cardAccentEffect: e.target.value as any,
+                                cardAccentEffect: val,
                               },
                             },
-                          }))
-                        }
+                          }));
+                          triggerAnimPreview('events', 'accent');
+                        }}
                       >
                         <option value="none">None</option>
                         <option value="gold-shimmer">Gold Foil Shimmer</option>
@@ -1451,6 +1466,7 @@ export function WebsiteStudioPage() {
                               },
                             },
                           }));
+                          triggerAnimPreview('hero', 'particles');
                         }}
                       >
                         <option value="off">Off</option>
@@ -1478,6 +1494,45 @@ export function WebsiteStudioPage() {
                       <select
                         className="input-field py-1.5 text-xs"
                         value={content.animations?.countdownTick || 'static'}
+                        onChange={(e) => {
+                          const val = e.target.value as any;
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                countdownTick: val,
+                              },
+                            },
+                          }));
+                          triggerAnimPreview('countdown', 'countdown');
+                        }}
+                      >
+                        <option value="static">Static</option>
+                        <option value="flip-digit">Flip Digit</option>
+                        <option value="pulse-glow">Gold Pulse Glow</option>
+                        <option value="marigold-bloom">Marigold Bloom</option>
+                        <option value="peacock-tail-tick">Peacock Tail Tick</option>
+                        <option value="lotus-bloom-tick">Lotus Bloom</option>
+                        <option value="diya-flicker-tick">Diya Flicker</option>
+                        <option value="mandala-spin-tick">Mandala Spin</option>
+                        <option value="elephant-step">Elephant Step</option>
+                        <option value="rangoli-draw-tick">Rangoli Draw</option>
+                        <option value="diya-light-up">Diya Light Up</option>
+                        <option value="peacock-feather-sweep">Peacock Feather Sweep</option>
+                        <option value="lotus-petal-fall">Lotus Petal Fall</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Section Transitions
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.sectionTransition || 'royal-curtain'}
                         onChange={(e) =>
                           commitChange((s) => ({
                             ...s,
@@ -1486,15 +1541,64 @@ export function WebsiteStudioPage() {
                               animations: {
                                 ...DEFAULT_ANIMATIONS,
                                 ...(s.content.animations || {}),
-                                countdownTick: e.target.value as any,
+                                sectionTransition: e.target.value as any,
                               },
                             },
                           }))
                         }
                       >
-                        <option value="static">Static</option>
-                        <option value="flip-digit">Flip Digit</option>
-                        <option value="pulse-glow">Gold Pulse Glow</option>
+                        <option value="none">None</option>
+                        <option value="royal-curtain">Royal Curtain</option>
+                        <option value="marigold-wipe">Marigold Wipe</option>
+                        <option value="peacock-fan">Peacock Fan</option>
+                        <option value="lotus-bloom-transition">Lotus Bloom</option>
+                        <option value="diya-light-sweep">Diya Light Sweep</option>
+                        <option value="mandala-rotate-transition">Mandala Rotate</option>
+                        <option value="elephant-march-transition">Elephant March</option>
+                        <option value="rangoli-draw-transition">Rangoli Draw</option>
+                        <option value="diya-lamp-transition">Diya Lamp Pass</option>
+                        <option value="peacock-feather-sweep">Peacock Feather Sweep</option>
+                        <option value="lotus-petal-rain">Lotus Petal Rain</option>
+                        <option value="silk-unfold-transition">Silk Unfold</option>
+                        <option value="henna-trace-transition">Henna Trace</option>
+                        <option value="monsoon-wave">Monsoon Wave</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Background Ambience
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.backgroundAmbience || 'subtle-glow'}
+                        onChange={(e) =>
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                backgroundAmbience: e.target.value as any,
+                              },
+                            },
+                          }))
+                        }
+                      >
+                        <option value="none">None</option>
+                        <option value="subtle-glow">Subtle Glow</option>
+                        <option value="marigold-aura">Marigold Aura</option>
+                        <option value="peacock-shimmer">Peacock Shimmer</option>
+                        <option value="lotus-radiance-bg">Lotus Radiance</option>
+                        <option value="diya-glow-bg">Diya Glow</option>
+                        <option value="mandala-pulse-bg">Mandala Pulse</option>
+                        <option value="elephant-dust-bg">Elephant Dust</option>
+                        <option value="monsoon-mist">Monsoon Mist</option>
+                        <option value="palace-lanterns">Palace Lanterns</option>
+                        <option value="starfield-sky">Starry Night</option>
+                        <option value="fireflies-night">Fireflies Night</option>
+                        <option value="candle-flicker-bg">Candle Flicker</option>
                       </select>
                     </div>
 
@@ -1587,6 +1691,7 @@ export function WebsiteStudioPage() {
               isMobilePreview={previewMode === 'mobile'}
               isPreview={true}
               veilReplayKey={veilReplayKey}
+              animFocus={animFocus}
               selectedSection={selectedSection}
               onSelectSection={(secId) => setSelectedSection(secId)}
             />
