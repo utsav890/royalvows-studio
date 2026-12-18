@@ -90,6 +90,7 @@ export function AnimationStudioModal({
   const [activePreset, setActivePreset] = useState<AnimationPresetId>(studioConfig.preset || 'royal-cinematic');
   const [previewEngine, setPreviewEngine] = useState<ReturnType<typeof createAnimationEngine> | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [timelineSec, setTimelineSec] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -494,6 +495,60 @@ export function AnimationStudioModal({
           {/* Advanced Controls */}
           {showAdvanced && (
             <div className="space-y-4 pt-4 border-t border-champagne-200 animate-slide-down">
+              {/* Interactive Animation Timeline */}
+              <div className="p-3 rounded-xl border border-champagne-200 bg-champagne-50/50 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold uppercase tracking-wider text-burgundy-900">
+                    Animation Timeline
+                  </span>
+                  <span className="font-mono text-[11px] text-burgundy-800">{timelineSec.toFixed(1)}s / 8.0s</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="8"
+                  step="0.2"
+                  value={timelineSec}
+                  onChange={(e) => {
+                    const t = Number(e.target.value);
+                    setTimelineSec(t);
+                    if (t > 0 && !isPreviewing) setIsPreviewing(true);
+                  }}
+                  className="w-full accent-burgundy-950"
+                />
+                <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
+                  {[
+                    { id: 'opening', label: 'Opening Gate', start: 0, dur: 1.2 },
+                    { id: 'hero', label: 'Hero & Names', start: 0.8, dur: 1.4 },
+                    { id: 'blessings', label: 'Ganesh Blessing', start: 1.8, dur: 1.2 },
+                    { id: 'couple', label: 'Couple Frames', start: 2.6, dur: 1.4 },
+                    { id: 'events', label: 'Events Timeline', start: 3.8, dur: 1.6 },
+                    { id: 'venue', label: 'Venue & Map', start: 5.0, dur: 1.2 },
+                    { id: 'countdown', label: 'Countdown', start: 5.8, dur: 1.0 },
+                    { id: 'footer', label: 'Grand Closing', start: 6.6, dur: 1.4 },
+                  ].map((track) => {
+                    const active = timelineSec >= track.start && timelineSec <= track.start + track.dur;
+                    return (
+                      <div key={track.id} className="grid grid-cols-[96px_1fr] items-center gap-2 text-[10px]">
+                        <span className={`truncate font-medium ${active ? 'text-burgundy-950 font-semibold' : 'text-dark-brown-600'}`}>
+                          {track.label}
+                        </span>
+                        <div className="h-2.5 rounded-full bg-champagne-200 relative overflow-hidden">
+                          <div
+                            className="absolute top-0 bottom-0 rounded-full transition-colors"
+                            style={{
+                              left: `${(track.start / 8) * 100}%`,
+                              width: `${(track.dur / 8) * 100}%`,
+                              backgroundColor: active ? '#4f0e1c' : '#c8a45d',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Intensity */}
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-burgundy-900 mb-2">Intensity</p>

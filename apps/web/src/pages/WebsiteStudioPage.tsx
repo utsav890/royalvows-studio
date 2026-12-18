@@ -45,6 +45,8 @@ import {
   Edit3,
   Grid3X3,
   Magnet,
+  Ruler,
+  Frame,
 } from 'lucide-react';
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
@@ -154,6 +156,8 @@ export function WebsiteStudioPage() {
   const [canvasElementIds, setCanvasElementIds] = useState<string[]>([]);
   const [showGrid, setShowGrid] = useState(false);
   const [snapToGrid, setSnapToGrid] = useState(false);
+  const [showRulers, setShowRulers] = useState(false);
+  const [showSafeArea, setShowSafeArea] = useState(false);
   const [clipboardElement, setClipboardElement] = useState<CanvasOverlayElement | null>(null);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [zoom, setZoom] = useState<number>(100);
@@ -611,9 +615,8 @@ export function WebsiteStudioPage() {
 
           <button
             onClick={() => setShowGrid((g) => !g)}
-            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${
-              showGrid ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
-            }`}
+            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${showGrid ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
+              }`}
             title="Toggle alignment grid"
             aria-label="Toggle alignment grid"
           >
@@ -621,13 +624,32 @@ export function WebsiteStudioPage() {
           </button>
           <button
             onClick={() => setSnapToGrid((s) => !s)}
-            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${
-              snapToGrid ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
-            }`}
+            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${snapToGrid ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
+              }`}
             title="Toggle snap to 8px grid"
             aria-label="Toggle snap to grid"
           >
             <Magnet className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => setShowRulers((r) => !r)}
+            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${
+              showRulers ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
+            }`}
+            title="Toggle rulers"
+            aria-label="Toggle rulers"
+          >
+            <Ruler className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => setShowSafeArea((a) => !a)}
+            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${
+              showSafeArea ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
+            }`}
+            title="Toggle safe-area guides"
+            aria-label="Toggle safe-area guides"
+          >
+            <Frame className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setIsFullscreen((f) => !f)}
@@ -1341,6 +1363,17 @@ export function WebsiteStudioPage() {
                     }));
                     setSelectedElementId(copy.id);
                   }}
+                  onRenameCanvasElement={(id, label) =>
+                    commitChange((s) => ({
+                      ...s,
+                      content: {
+                        ...s.content,
+                        canvasElements: (s.content.canvasElements || []).map((c) =>
+                          c.id === id ? { ...c, label } : c
+                        ),
+                      },
+                    }))
+                  }
                   onDeleteCanvasElement={(id) => {
                     commitChange((s) => ({
                       ...s,
@@ -2276,6 +2309,33 @@ export function WebsiteStudioPage() {
               multiSelectedIds={multiSelectedIds}
               showGrid={showGrid}
               snapToGrid={snapToGrid}
+              showRulers={showRulers}
+              showSafeArea={showSafeArea}
+              onDropAsset={(asset, x, y) => {
+                const newEl: CanvasOverlayElement = {
+                  id: `el-svg-${asset.id}-${Date.now()}`,
+                  sectionId: selectedSection || 'hero',
+                  kind: 'svg',
+                  label: asset.label,
+                  content: asset.svg,
+                  x,
+                  y,
+                  width: 96,
+                  height: 96,
+                };
+                commitChange((s) => ({
+                  ...s,
+                  content: {
+                    ...s.content,
+                    canvasElements: [...(s.content.canvasElements || []), newEl],
+                    elementPositions: {
+                      ...(s.content.elementPositions || {}),
+                      [newEl.id]: { x, y },
+                    },
+                  },
+                }));
+                setSelectedElementId(newEl.id);
+              }}
               onSelectElement={(elId, additive) => {
                 setSelectedElementId(elId);
                 if (!elId) {
@@ -2337,11 +2397,10 @@ export function WebsiteStudioPage() {
                   const el = document.querySelector(`[data-rv-section="${sec.id}"]`);
                   el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${
-                  selectedSection === sec.id
-                    ? 'bg-burgundy-950 text-white shadow-sm'
-                    : 'bg-champagne-100 text-dark-brown-700 hover:bg-champagne-200'
-                }`}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${selectedSection === sec.id
+                  ? 'bg-burgundy-950 text-white shadow-sm'
+                  : 'bg-champagne-100 text-dark-brown-700 hover:bg-champagne-200'
+                  }`}
               >
                 {idx + 1}. {sec.label}
               </button>

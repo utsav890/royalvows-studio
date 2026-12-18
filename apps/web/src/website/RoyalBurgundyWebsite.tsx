@@ -26,6 +26,9 @@ interface RoyalBurgundyWebsiteProps {
   multiSelectedIds?: string[];
   showGrid?: boolean;
   snapToGrid?: boolean;
+  showRulers?: boolean;
+  showSafeArea?: boolean;
+  onDropAsset?: (asset: { id: string; label: string; svg: string }, x: number, y: number) => void;
   onSelectElement?: (id: string | null, additive?: boolean) => void;
   onUpdateElementPosition?: (id: string, pos: { x: number; y: number }) => void;
   onUpdateElementStyle?: (id: string, patch: Partial<ElementStyleConfig>) => void;
@@ -46,6 +49,9 @@ export function RoyalBurgundyWebsite({
   multiSelectedIds = [],
   showGrid = false,
   snapToGrid = false,
+  showRulers = false,
+  showSafeArea = false,
+  onDropAsset,
   onSelectElement,
   onUpdateElementPosition,
   onUpdateElementStyle,
@@ -59,6 +65,7 @@ export function RoyalBurgundyWebsite({
   const [isRsvpVisible, setIsRsvpVisible] = useState(false);
   const [transitionPulse, setTransitionPulse] = useState(false);
   const [showCenterGuide, setShowCenterGuide] = useState(false);
+  const [selBox, setSelBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const isUdaipur = theme.layoutVariant === 'udaipur-blue-city';
   const isEditMode = Boolean(onUpdateElementPosition);
 
@@ -231,11 +238,22 @@ export function RoyalBurgundyWebsite({
       el.style.backgroundColor = st.bgColor || '';
       el.style.textAlign = st.textAlign || '';
       el.style.fontSize = st.fontSize ? `${st.fontSize}px` : '';
+      el.style.fontFamily = st.fontFamily ? `'${st.fontFamily}', Georgia, serif` : '';
       el.style.fontWeight = st.fontWeight || '';
       el.style.letterSpacing = st.letterSpacing !== undefined ? `${st.letterSpacing}em` : '';
       el.style.lineHeight = st.lineHeight !== undefined ? String(st.lineHeight) : '';
       el.style.textTransform = st.textTransform || '';
       el.style.zIndex = st.zIndex !== undefined ? String(st.zIndex) : '';
+      if (st.textGradient) {
+        el.style.backgroundImage = st.textGradient;
+        (el.style as CSSStyleDeclaration & { webkitBackgroundClip?: string; webkitTextFillColor?: string }).webkitBackgroundClip = 'text';
+        (el.style as CSSStyleDeclaration & { webkitTextFillColor?: string }).webkitTextFillColor = 'transparent';
+      } else {
+        el.style.backgroundImage = '';
+        (el.style as CSSStyleDeclaration & { webkitBackgroundClip?: string; webkitTextFillColor?: string }).webkitBackgroundClip = '';
+        (el.style as CSSStyleDeclaration & { webkitTextFillColor?: string }).webkitTextFillColor = '';
+      }
+      (el.style as CSSStyleDeclaration & { webkitTextStroke?: string }).webkitTextStroke = st.textOutline || '';
 
       if (st.textShadow === 'soft') el.style.textShadow = '0 2px 8px rgba(0,0,0,0.25)';
       else if (st.textShadow === 'gold') el.style.textShadow = '0 2px 12px rgba(212,175,55,0.55)';
@@ -287,6 +305,23 @@ export function RoyalBurgundyWebsite({
         el.removeAttribute('data-rv-selected');
       }
     });
+    if (isEditMode && selectedElementId) {
+      const selEl = root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`);
+      if (selEl) {
+        const rRoot = root.getBoundingClientRect();
+        const rEl = selEl.getBoundingClientRect();
+        setSelBox({
+          left: rEl.left - rRoot.left,
+          top: rEl.top - rRoot.top,
+          width: rEl.width,
+          height: rEl.height,
+        });
+      } else {
+        setSelBox(null);
+      }
+    } else {
+      setSelBox(null);
+    }
     onReportElementIds?.(foundIds);
   }, [
     content.elementPositions,
@@ -649,6 +684,26 @@ export function RoyalBurgundyWebsite({
       ref={containerRef}
       onPointerDown={handleContainerPointerDown}
       onDoubleClick={handleContainerDoubleClick}
+      onDragOver={(e) => {
+        if (isEditMode && e.dataTransfer.types.includes('application/x-rv-asset')) {
+          e.preventDefault();
+        }
+      }}
+      onDrop={(e) => {
+        if (!isEditMode || !onDropAsset) return;
+        const raw = e.dataTransfer.getData('application/x-rv-asset');
+        if (!raw) return;
+        e.preventDefault();
+        try {
+          const asset = JSON.parse(raw) as { id: string; label: string; svg: string };
+          const r = containerRef.current?.getBoundingClientRect();
+          const x = r ? Math.round(e.clientX - r.left - r.width / 2) : 0;
+          const y = r ? Math.round(e.clientY - r.top - 120) : 0;
+          onDropAsset(asset, x, y);
+        } catch {
+          // ignore
+        }
+      }}
       data-template={theme.templateId}
       data-layout={theme.layoutVariant}
       data-rv-edit-mode={isEditMode ? '1' : undefined}
@@ -681,6 +736,105 @@ export function RoyalBurgundyWebsite({
             backgroundSize: '24px 24px',
           }}
         />
+      )}
+      {showSafeArea && isEditMode && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-6 border border-dashed border-amber-500/55 rounded-lg pointer-events-none z-20"
+        />
+      )}
+      {showRulers && isEditMode && (
+        <>
+          <div
+            aria-hidden="true"
+            className="absolute top-0 left-4 right-0 h-4 bg-white/85 border-b border-champagne-300 z-30 pointer-events-none flex items-end text-[8px] font-mono text-dark-brown-600 overflow-hidden"
+          >
+            {Array.from({ length: 18 }).map((_, i) => (
+              <span key={i} className="w-12 shrink-0 border-l border-champagne-400 pl-0.5">
+                {i * 48}
+              </span>
+            ))}
+          </div>
+          <div
+            aria-hidden="true"
+            className="absolute top-4 left-0 bottom-0 w-4 bg-white/85 border-r border-champagne-300 z-30 pointer-events-none flex flex-col text-[8px] font-mono text-dark-brown-600 overflow-hidden"
+          >
+            {Array.from({ length: 24 }).map((_, i) => (
+              <span key={i} className="h-12 shrink-0 border-t border-champagne-400 pt-0.5 writing-mode-vertical">
+                {i * 48}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      {isEditMode && selectedElementId && selBox && !content.elementStyles?.[selectedElementId]?.locked && (
+        <div
+          aria-hidden="true"
+          className="absolute pointer-events-none z-30 border-2 border-[#286fd1] rounded"
+          style={{
+            left: `${selBox.left}px`,
+            top: `${selBox.top}px`,
+            width: `${selBox.width}px`,
+            height: `${selBox.height}px`,
+          }}
+        >
+          {/* Top Rotation Handle */}
+          <div
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              if (!onUpdateElementStyle) return;
+              const startX = e.clientX;
+              const initRot = content.elementStyles?.[selectedElementId]?.rotate ?? 0;
+              const onMove = (ev: PointerEvent) => {
+                const rot = Math.max(-180, Math.min(180, Math.round(initRot + (ev.clientX - startX) * 0.6)));
+                onUpdateElementStyle(selectedElementId, { rotate: rot });
+              };
+              const onUp = () => {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+              };
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+            }}
+            title="Drag horizontally to rotate"
+            className="pointer-events-auto absolute -top-6 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#286fd1] shadow cursor-grab"
+          />
+          {/* Corner Resize Handles */}
+          {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
+            <div
+              key={corner}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                if (!onUpdateElementStyle) return;
+                const startX = e.clientX;
+                const initScale = content.elementStyles?.[selectedElementId]?.scale ?? 1;
+                const sign = corner === 'tl' || corner === 'bl' ? -1 : 1;
+                const onMove = (ev: PointerEvent) => {
+                  const nextScale = Number(
+                    Math.max(0.4, Math.min(2.2, initScale + ((ev.clientX - startX) * sign) / 140)).toFixed(2)
+                  );
+                  onUpdateElementStyle(selectedElementId, { scale: nextScale });
+                };
+                const onUp = () => {
+                  window.removeEventListener('pointermove', onMove);
+                  window.removeEventListener('pointerup', onUp);
+                };
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', onUp);
+              }}
+              title="Drag to resize"
+              className={`pointer-events-auto absolute w-2.5 h-2.5 bg-white border-2 border-[#286fd1] rounded-sm shadow cursor-nwse-resize ${
+                corner === 'tl'
+                  ? '-top-1.5 -left-1.5'
+                  : corner === 'tr'
+                    ? '-top-1.5 -right-1.5'
+                    : corner === 'bl'
+                      ? '-bottom-1.5 -left-1.5'
+                      : '-bottom-1.5 -right-1.5'
+              }`}
+            />
+          ))}
+        </div>
       )}
       {showCenterGuide && (
         <div

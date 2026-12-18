@@ -854,7 +854,10 @@ export function generateUdaipurStandaloneHtml(
         if (s.bgColor) el.style.backgroundColor = s.bgColor;
         if (s.textAlign) el.style.textAlign = s.textAlign;
         if (s.fontSize) el.style.fontSize = s.fontSize + 'px';
+        if (s.fontFamily) el.style.fontFamily = "'" + s.fontFamily + "', Georgia, serif";
         if (s.fontWeight) el.style.fontWeight = s.fontWeight;
+        if (s.textGradient) { el.style.backgroundImage = s.textGradient; el.style.webkitBackgroundClip = 'text'; el.style.webkitTextFillColor = 'transparent'; }
+        if (s.textOutline) el.style.webkitTextStroke = s.textOutline;
         if (s.letterSpacing !== undefined) el.style.letterSpacing = s.letterSpacing + 'em';
         if (s.lineHeight !== undefined) el.style.lineHeight = String(s.lineHeight);
         if (s.textTransform) el.style.textTransform = s.textTransform;

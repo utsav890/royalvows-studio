@@ -274,6 +274,13 @@ export function StudioElementsDrawer({
               <button
                 key={asset.id}
                 type="button"
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData(
+                    'application/x-rv-asset',
+                    JSON.stringify({ id: asset.id, label: asset.label, svg: asset.svg })
+                  );
+                }}
                 onClick={() =>
                   onInsertCanvasElement({
                     id: `el-svg-${asset.id}-${Date.now()}`,

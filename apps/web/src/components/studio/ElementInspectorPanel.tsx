@@ -1,4 +1,18 @@
-import { Lock, Unlock, Eye, EyeOff, RotateCcw, Copy, Trash2 } from 'lucide-react';
+import {
+  Lock,
+  Unlock,
+  Eye,
+  EyeOff,
+  RotateCcw,
+  Copy,
+  Trash2,
+  AlignHorizontalJustifyStart,
+  AlignHorizontalJustifyCenter,
+  AlignHorizontalJustifyEnd,
+  AlignVerticalJustifyStart,
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+} from 'lucide-react';
 import type { CanvasOverlayElement, ElementStyleConfig } from '@/types';
 
 interface ElementInspectorPanelProps {
@@ -138,6 +152,29 @@ export function ElementInspectorPanel({
         </div>
       </div>
 
+      {/* Quick Align */}
+      <div className="flex items-center justify-between gap-1 bg-white rounded-lg p-1 border border-blue-200">
+        <button type="button" title="Align Left" onClick={() => onUpdatePosition({ x: -120, y: position.y })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <AlignHorizontalJustifyStart className="w-3.5 h-3.5" />
+        </button>
+        <button type="button" title="Center Horizontally" onClick={() => onUpdatePosition({ x: 0, y: position.y })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <AlignHorizontalJustifyCenter className="w-3.5 h-3.5" />
+        </button>
+        <button type="button" title="Align Right" onClick={() => onUpdatePosition({ x: 120, y: position.y })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <AlignHorizontalJustifyEnd className="w-3.5 h-3.5" />
+        </button>
+        <div className="w-px h-4 bg-blue-200" />
+        <button type="button" title="Align Top" onClick={() => onUpdatePosition({ x: position.x, y: -40 })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <AlignVerticalJustifyStart className="w-3.5 h-3.5" />
+        </button>
+        <button type="button" title="Center Vertically" onClick={() => onUpdatePosition({ x: position.x, y: 0 })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <AlignVerticalJustifyCenter className="w-3.5 h-3.5" />
+        </button>
+        <button type="button" title="Align Bottom" onClick={() => onUpdatePosition({ x: position.x, y: 40 })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <AlignVerticalJustifyEnd className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
       {/* Typography Studio */}
       {!isImageLike && customElement?.kind !== 'svg' && (
         <div className="pt-2 border-t border-blue-200/80 space-y-2">
@@ -180,6 +217,51 @@ export function ElementInspectorPanel({
                 value={style.letterSpacing ?? 0}
                 onChange={(e) => onUpdateStyle({ letterSpacing: Number(e.target.value) || 0 })}
               />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[10px] text-blue-900 mb-0.5">Font Family</label>
+            <select
+              className="input-field py-1 text-xs bg-white"
+              value={style.fontFamily || ''}
+              onChange={(e) => onUpdateStyle({ fontFamily: e.target.value || undefined })}
+            >
+              <option value="">Template Default</option>
+              <option value="Cormorant Garamond">Cormorant Garamond</option>
+              <option value="Cinzel">Cinzel</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Great Vibes">Great Vibes (Script)</option>
+              <option value="Rozha One">Rozha One (Hindi Display)</option>
+              <option value="Tiro Devanagari Hindi">Tiro Devanagari Hindi</option>
+              <option value="DM Sans">DM Sans</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <div>
+              <label className="block text-[10px] text-blue-900 mb-0.5">Text Gradient</label>
+              <select
+                className="input-field py-1 text-xs bg-white"
+                value={style.textGradient || ''}
+                onChange={(e) => onUpdateStyle({ textGradient: e.target.value || undefined })}
+              >
+                <option value="">Solid Color</option>
+                <option value="linear-gradient(135deg, #d4af37, #fff1c1, #b8860b)">Antique Gold Foil</option>
+                <option value="linear-gradient(135deg, #173F73, #286fd1)">Udaipur Royal Blue</option>
+                <option value="linear-gradient(135deg, #8a1c1c, #f58220)">Marigold Crimson</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] text-blue-900 mb-0.5">Text Outline</label>
+              <select
+                className="input-field py-1 text-xs bg-white"
+                value={style.textOutline || ''}
+                onChange={(e) => onUpdateStyle({ textOutline: e.target.value || undefined })}
+              >
+                <option value="">None</option>
+                <option value="1px #d4af37">Gold Hairline</option>
+                <option value="1px #102747">Indigo Crisp</option>
+                <option value="1px #ffffff">Ivory Halo</option>
+              </select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-1.5">

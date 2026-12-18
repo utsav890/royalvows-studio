@@ -274,11 +274,14 @@ export interface ElementStyleConfig {
   color?: string;
   bgColor?: string;
   fontSize?: number;
+  fontFamily?: string;
   fontWeight?: 'normal' | 'bold';
   letterSpacing?: number;
   lineHeight?: number;
   textTransform?: 'none' | 'uppercase' | 'capitalize' | 'lowercase';
   textShadow?: 'none' | 'soft' | 'gold' | 'strong';
+  textGradient?: string;
+  textOutline?: string;
   textAlign?: 'left' | 'center' | 'right';
   borderRadius?: number;
   borderWidth?: number;

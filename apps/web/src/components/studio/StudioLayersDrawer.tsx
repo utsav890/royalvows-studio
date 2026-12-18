@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Lock, Unlock, ArrowUp, ArrowDown, Trash2, Layers, Copy } from 'lucide-react';
+import { Eye, EyeOff, Lock, Unlock, ArrowUp, ArrowDown, Trash2, Layers, Copy, Edit3 } from 'lucide-react';
 import type { CanvasOverlayElement, ElementStyleConfig, WebsiteSectionId } from '@/types';
 
 interface StudioLayersDrawerProps {
@@ -11,6 +11,7 @@ interface StudioLayersDrawerProps {
   onSelectElement: (id: string, additive?: boolean) => void;
   onUpdateElementStyle: (id: string, patch: Partial<ElementStyleConfig>) => void;
   onDuplicateCanvasElement: (el: CanvasOverlayElement) => void;
+  onRenameCanvasElement?: (id: string, label: string) => void;
   onDeleteCanvasElement: (id: string) => void;
   onGroupSelected: () => void;
   onUngroupSelected: () => void;
@@ -26,6 +27,7 @@ export function StudioLayersDrawer({
   onSelectElement,
   onUpdateElementStyle,
   onDuplicateCanvasElement,
+  onRenameCanvasElement,
   onDeleteCanvasElement,
   onGroupSelected,
   onUngroupSelected,
@@ -133,6 +135,19 @@ export function StudioLayersDrawer({
                   </button>
                   {custom && (
                     <>
+                      {onRenameCanvasElement && (
+                        <button
+                          type="button"
+                          title="Rename element"
+                          onClick={() => {
+                            const next = window.prompt('Rename layer:', custom.label);
+                            if (next && next.trim()) onRenameCanvasElement(custom.id, next.trim());
+                          }}
+                          className="p-1 rounded hover:bg-champagne-100 text-dark-brown-700"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         title="Duplicate element"
