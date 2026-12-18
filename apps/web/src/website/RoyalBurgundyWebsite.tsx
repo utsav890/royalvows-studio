@@ -762,9 +762,9 @@ export function RoyalBurgundyWebsite({
             title={isAutoScrolling ? 'Pause' : 'Play'}
             className="pointer-events-auto w-11 h-11 rounded-full flex items-center justify-center shadow-lg border-2 transition-transform hover:scale-105"
             style={{
-              backgroundColor: '#0f1c30',
-              borderColor: '#d4af37',
-              color: '#faf6ef',
+              backgroundColor: '#102747',
+              borderColor: '#C8A45D',
+              color: '#F8F3E8',
             }}
           >
             {isAutoScrolling ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
@@ -780,11 +780,11 @@ export function RoyalBurgundyWebsite({
               isRsvpVisible ? 'opacity-0 pointer-events-none translate-y-2' : 'pointer-events-auto opacity-100 translate-y-0'
             }`}
             style={{
-              backgroundColor: '#286fd1',
-              borderColor: '#d4af37',
+              backgroundColor: '#173F73',
+              borderColor: '#C8A45D',
             }}
           >
-            RSVP
+            Blessings
           </button>
         </div>
       ) : (

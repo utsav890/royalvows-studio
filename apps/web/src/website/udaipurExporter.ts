@@ -183,11 +183,12 @@ export function generateUdaipurStandaloneHtml(
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Rozha+One&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --periwinkle: #9bb7e8;
-      --royal-blue: #286fd1;
-      --cream: #faf6ef;
-      --gold: #d4af37;
-      --navy: #0f1c30;
+      --periwinkle: #A9C6D8;
+      --royal-blue: #173F73;
+      --cream: #F8F3E8;
+      --gold: #C8A45D;
+      --navy: #102747;
+      --champagne: #E8D7B7;
       --marigold: #f58220;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -646,7 +647,7 @@ export function generateUdaipurStandaloneHtml(
       <a href="#rv-sec-events" class="ud-pill ud-pill--fill">View Events</a>
       <a href="${escapeHtml(content.mapUrl || '#rv-sec-venue')}" ${content.mapUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} class="ud-pill ud-pill--outline">Venue Map</a>
       <a href="#rv-sec-moments" class="ud-pill ud-pill--outline">Our Story</a>
-      <a href="#udaipur-rsvp" class="ud-pill ud-pill--fill">RSVP</a>
+      <a href="#udaipur-rsvp" class="ud-pill ud-pill--fill">Blessings</a>
     </div>
     ${vineSvg(true)}
   </section>
@@ -696,8 +697,9 @@ export function generateUdaipurStandaloneHtml(
 
   ${isSecOn('venue') ? `<section class="ud-countdown-sec rv-reveal" id="rv-sec-venue">
     <p class="ud-eyebrow" style="color:var(--royal-blue)">Venue &amp; Countdown</p>
-    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2rem">${escapeHtml(project.venue_name || 'Taj Lake Palace, Udaipur')}</h2>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2rem">${escapeHtml(project.venue_name || 'Royal Palace Venue')}</h2>
     <p style="font-size:0.86rem;opacity:0.75;margin-top:4px">${escapeHtml(project.venue_address || '')}</p>
+    ${content.mapUrl ? `<p style="margin-top:14px"><a href="${escapeHtml(content.mapUrl)}" target="_blank" rel="noopener noreferrer" class="ud-pill ud-pill--fill">Get Directions</a></p>` : ''}
     <div class="ud-cd-grid" data-target="${escapeHtml(isoTarget)}">
       <div class="ud-cd-box"><span id="ud-d">00</span><small>Days</small></div>
       <div class="ud-cd-box"><span id="ud-h">00</span><small>Hours</small></div>
@@ -710,18 +712,16 @@ export function generateUdaipurStandaloneHtml(
   ${(content.canvasElements || []).length > 0 ? `<div style="max-width:780px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px">${(content.canvasElements || []).map((el) => `<div data-rv-drag="${escapeHtml(el.id)}" style="${el.width ? `width:${el.width}px;` : ''}${el.height ? `height:${el.height}px;` : ''}display:inline-flex;align-items:center;justify-content:center;padding:8px">${el.kind === 'text' ? `<span style="font-size:1.125rem">${escapeHtml(el.content)}</span>` : el.kind === 'image' ? `<img src="${escapeHtml(el.content)}" alt="${escapeHtml(el.label)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--gold)">${el.content}</div>`}</div>`).join('')}</div>` : ''}
 
   ${isSecOn('footer') ? `<footer class="ud-rsvp rv-reveal" id="udaipur-rsvp" data-rv-section="footer">
-    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">${escapeHtml(content.rsvpHeading || 'Kindly RSVP')}</h2>
-    <p style="font-size:0.84rem;color:var(--cream);margin-top:4px">${escapeHtml(content.thankYouMessage)}</p>
-    <form class="ud-rsvp-card" id="ud-rsvp-form">
-      <input type="text" id="ud-rsvp-name" placeholder="Your Full Name" required />
-      <button type="submit" class="ud-pill ud-pill--fill" style="width:100%">Confirm RSVP</button>
-    </form>
-    <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:var(--gold);margin-top:26px">${escapeHtml(groom)} &amp; ${escapeHtml(bride)}</p>
-    <p style="font-size:0.75rem;color:var(--gold);opacity:0.9">${escapeHtml(content.brideFamily)} &amp; ${escapeHtml(content.groomFamily)}</p>
+    <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:9999px;border:2px solid var(--gold);background:var(--royal-blue);color:var(--champagne);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.25rem;font-weight:600">${escapeHtml((groom[0] || 'G') + ' & ' + (bride[0] || 'B'))}</div>
+    <p class="ud-eyebrow" style="color:var(--periwinkle)">With Love &amp; Gratitude</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.2rem;color:var(--gold)">${escapeHtml(groom)} &amp; ${escapeHtml(bride)}</h2>
+    <p style="font-size:0.9rem;color:var(--cream);margin-top:8px;max-width:460px;margin-left:auto;margin-right:auto">${escapeHtml(content.thankYouMessage || 'Your presence and blessings mean the world to us.')}</p>
+    ${content.closingBlessing ? `<p style="font-size:0.8rem;font-style:italic;color:var(--champagne);margin-top:10px">${escapeHtml(content.closingBlessing)}</p>` : ''}
+    <p style="font-size:0.78rem;color:var(--champagne);opacity:0.9;margin-top:22px;padding-top:16px;border-top:1px solid rgba(200,164,93,0.3);max-width:420px;margin-left:auto;margin-right:auto">${escapeHtml(content.brideFamily)} &amp; ${escapeHtml(content.groomFamily)}</p>
   </footer>` : ''}
 
   <button type="button" class="ud-float-left" id="ud-play-btn" aria-label="Play auto-scroll and music">&#9654;</button>
-  <a href="#udaipur-rsvp" class="ud-float-rsvp">RSVP</a>
+  <a href="#udaipur-rsvp" class="ud-float-rsvp">Blessings</a>
 
   <script>
     (function(){

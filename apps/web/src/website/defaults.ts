@@ -24,13 +24,15 @@ export const DEFAULT_ANIMATIONS: AnimationSettings = {
 };
 
 export const UDAIPUR_DEFAULT_ANIMATIONS: AnimationSettings = {
-  openingGate: 'skip',
+  openingGate: 'royal-doors',
   heroEntrance: 'majestic-bloom',
   cardRevealStyle: '3d-flip',
   scrollEntrance: 'fade-up',
   cardAccentEffect: 'gold-shimmer',
   ambientParticles: 'gold-sparkles',
   countdownTick: 'flip-digit',
+  sectionTransition: 'royal-curtain',
+  backgroundAmbience: 'subtle-glow',
 };
 
 export const DEFAULT_ANIMATION_STUDIO_CONFIG: AnimationStudioConfig = {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { DEFAULT_MOMENTS } from '@/website/defaults';
 import { FloatingPetals, CustomThemeSection } from '@/website/CinematicElements';
-import { ChevronLeft, ChevronRight, MapPin, Calendar, Clock, Heart, CheckCircle2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Calendar, Clock } from 'lucide-react';
 
 interface LayoutProps {
   project: Project;
@@ -203,9 +203,6 @@ export function UdaipurBlueCityLayout({
 }: LayoutProps) {
   const moments = content.moments && content.moments.length > 0 ? content.moments : DEFAULT_MOMENTS;
   const [activeSlide, setActiveSlide] = useState(0);
-  const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
-  const [rsvpName, setRsvpName] = useState('');
-  const [rsvpAttending, setRsvpAttending] = useState<'yes' | 'no'>('yes');
   const pointerStartX = useRef<number | null>(null);
 
   const [timeLeft, setTimeLeft] = useState({ days: '00', hours: '00', mins: '00', secs: '00' });
@@ -505,9 +502,9 @@ export function UdaipurBlueCityLayout({
                 scrollTo('footer');
               }}
               className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-md transition-transform hover:scale-[1.02]"
-              style={{ backgroundColor: '#286fd1' }}
+              style={{ backgroundColor: '#173F73' }}
             >
-              RSVP
+              Blessings
             </button>
           </div>
 
@@ -734,12 +731,27 @@ export function UdaipurBlueCityLayout({
           <p className="text-[11px] uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: '#286fd1' }}>
             Venue &amp; Countdown
           </p>
-          <h2 data-rv-drag="venue-title" className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#0f1c30' }}>
-            {project.venue_name || 'Taj Lake Palace, Udaipur'}
+          <h2 data-rv-drag="venue-title" className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#102747' }}>
+            {project.venue_name || 'Royal Palace Venue'}
           </h2>
-          <p data-rv-drag="venue-address" className="text-xs sm:text-sm text-[#0f1c30]/75 mb-6">
-            {project.venue_address || 'Lake Pichola, Udaipur, Rajasthan'}
+          <p data-rv-drag="venue-address" className="text-xs sm:text-sm text-[#102747]/75 mb-5">
+            {project.venue_address || 'Udaipur, Rajasthan'}
           </p>
+          {content.mapUrl && (
+            <div className="mb-6">
+              <a
+                href={content.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-md border transition-transform hover:scale-[1.02]"
+                style={{ backgroundColor: '#173F73', borderColor: '#C8A45D' }}
+              >
+                <MapPin className="w-4 h-4" style={{ color: '#E8D7B7' }} />
+                Get Directions
+              </a>
+            </div>
+          )}
 
           <div className="grid grid-cols-4 gap-2.5 max-w-sm mx-auto mb-6">
             {[
@@ -770,83 +782,35 @@ export function UdaipurBlueCityLayout({
         id="udaipur-rsvp"
         data-rv-section="footer"
         {...sectionClick('footer')}
-        className={`px-6 pt-14 pb-[calc(84px+env(safe-area-inset-bottom))] text-center rv-reveal ${sectionClick('footer').className || ''}`}
-        style={{ backgroundColor: '#0f1c30', color: '#faf6ef' }}
+        className={`px-6 pt-16 pb-[calc(88px+env(safe-area-inset-bottom))] text-center rv-reveal ${sectionClick('footer').className || ''}`}
+        style={{ backgroundColor: '#102747', color: '#F8F3E8' }}
       >
-        <div className="max-w-md mx-auto">
-          <Heart className="w-5 h-5 mx-auto mb-2" style={{ color: '#f58220' }} />
-          <h2 data-rv-drag="rsvp-heading" className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#d4af37' }}>
-            {content.rsvpHeading || 'Kindly RSVP'}
-          </h2>
-          <p data-rv-drag="rsvp-thankyou" className="text-xs text-[#FAF5EC] mb-6">
-            {content.thankYouMessage || 'We cannot wait to celebrate with you in Udaipur.'}
+        <div className="max-w-lg mx-auto">
+          <div
+            className="w-16 h-16 mx-auto mb-4 rounded-full border-2 flex items-center justify-center text-lg font-semibold italic shadow-lg"
+            style={{ borderColor: '#C8A45D', backgroundColor: '#173F73', color: '#E8D7B7', ...headingFont }}
+          >
+            {(groom[0] || 'G')} &amp; {(bride[0] || 'B')}
+          </div>
+          <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#A9C6D8' }}>
+            With Love &amp; Gratitude
           </p>
-
-          {rsvpSubmitted ? (
-            <div className="p-5 rounded-2xl border border-[#d4af37]/60 bg-[#faf6ef]/10 text-sm flex flex-col items-center gap-2">
-              <CheckCircle2 className="w-6 h-6 text-[#fbbf24]" />
-              <p className="font-medium">
-                Thank you{rsvpName ? `, ${rsvpName}` : ''}! Your response has been noted.
-              </p>
-            </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setRsvpSubmitted(true);
-              }}
-              className="space-y-3 text-left bg-[#faf6ef] text-[#0f1c30] p-5 rounded-2xl border-2"
-              style={{ borderColor: '#d4af37' }}
-            >
-              <input
-                type="text"
-                required
-                placeholder="Your Full Name"
-                value={rsvpName}
-                onChange={(e) => setRsvpName(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-lg border border-[#9bb7e8] text-sm focus:outline-none focus:border-[#286fd1]"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRsvpAttending('yes')}
-                  className={`py-2 rounded-lg text-xs font-semibold border ${
-                    rsvpAttending === 'yes'
-                      ? 'bg-[#286fd1] text-white border-[#286fd1]'
-                      : 'bg-white text-[#0f1c30] border-[#9bb7e8]'
-                  }`}
-                >
-                  Joyfully Accepts
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRsvpAttending('no')}
-                  className={`py-2 rounded-lg text-xs font-semibold border ${
-                    rsvpAttending === 'no'
-                      ? 'bg-[#0f1c30] text-white border-[#0f1c30]'
-                      : 'bg-white text-[#0f1c30] border-[#9bb7e8]'
-                  }`}
-                >
-                  Regretfully Declines
-                </button>
-              </div>
-              <button
-                type="submit"
-                className="w-full py-2.5 rounded-full text-sm font-semibold text-white shadow-md transition-transform hover:scale-[1.01]"
-                style={{ backgroundColor: '#286fd1' }}
-              >
-                Confirm RSVP
-              </button>
-            </form>
-          )}
-
-          <p className="mt-8 text-lg italic" style={{ ...headingFont, color: '#d4af37' }}>
+          <h2 data-rv-drag="rsvp-heading" className="text-3xl sm:text-4xl font-semibold italic mb-3" style={{ ...headingFont, color: '#C8A45D' }}>
             {groom} &amp; {bride}
+          </h2>
+          <p data-rv-drag="rsvp-thankyou" className="text-sm text-[#F8F3E8]/90 leading-relaxed mb-4">
+            {content.thankYouMessage || 'Your presence and blessings mean the world to us.'}
           </p>
-          <p className="text-[11px] text-[#E8C67A]/90 mt-1">
-            {content.brideFamily} &amp; {content.groomFamily}
-          </p>
+          {content.closingBlessing && (
+            <p className="text-xs italic text-[#E8D7B7]/85 mb-6">
+              {content.closingBlessing}
+            </p>
+          )}
+          <div className="pt-5 border-t border-[#C8A45D]/30">
+            <p className="text-xs text-[#E8D7B7]">
+              {content.brideFamily} &amp; {content.groomFamily}
+            </p>
+          </div>
         </div>
       </footer>
   );
