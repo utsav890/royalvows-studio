@@ -1,5 +1,6 @@
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig } from '@/types';
 import { DEFAULT_MOMENTS } from './defaults';
+import { generateAnimationStylesheet } from './animationEngine';
 
 function escapeHtml(str: string | undefined | null): string {
   return String(str ?? '')
@@ -602,6 +603,7 @@ export function generateUdaipurStandaloneHtml(
     }
     [data-rv-reduced-motion="1"] *, [data-rv-reduced-motion="1"] *::before, [data-rv-reduced-motion="1"] *::after { animation: none !important; transition: none !important; }
     [data-rv-reduced-motion="1"] .ud-arch-wrap, [data-rv-reduced-motion="1"] .rv-reveal { opacity: 1 !important; transform: none !important; }
+    ${content.animationStudio?.enabled ? generateAnimationStylesheet({...anim, cardRevealStyle: '3d-flip', scrollEntrance: 'fade-up', cardAccentEffect: 'gold-shimmer', ambientParticles: 'gold-sparkles', backgroundAmbience: 'subtle-glow', sectionTransition: 'royal-curtain'}, content.animationStudio.intensity || 'balanced', content.animationStudio.speed || 'normal') : ''}
   </style>
 </head>
 <body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}" ${content.animationStudio?.reducedMotion ? 'data-rv-reduced-motion="1"' : ''} ${content.animationStudio?.enabled ? `data-rv-auto-animate="${escapeHtml(content.animationStudio.preset)}"` : ''}>
@@ -881,6 +883,133 @@ export function generateUdaipurStandaloneHtml(
         }
       });
     })();
+    ${content.animationStudio?.enabled ? `
+    (function(){
+      var root = document.body;
+      var preset = '${escapeHtml(content.animationStudio.preset || 'royal-cinematic')}';
+      var intensity = '${escapeHtml(content.animationStudio.intensity || 'balanced')}';
+      var speed = '${escapeHtml(content.animationStudio.speed || 'normal')}';
+      var reducedMotion = ${content.animationStudio.reducedMotion ? 'true' : 'false'};
+
+      if (reducedMotion) return;
+
+      var intensityMod = {
+        subtle: { duration: 0.7, stagger: 0.6 },
+        balanced: { duration: 1.0, stagger: 1.0 },
+        cinematic: { duration: 1.3, stagger: 1.4 }
+      }[intensity] || { duration: 1.0, stagger: 1.0 };
+
+      var speedMod = {
+        slow: { duration: 1.5, delay: 1.5 },
+        normal: { duration: 1.0, delay: 1.0 },
+        fast: { duration: 0.7, delay: 0.7 }
+      }[speed] || { duration: 1.0, delay: 1.0 };
+
+      function getDuration(base) { return base * intensityMod.duration * speedMod.duration; }
+      function getStagger(base) { return base * intensityMod.stagger; }
+
+      function applyAnim(el, animName, delay, duration) {
+        el.style.animation = animName + ' ' + duration + 's cubic-bezier(0.22, 1, 0.36, 1) ' + delay + 's forwards';
+        el.style.opacity = '0';
+      }
+
+      var sectionSelectors = {
+        hero: [
+          { sel: '[data-rv-drag="hero-blessing"]', anim: 'rvFadeUp' },
+          { sel: '[data-rv-drag="hero-location"]', anim: 'rvFadeUp' },
+          { sel: '[data-rv-drag="hero-garland"]', anim: 'rvDrawLine' },
+          { sel: '[data-rv-drag="hero-groom-arch"]', anim: 'rvScaleIn' },
+          { sel: '[data-rv-drag="hero-bride-arch"]', anim: 'rvScaleIn' },
+          { sel: '[data-rv-drag="hero-crest"]', anim: 'rvRotateIn' },
+          { sel: '[data-rv-drag="hero-names"]', anim: 'rvFadeUp' },
+          { sel: '[data-rv-drag="hero-date"]', anim: 'rvFadeUp' },
+          { sel: '[data-rv-drag="hero-venue"]', anim: 'rvFadeUp' }
+        ],
+        blessings: [
+          { sel: '[data-rv-section="blessings"] h2', anim: 'rvFadeUp' },
+          { sel: '[data-rv-section="blessings"] .ud-hindi', anim: 'rvDrawLine' },
+          { sel: '[data-rv-section="blessings"] .ud-lotus-crest', anim: 'rvRotateIn' }
+        ],
+        couple: [
+          { sel: '[data-rv-section="couple"] .rv-portrait', anim: 'rvScaleIn' },
+          { sel: '[data-rv-section="couple"] h3', anim: 'rvFadeUp' },
+          { sel: '[data-rv-section="couple"] p', anim: 'rvFadeUp' }
+        ],
+        events: [
+          { sel: '[data-rv-section="events"] .rv-event-card', anim: 'rvFadeUp' },
+          { sel: '[data-rv-section="events"] .rv-event-img', anim: 'rvScaleIn' }
+        ],
+        venue: [
+          { sel: '[data-rv-section="venue"] h2', anim: 'rvFadeUp' },
+          { sel: '[data-rv-section="venue"] .rv-card-box', anim: 'rvScaleIn' }
+        ],
+        countdown: [
+          { sel: '[data-rv-section="countdown"] .rv-cd-box', anim: 'rvScaleIn' },
+          { sel: '[data-rv-section="countdown"] .rv-cd-box span', anim: 'rvFlipDigit' }
+        ],
+        moments: [
+          { sel: '[data-rv-section="moments"] .ud-polaroid', anim: 'rvScaleIn' },
+          { sel: '[data-rv-section="moments"] .ud-polaroid-cap', anim: 'rvFadeUp' }
+        ],
+        family: [
+          { sel: '[data-rv-section="family"] .rv-card-box', anim: 'rvSlideInLeft' },
+          { sel: '[data-rv-section="family"] .rv-family-names', anim: 'rvFadeUp' }
+        ],
+        footer: [
+          { sel: '[data-rv-section="footer"] h2', anim: 'rvFadeUp' },
+          { sel: '[data-rv-section="footer"] .rv-couple-sm', anim: 'rvScaleIn' }
+        ]
+      };
+
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function(entries) {
+          entries.forEach(function(e) {
+            if (e.isIntersecting) {
+              var els = [e.target];
+              if (e.target.classList.contains('rv-event-card') || e.target.classList.contains('rv-portrait') ||
+                  e.target.classList.contains('rv-cd-box') || e.target.classList.contains('ud-polaroid')) {
+                els = Array.from(root.querySelectorAll(e.target.tagName + (e.target.className ? '.' + e.target.className.split(' ').join('.') : '')));
+              }
+              els.forEach(function(el, i) {
+                var animName = 'rvFadeUp';
+                var delay = i * getStagger(0.08);
+                var dur = getDuration(0.7);
+                if (el.classList.contains('rv-portrait') || el.classList.contains('rv-cd-box') || el.classList.contains('ud-polaroid')) {
+                  animName = 'rvScaleIn'; dur = getDuration(0.6);
+                } else if (el.classList.contains('ud-hindi')) {
+                  animName = 'rvDrawLine'; dur = getDuration(1.2);
+                } else if (el.classList.contains('ud-lotus-crest')) {
+                  animName = 'rvRotateIn'; dur = getDuration(0.8);
+                } else if (el.classList.contains('rv-event-img')) {
+                  animName = 'rvScaleIn'; dur = getDuration(0.6);
+                } else if (el.classList.contains('rv-couple-sm')) {
+                  animName = 'rvScaleIn'; dur = getDuration(0.6);
+                } else if (el.classList.contains('rv-card-box')) {
+                  animName = 'rvSlideInLeft'; dur = getDuration(0.7);
+                }
+                applyAnim(el, animName, delay, dur);
+              });
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        Object.keys(sectionSelectors).forEach(function(key) {
+          sectionSelectors[key].forEach(function(s) {
+            root.querySelectorAll(s.sel).forEach(function(el) { io.observe(el); });
+          });
+        });
+      } else {
+        Object.keys(sectionSelectors).forEach(function(key) {
+          sectionSelectors[key].forEach(function(s) {
+            root.querySelectorAll(s.sel).forEach(function(el) {
+              el.style.opacity = '1';
+              el.style.transform = 'none';
+            });
+          });
+        });
+      }
+    })();` : ''}
   </script>
 </body>
 </html>`;
