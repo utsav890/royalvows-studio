@@ -86,6 +86,7 @@ export function InvitationWizardPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const templateParam = searchParams.get('template') || 'royal-burgundy';
+  const typeParam = searchParams.get('type') as ProjectType | null;
   const { success, error: toastError, info } = useToast();
   
   const [currentStep, setCurrentStep] = useState(1);
@@ -96,7 +97,7 @@ export function InvitationWizardPage() {
   const [couplePhoto, setCouplePhoto] = useState<File | null>(null);
   const [musicFile, setMusicFile] = useState<File | null>(null);
   const [eventPhotos, setEventPhotos] = useState<Map<number, File>>(new Map());
-  const [projectType, setProjectType] = useState<ProjectType>('website');
+  const [projectType, setProjectType] = useState<ProjectType>(typeParam || 'website');
 
   const {
     register,
