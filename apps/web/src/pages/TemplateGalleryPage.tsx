@@ -225,14 +225,14 @@ export function TemplateGalleryPage() {
                   className="btn-primary py-2 px-4 text-xs flex items-center gap-1"
                 >
                   <Globe className="w-3.5 h-3.5" />
-                  Website
+                  Open in Studio
                 </button>
                 <button
                   onClick={() => navigate(`/projects/new?template=${previewTemplate.id}&type=video`)}
                   className="btn-secondary py-2 px-4 text-xs flex items-center gap-1"
                 >
                   <Clapperboard className="w-3.5 h-3.5" />
-                  Video
+                  Generate Video
                 </button>
               </div>
               <button
@@ -319,7 +319,7 @@ function TemplateCard({
             className="btn-primary py-2 px-3 text-xs text-center"
           >
             <Globe className="w-3.5 h-3.5 mr-1" />
-            Website
+            Open in Studio
           </NavLink>
         </div>
         <div className="grid grid-cols-2 gap-2 pt-1">
@@ -328,7 +328,7 @@ function TemplateCard({
             className="btn-secondary py-2 px-3 text-xs text-center"
           >
             <Clapperboard className="w-3.5 h-3.5 mr-1" />
-            Video
+            Generate Video
           </NavLink>
           <button onClick={() => onPreview()} className="btn-ghost py-2 px-3 text-xs text-center">
             Preview
