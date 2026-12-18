@@ -844,7 +844,7 @@ class PublishingService:
         project: Project,
         requested_slug: Optional[str] = None,
         public_base_url: Optional[str] = None,
-        use_root_url: bool = False,
+        use_root_url: Optional[bool] = None,
         noindex: Optional[bool] = None,
         og_image_url: Optional[str] = None,
     ) -> Dict[str, Any]:
@@ -863,9 +863,12 @@ class PublishingService:
             project.noindex = noindex
         if og_image_url is not None:
             project.og_image_url = og_image_url.strip() or None
-        project.use_root_url = use_root_url
+        if use_root_url is not None:
+            project.use_root_url = use_root_url
+        elif project.use_root_url is None:
+            project.use_root_url = False
 
-        host_res = self.provider.publish(project, slug, project.public_base_url, use_root_url)
+        host_res = self.provider.publish(project, slug, project.public_base_url, bool(project.use_root_url))
         now = datetime.now(timezone.utc)
         project.is_published = True
         project.publishing_status = "published"

@@ -92,7 +92,7 @@ def _to_status_response(project: Project) -> PublishStatusResponse:
         hosting_configured=bool(actual_public_url),
         noindex=bool(project.noindex),
         og_image_url=project.og_image_url,
-        use_root_url=project.use_root_url,
+        use_root_url=True if project.use_root_url is None else bool(project.use_root_url),
     )
 
 
