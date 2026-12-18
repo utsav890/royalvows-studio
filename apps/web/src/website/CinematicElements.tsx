@@ -224,26 +224,40 @@ export function RibbonDivider() {
   );
 }
 
-export function FloatingPetals({ enabled = true }: { enabled?: boolean }) {
-  if (!enabled) return null;
+export function FloatingPetals({
+  enabled = true,
+  variant = 'gold-sparkles',
+}: {
+  enabled?: boolean;
+  variant?: 'off' | 'gold-sparkles' | 'marigold-petals' | 'rose-petals';
+}) {
+  if (!enabled || variant === 'off') return null;
+  const paletteMap = {
+    'gold-sparkles': ['#C5A059', '#E8CFA0', '#D4AF37'],
+    'marigold-petals': ['#f58220', '#fbbf24', '#ea580c'],
+    'rose-petals': ['#e11d48', '#fb7185', '#fda4af'],
+  };
+  const colors = paletteMap[variant] || paletteMap['gold-sparkles'];
+  const isSparkle = variant === 'gold-sparkles';
   const petals = [
-    { left: '8%', dur: '6.8s', delay: '0s', color: '#C5A059' },
-    { left: '24%', dur: '8.2s', delay: '1.4s', color: '#D97706' },
-    { left: '48%', dur: '7.4s', delay: '0.6s', color: '#E8CFA0' },
-    { left: '72%', dur: '8.6s', delay: '2.1s', color: '#C5A059' },
-    { left: '89%', dur: '7.0s', delay: '1.0s', color: '#D97706' },
+    { left: '8%', dur: '6.8s', delay: '0s', color: colors[0] },
+    { left: '24%', dur: '8.2s', delay: '1.4s', color: colors[1] },
+    { left: '48%', dur: '7.4s', delay: '0.6s', color: colors[2] },
+    { left: '72%', dur: '8.6s', delay: '2.1s', color: colors[0] },
+    { left: '89%', dur: '7.0s', delay: '1.0s', color: colors[1] },
   ];
   return (
     <div className="absolute inset-x-0 top-0 h-40 overflow-hidden pointer-events-none z-10" aria-hidden="true">
       {petals.map((p, i) => (
         <span
           key={i}
-          className="rv-petal absolute top-0 block w-2.5 h-3.5 rounded-full opacity-0"
+          className={`rv-petal absolute top-0 block opacity-0 ${isSparkle ? 'w-2 h-2 rounded-full' : 'w-2.5 h-3.5'}`}
           style={
             {
               left: p.left,
               backgroundColor: p.color,
-              borderRadius: '60% 40% 70% 30%',
+              borderRadius: isSparkle ? '9999px' : '60% 40% 70% 30%',
+              boxShadow: isSparkle ? `0 0 8px ${p.color}` : undefined,
               '--petal-dur': p.dur,
               '--petal-delay': p.delay,
             } as React.CSSProperties

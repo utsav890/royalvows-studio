@@ -42,7 +42,7 @@ import {
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
 import { useToast } from '@/components/Toast';
-import { buildInitialWebsiteState, THEME_PRESETS } from '@/website/defaults';
+import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS } from '@/website/defaults';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import { getAllLayoutVariants } from '@/website/templates/layoutRegistry';
@@ -1217,12 +1217,168 @@ export function WebsiteStudioPage() {
                         onChange={(e) =>
                           commitChange((s) => ({
                             ...s,
-                            content: { ...s.content, enableFloatingPetals: e.target.checked },
+                            content: {
+                              ...s.content,
+                              enableFloatingPetals: e.target.checked,
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                ambientParticles: e.target.checked
+                                  ? (s.content.animations?.ambientParticles && s.content.animations.ambientParticles !== 'off'
+                                      ? s.content.animations.ambientParticles
+                                      : 'gold-sparkles')
+                                  : 'off',
+                              },
+                            },
                           }))
                         }
                         className="rounded border-champagne-300 text-burgundy-950 focus:ring-burgundy-950"
                       />
                     </label>
+                  </div>
+
+                  {/* Selectable Card & Invitation Animations */}
+                  <div className="pt-4 border-t border-champagne-200 space-y-3">
+                    <label className="label-field text-xs">Animations</label>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Card Reveal Style
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.cardRevealStyle || 'fade-reveal'}
+                        onChange={(e) =>
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                cardRevealStyle: e.target.value as any,
+                              },
+                            },
+                          }))
+                        }
+                      >
+                        <option value="fade-reveal">Fade Reveal</option>
+                        <option value="3d-flip">3D Flip</option>
+                        <option value="curtain-split">Curtain Split</option>
+                        <option value="wax-seal-pop">Wax Seal Pop</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Scroll Entrance
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.scrollEntrance || 'fade-up'}
+                        onChange={(e) =>
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                scrollEntrance: e.target.value as any,
+                              },
+                            },
+                          }))
+                        }
+                      >
+                        <option value="none">None</option>
+                        <option value="fade-up">Fade Up</option>
+                        <option value="zoom-soft">Zoom Soft</option>
+                        <option value="alternating-slide">Alternating Slide</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Card Accent Effect
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.cardAccentEffect || 'none'}
+                        onChange={(e) =>
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                cardAccentEffect: e.target.value as any,
+                              },
+                            },
+                          }))
+                        }
+                      >
+                        <option value="none">None</option>
+                        <option value="gold-shimmer">Gold Foil Shimmer</option>
+                        <option value="lift-glow">Subtle Lift &amp; Glow</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Ambient Particles
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.ambientParticles || (content.enableFloatingPetals === false ? 'off' : 'gold-sparkles')}
+                        onChange={(e) => {
+                          const val = e.target.value as any;
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              enableFloatingPetals: val !== 'off',
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                ambientParticles: val,
+                              },
+                            },
+                          }));
+                        }}
+                      >
+                        <option value="off">Off</option>
+                        <option value="gold-sparkles">Gold Sparkles</option>
+                        <option value="marigold-petals">Marigold Petals</option>
+                        <option value="rose-petals">Rose Petals</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Countdown Tick
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.countdownTick || 'static'}
+                        onChange={(e) =>
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                countdownTick: e.target.value as any,
+                              },
+                            },
+                          }))
+                        }
+                      >
+                        <option value="static">Static</option>
+                        <option value="flip-digit">Flip Digit</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               )}

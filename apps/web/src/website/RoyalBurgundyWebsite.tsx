@@ -71,7 +71,7 @@ export function RoyalBurgundyWebsite({
 
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [theme.layoutVariant, content.sections, content.events, content.enableCardVeil]);
+  }, [theme.layoutVariant, content.sections, content.events, content.enableCardVeil, content.animations?.scrollEntrance]);
 
   // Smooth cinematic auto-scroll (~52 px/sec) for Udaipur Blue City
   useEffect(() => {
@@ -206,6 +206,10 @@ export function RoyalBurgundyWebsite({
       ref={containerRef}
       data-template={theme.templateId}
       data-layout={theme.layoutVariant}
+      data-rv-card-reveal={content.animations?.cardRevealStyle || 'fade-reveal'}
+      data-rv-scroll={content.animations?.scrollEntrance || 'fade-up'}
+      data-rv-accent={content.animations?.cardAccentEffect || 'none'}
+      data-rv-countdown={content.animations?.countdownTick || 'static'}
       className="relative w-full min-h-full rounded-xl overflow-hidden shadow-inner border border-champagne-200"
       style={{ ...bodyStyle, ...cssVars, backgroundColor: theme.backgroundColor, color: textColor }}
     >

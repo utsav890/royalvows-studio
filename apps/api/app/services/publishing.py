@@ -214,6 +214,11 @@ class StaticExportService:
         bride_img = _extract_image("bride", content.get("bridePhotoUrl"))
         groom_img = _extract_image("groom", content.get("groomPhotoUrl"))
         blessing_img = _extract_image("blessing", content.get("blessingImageUrl"))
+        anim = content.get("animations") or {}
+        card_reveal = str(anim.get("cardRevealStyle") or "fade-reveal")
+        scroll_entrance = str(anim.get("scrollEntrance") or "fade-up")
+        card_accent = str(anim.get("cardAccentEffect") or "none")
+        countdown_tick = str(anim.get("countdownTick") or "static")
 
         ev_list = content.get("events") or [
             {
@@ -266,6 +271,20 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
 .rv-countdown span {{ display: block; font-family: var(--font-head); font-size: 2.1rem; font-weight: 700; color: var(--secondary); line-height: 1; }}
 .rv-countdown small {{ display: block; margin-top: 6px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; }}
 .rv-footer {{ background: var(--primary); color: #FBF7F0; padding: 48px 0; border-top: 2px solid var(--secondary); }}
+.rv-reveal {{ opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }}
+[data-rv-scroll="none"] .rv-reveal {{ opacity: 1 !important; transform: none !important; transition: none !important; }}
+[data-rv-scroll="zoom-soft"] .rv-reveal {{ transform: scale(0.94); }}
+[data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(odd) {{ transform: translateX(-28px); }}
+[data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(even) {{ transform: translateX(28px); }}
+.rv-reveal.is-visible {{ opacity: 1; transform: translate3d(0,0,0) scale(1) !important; }}
+[data-rv-accent="gold-shimmer"] .rv-event-card {{ position: relative; overflow: hidden; }}
+[data-rv-accent="gold-shimmer"] .rv-event-card::after {{ content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, transparent 22%, rgba(212,175,55,0.28) 50%, transparent 78%); transform: translateX(-120%); transition: transform 0.9s ease; }}
+[data-rv-accent="gold-shimmer"] .rv-event-card:hover::after {{ transform: translateX(120%); }}
+[data-rv-accent="lift-glow"] .rv-event-card {{ transition: transform 0.35s ease, box-shadow 0.35s ease; }}
+[data-rv-accent="lift-glow"] .rv-event-card:hover {{ transform: translateY(-6px); box-shadow: 0 18px 36px -10px rgba(212,175,55,0.42); }}
+@keyframes rvFlipDigit {{ 0% {{ transform: perspective(360px) rotateX(-75deg); opacity: 0.45; }} 100% {{ transform: perspective(360px) rotateX(0deg); opacity: 1; }} }}
+[data-rv-countdown="flip-digit"] .rv-cd-flip {{ display: inline-block; animation: rvFlipDigit 0.42s cubic-bezier(0.22, 1, 0.36, 1); }}
+@media (prefers-reduced-motion: reduce) {{ .rv-reveal {{ transition: none !important; opacity: 1 !important; transform: none !important; }} [data-rv-countdown="flip-digit"] .rv-cd-flip {{ animation: none !important; }} }}
 """.strip()
 
         iso_target = (
@@ -319,7 +338,7 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Serif+Bengali:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   {style_link}
 </head>
-<body>
+<body data-rv-card-reveal="{html.escape(card_reveal)}" data-rv-scroll="{html.escape(scroll_entrance)}" data-rv-accent="{html.escape(card_accent)}" data-rv-countdown="{html.escape(countdown_tick)}">
   <section class="rv-hero">
     <div class="rv-arch">
       <p style="font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:12px">{html.escape(content.get('announcement') or 'Together with their families')}</p>
@@ -634,7 +653,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Rozha+One&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   {style_link}
 </head>
-<body>
+<body data-rv-card-reveal="{html.escape(card_reveal)}" data-rv-scroll="{html.escape(scroll_entrance)}" data-rv-accent="{html.escape(card_accent)}" data-rv-countdown="{html.escape(countdown_tick)}">
   {f'<audio id="ud-audio" src="{html.escape(str(music_url))}" loop preload="none"></audio>' if music_url else ''}
   <section class="ud-hero" id="rv-sec-hero">
     <p class="ud-hindi">{html.escape(content.get('hindiBlessing') or 'ॐ श्री गणेशाय नमः')}</p>

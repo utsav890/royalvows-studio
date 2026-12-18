@@ -65,6 +65,20 @@ export interface WebsiteSectionMeta {
   padding?: 'compact' | 'comfortable' | 'spacious';
 }
 
+export type CardRevealStyle = 'fade-reveal' | '3d-flip' | 'curtain-split' | 'wax-seal-pop';
+export type ScrollEntranceStyle = 'none' | 'fade-up' | 'zoom-soft' | 'alternating-slide';
+export type CardAccentEffect = 'none' | 'gold-shimmer' | 'lift-glow';
+export type AmbientParticlesStyle = 'off' | 'gold-sparkles' | 'marigold-petals' | 'rose-petals';
+export type CountdownTickStyle = 'static' | 'flip-digit';
+
+export interface AnimationSettings {
+  cardRevealStyle: CardRevealStyle;
+  scrollEntrance: ScrollEntranceStyle;
+  cardAccentEffect: CardAccentEffect;
+  ambientParticles: AmbientParticlesStyle;
+  countdownTick: CountdownTickStyle;
+}
+
 export interface WebsiteContentConfig {
   announcement: string;
   hindiBlessing: string;
@@ -88,6 +102,7 @@ export interface WebsiteContentConfig {
   enableVeilIntro?: boolean;
   enableCardVeil?: boolean;
   enableFloatingPetals?: boolean;
+  animations?: AnimationSettings;
   sections: WebsiteSectionMeta[];
 }
 

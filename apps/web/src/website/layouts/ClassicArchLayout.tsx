@@ -100,7 +100,10 @@ export function ClassicArchLayout({
         const heroBorderColor = heroBorderStyle !== 'none' ? theme.secondaryColor : undefined;
         return (
           <section key="hero" data-rv-section="hero" {...clickProps} className={`relative min-h-[540px] flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${secPad} ${heroBorderClass} ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.accentColor, borderColor: heroBorderColor }}>
-            <FloatingPetals enabled={content.enableFloatingPetals !== false} />
+            <FloatingPetals
+              enabled={content.enableFloatingPetals !== false}
+              variant={content.animations?.ambientParticles || 'gold-sparkles'}
+            />
             <div className="relative z-10 max-w-lg w-full px-8 py-12 rounded-t-[240px] rounded-b-2xl border-2 shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.22)' }}>
               <p className="text-xs uppercase tracking-[0.2em] mb-3 opacity-90 max-w-[75%] mx-auto">{content.announcement}</p>
               <h1 className="text-4xl sm:text-5xl font-semibold leading-tight" style={{ ...headingStyle, color: '#FBF7F0' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
@@ -156,7 +159,10 @@ export function ClassicArchLayout({
         const isOdd = content.events.length % 2 === 1;
         return (
           <section key="events" data-rv-section="events" {...clickProps} className={`relative overflow-hidden ${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
-            <FloatingPetals enabled={content.enableFloatingPetals !== false} />
+            <FloatingPetals
+              enabled={content.enableFloatingPetals !== false}
+              variant={content.animations?.ambientParticles || 'gold-sparkles'}
+            />
             <div className="relative z-10 max-w-4xl mx-auto">
               <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>Wedding Festivities</p>
               <h2 className="text-3xl font-semibold mb-2" style={{ ...headingStyle, color: theme.primaryColor }}>Celebration Schedule</h2>
@@ -168,7 +174,7 @@ export function ClassicArchLayout({
                   return (
                     <article
                       key={ev.id}
-                      className={`rv-reveal relative overflow-hidden p-7 rounded-2xl border shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center ${centerLast ? 'md:col-span-2 md:max-w-md md:mx-auto w-full' : ''}`}
+                      className={`rv-event-card rv-reveal relative overflow-hidden p-7 rounded-2xl border shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center ${centerLast ? 'md:col-span-2 md:max-w-md md:mx-auto w-full' : ''}`}
                       style={{
                         borderColor: '#C5A059',
                         background: ev.background || '#FFFFFF',
@@ -293,7 +299,7 @@ function CountdownTiles({ theme, headingStyle }: { theme: WebsiteThemeConfig; he
     <div className="grid grid-cols-4 gap-3">
       {[{ label: 'Days', val: countdown.d }, { label: 'Hours', val: countdown.h }, { label: 'Minutes', val: countdown.m }, { label: 'Seconds', val: countdown.s }].map((box) => (
         <div key={box.label} className="p-4 rounded-xl border" style={{ backgroundColor: theme.primaryColor, borderColor: theme.secondaryColor }}>
-          <span className="block text-2xl sm:text-3xl font-bold" style={{ ...headingStyle, color: theme.secondaryColor }}>{box.val}</span>
+          <span key={box.val} className="rv-cd-flip block text-2xl sm:text-3xl font-bold" style={{ ...headingStyle, color: theme.secondaryColor }}>{box.val}</span>
           <span className="block text-[10px] uppercase tracking-widest mt-1" style={{ color: theme.accentColor }}>{box.label}</span>
         </div>
       ))}

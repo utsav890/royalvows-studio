@@ -4,7 +4,16 @@ import type {
   WebsiteThemeConfig,
   WebsiteContentConfig,
   WebsiteSectionMeta,
+  AnimationSettings,
 } from '@/types';
+
+export const DEFAULT_ANIMATIONS: AnimationSettings = {
+  cardRevealStyle: 'fade-reveal',
+  scrollEntrance: 'fade-up',
+  cardAccentEffect: 'none',
+  ambientParticles: 'gold-sparkles',
+  countdownTick: 'static',
+};
 
 export const THEME_PRESETS: Record<string, WebsiteThemeConfig> = {
   'royal-burgundy': {
@@ -289,12 +298,17 @@ export function buildInitialWebsiteState(
     enableVeilIntro: true,
     enableCardVeil: true,
     enableFloatingPetals: true,
+    animations: { ...DEFAULT_ANIMATIONS },
     sections: DEFAULT_SECTIONS,
   };
 
   const content: WebsiteContentConfig = {
     ...defaultContent,
     ...(project.content_config || {}),
+    animations: {
+      ...DEFAULT_ANIMATIONS,
+      ...(project.content_config?.animations || {}),
+    },
     sections: project.content_config?.sections?.length
       ? project.content_config.sections.filter((s) => s.id !== 'moments')
       : DEFAULT_SECTIONS,

@@ -17,6 +17,11 @@ export function generateUdaipurStandaloneHtml(
 ): string {
   const bride = project.bride_name || 'Ananya';
   const groom = project.groom_name || 'Aarav';
+  const anim = {
+    scrollEntrance: content.animations?.scrollEntrance || 'fade-up',
+    cardAccentEffect: content.animations?.cardAccentEffect || 'none',
+    countdownTick: content.animations?.countdownTick || 'static',
+  };
   const title = `${groom} & ${bride} — Wedding Invitation`;
   const desc = `${content.announcement} · ${project.wedding_date || ''} · ${project.venue_name || ''}`;
   const resolveAsset = (key: string, original?: string) => assetOverrides[key] || original || '';
@@ -517,14 +522,21 @@ export function generateUdaipurStandaloneHtml(
       font-weight: 600;
     }
     .rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-    .rv-reveal.is-visible { opacity: 1; transform: translateY(0); }
+    [data-rv-scroll="none"] .rv-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    [data-rv-scroll="zoom-soft"] .rv-reveal { transform: scale(0.94); }
+    [data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(odd) { transform: translateX(-28px); }
+    [data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(even) { transform: translateX(28px); }
+    .rv-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0) scale(1) !important; }
+    @keyframes rvFlipDigit { 0% { transform: perspective(360px) rotateX(-75deg); opacity: 0.45; } 100% { transform: perspective(360px) rotateX(0deg); opacity: 1; } }
+    [data-rv-countdown="flip-digit"] .rv-cd-flip { display: inline-block; animation: rvFlipDigit 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
     @media (prefers-reduced-motion: reduce) {
       .ud-arch-wrap { animation: none !important; opacity: 1 !important; transform: none !important; }
       .rv-reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
+      [data-rv-countdown="flip-digit"] .rv-cd-flip { animation: none !important; }
     }
   </style>
 </head>
-<body>
+<body data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}">
   ${content.musicUrl ? `<audio id="ud-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
 
   <section class="ud-hero" id="rv-sec-hero">

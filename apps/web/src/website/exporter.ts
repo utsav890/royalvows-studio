@@ -66,14 +66,33 @@ export function generateStandaloneHtml(
     : '2027-02-14T18:30:00';
 
   const initials = `${bride.charAt(0).toUpperCase()} &amp; ${groom.charAt(0).toUpperCase()}`;
+  const anim = {
+    cardRevealStyle: content.animations?.cardRevealStyle || 'fade-reveal',
+    scrollEntrance: content.animations?.scrollEntrance || 'fade-up',
+    cardAccentEffect: content.animations?.cardAccentEffect || 'none',
+    ambientParticles:
+      content.animations?.ambientParticles ||
+      (content.enableFloatingPetals === false ? 'off' : 'gold-sparkles'),
+    countdownTick: content.animations?.countdownTick || 'static',
+  };
+  const particleColors =
+    anim.ambientParticles === 'marigold-petals'
+      ? ['#f58220', '#fbbf24', '#ea580c']
+      : anim.ambientParticles === 'rose-petals'
+        ? ['#e11d48', '#fb7185', '#fda4af']
+        : ['#C5A059', '#E8CFA0', '#D4AF37'];
+  const particleShape =
+    anim.ambientParticles === 'gold-sparkles'
+      ? 'width:8px;height:8px;border-radius:9999px;box-shadow:0 0 8px currentColor'
+      : 'width:10px;height:14px;border-radius:60% 40% 70% 30%';
   const petalsHtml =
-    content.enableFloatingPetals !== false
+    content.enableFloatingPetals !== false && anim.ambientParticles !== 'off'
       ? `<div class="rv-petals" aria-hidden="true">
-          <span class="rv-petal" style="left:8%;--pd:6.8s;--pdelay:0s;background:#C5A059"></span>
-          <span class="rv-petal" style="left:24%;--pd:8.2s;--pdelay:1.4s;background:#D97706"></span>
-          <span class="rv-petal" style="left:48%;--pd:7.4s;--pdelay:0.6s;background:#E8CFA0"></span>
-          <span class="rv-petal" style="left:72%;--pd:8.6s;--pdelay:2.1s;background:#C5A059"></span>
-          <span class="rv-petal" style="left:89%;--pd:7.0s;--pdelay:1.0s;background:#D97706"></span>
+          <span class="rv-petal" style="left:8%;--pd:6.8s;--pdelay:0s;background:${particleColors[0]};color:${particleColors[0]};${particleShape}"></span>
+          <span class="rv-petal" style="left:24%;--pd:8.2s;--pdelay:1.4s;background:${particleColors[1]};color:${particleColors[1]};${particleShape}"></span>
+          <span class="rv-petal" style="left:48%;--pd:7.4s;--pdelay:0.6s;background:${particleColors[2]};color:${particleColors[2]};${particleShape}"></span>
+          <span class="rv-petal" style="left:72%;--pd:8.6s;--pdelay:2.1s;background:${particleColors[0]};color:${particleColors[0]};${particleShape}"></span>
+          <span class="rv-petal" style="left:89%;--pd:7.0s;--pdelay:1.0s;background:${particleColors[1]};color:${particleColors[1]};${particleShape}"></span>
         </div>`
       : '';
 
@@ -391,8 +410,24 @@ export function generateStandaloneHtml(
     .rv-card-veil { position: absolute; inset: 0; z-index: 5; background: linear-gradient(180deg, rgba(15,76,92,0.65), rgba(10,53,64,0.74)); border-bottom: 2px solid #C5A059; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; cursor: pointer; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease; }
     .rv-card-veil span { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.22em; color: #FBF7F0; font-weight: 600; }
     .rv-card-veil--lifted { transform: translateY(-108%); opacity: 0; pointer-events: none; }
+    [data-rv-card-reveal="3d-flip"] .rv-card-veil { transform-origin: left center; backface-visibility: hidden; transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease; }
+    [data-rv-card-reveal="3d-flip"] .rv-card-veil--lifted { transform: perspective(900px) rotateY(-95deg); opacity: 0; }
+    [data-rv-card-reveal="curtain-split"] .rv-card-veil { clip-path: inset(0 0 0 0); transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease; }
+    [data-rv-card-reveal="curtain-split"] .rv-card-veil--lifted { transform: none; clip-path: inset(0 50% 0 50%); opacity: 0; }
+    [data-rv-card-reveal="wax-seal-pop"] .rv-card-veil { transition: transform 0.58s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease, filter 0.45s ease; }
+    [data-rv-card-reveal="wax-seal-pop"] .rv-card-veil--lifted { transform: scale(1.18); filter: blur(4px); opacity: 0; }
     .rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--rv-delay, 0ms); }
-    .rv-reveal.is-visible { opacity: 1; transform: translateY(0); }
+    [data-rv-scroll="none"] .rv-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    [data-rv-scroll="zoom-soft"] .rv-reveal { transform: scale(0.94); }
+    [data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(odd) { transform: translateX(-28px); }
+    [data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(even) { transform: translateX(28px); }
+    .rv-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0) scale(1) !important; }
+    [data-rv-accent="gold-shimmer"] .rv-event-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, transparent 22%, rgba(212,175,55,0.28) 50%, transparent 78%); transform: translateX(-120%); transition: transform 0.9s ease; z-index: 4; }
+    [data-rv-accent="gold-shimmer"] .rv-event-card:hover::after { transform: translateX(120%); }
+    [data-rv-accent="lift-glow"] .rv-event-card { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+    [data-rv-accent="lift-glow"] .rv-event-card:hover { transform: translateY(-6px); box-shadow: 0 18px 36px -10px rgba(212,175,55,0.42), 0 0 0 1px rgba(212,175,55,0.45); }
+    @keyframes rvFlipDigit { 0% { transform: perspective(360px) rotateX(-75deg); opacity: 0.45; } 100% { transform: perspective(360px) rotateX(0deg); opacity: 1; } }
+    [data-rv-countdown="flip-digit"] .rv-cd-flip { display: inline-block; animation: rvFlipDigit 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
     .rv-ribbon-divider { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
     .rv-ribbon-tab { width: 12px; height: 26px; background: linear-gradient(90deg, #0A3540, #0F4C5C, #0A3540); border-left: 1px solid #C5A059; border-right: 1px solid #C5A059; }
     .rv-ribbon-seal { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E8CFA0, #C5A059 75%); border: 1.5px solid #FBF7F0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #0A3540; margin: -6px 0; z-index: 2; }
@@ -419,11 +454,12 @@ export function generateStandaloneHtml(
     @media (prefers-reduced-motion: reduce) {
       .rv-veil-intro, .rv-card-veil, .rv-reveal { transition: none !important; }
       .rv-reveal { opacity: 1 !important; transform: none !important; }
-      .rv-petal { animation: none !important; display: none !important; }
+      .rv-petal, [data-rv-countdown="flip-digit"] .rv-cd-flip { animation: none !important; }
+      .rv-petal { display: none !important; }
     }
   </style>
 </head>
-<body>
+<body data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}">
   ${veilIntroHtml}
   ${content.musicUrl ? `<audio id="rv-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
   ${renderedSections}
@@ -492,12 +528,19 @@ export function generateStandaloneHtml(
       if (!el) return;
       var target = new Date(el.getAttribute('data-target')).getTime();
       var pad = function(n){ return String(Math.max(0, n)).padStart(2, '0'); };
+      var flipMode = document.body.getAttribute('data-rv-countdown') === 'flip-digit';
+      function setVal(id, next){
+        var node = document.getElementById(id);
+        if (!node || node.textContent === next) return;
+        node.textContent = next;
+        if (flipMode) { node.classList.remove('rv-cd-flip'); void node.offsetWidth; node.classList.add('rv-cd-flip'); }
+      }
       function tick(){
         var diff = Math.max(0, target - Date.now());
-        document.getElementById('rv-d').textContent = pad(Math.floor(diff / 86400000));
-        document.getElementById('rv-h').textContent = pad(Math.floor((diff / 3600000) % 24));
-        document.getElementById('rv-m').textContent = pad(Math.floor((diff / 60000) % 60));
-        document.getElementById('rv-s').textContent = pad(Math.floor((diff / 1000) % 60));
+        setVal('rv-d', pad(Math.floor(diff / 86400000)));
+        setVal('rv-h', pad(Math.floor((diff / 3600000) % 24)));
+        setVal('rv-m', pad(Math.floor((diff / 60000) % 60)));
+        setVal('rv-s', pad(Math.floor((diff / 1000) % 60)));
       }
       tick();
       setInterval(tick, 1000);
