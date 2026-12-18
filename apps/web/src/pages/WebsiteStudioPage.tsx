@@ -21,8 +21,10 @@ import {
   Copy,
   X,
   Calendar,
+  CalendarHeart,
   Users,
   Image as ImageIcon,
+  Paintbrush,
   Sparkles,
   Layers,
   Palette,
@@ -49,7 +51,7 @@ import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, DEFAULT_SE
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import { getAllLayoutVariants } from '@/website/templates/layoutRegistry';
-import { Check, Clapperboard, Wand2 } from 'lucide-react';
+import { Check, Clapperboard } from 'lucide-react';
 import { StudioElementsDrawer } from '@/components/studio/StudioElementsDrawer';
 import { StudioBackgroundsDrawer } from '@/components/studio/StudioBackgroundsDrawer';
 import { CanvaFloatingToolbar } from '@/components/studio/CanvaFloatingToolbar';
@@ -413,10 +415,10 @@ export function WebsiteStudioPage() {
     { id: 'wedding', label: 'Wedding details', icon: Calendar },
     { id: 'couple', label: 'Couple info', icon: Users },
     { id: 'photos', label: 'Couple photos', icon: ImageIcon },
-    { id: 'events', label: 'Wedding events', icon: Sparkles },
+    { id: 'events', label: 'Wedding events', icon: CalendarHeart },
     { id: 'sections', label: 'Sections', icon: Layers },
     { id: 'elements', label: 'Elements', icon: Plus },
-    { id: 'backgrounds', label: 'Backgrounds', icon: ImageIcon },
+    { id: 'backgrounds', label: 'Backgrounds', icon: Paintbrush },
     { id: 'theme', label: 'Theme & templates', icon: Palette },
     { id: 'animations', label: 'Animations', icon: Sparkles },
     { id: 'music', label: 'Music & media', icon: Music },
@@ -429,21 +431,21 @@ export function WebsiteStudioPage() {
         }`}
     >
       {/* Top Toolbar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white border-b border-champagne-200 shadow-sm">
-        <div className="flex items-center gap-2.5">
+      <header className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-1.5 px-3 py-2 bg-white border-b border-champagne-200 shadow-sm">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             onClick={() => navigate('/')}
-            className="btn-ghost px-2.5 py-1.5 text-xs"
+            className="btn-ghost px-2 py-1.5 text-xs shrink-0"
             title="Back to Dashboard"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Dashboard</span>
+            <span className="hidden 2xl:inline">Dashboard</span>
           </button>
-          <div className="h-5 w-px bg-champagne-200" />
+          <div className="h-5 w-px bg-champagne-200 shrink-0" />
           {allProjects.length > 0 ? (
-            <div className="relative">
+            <div className="relative min-w-0">
               <select
-                className="input-field py-1 px-2.5 text-sm font-heading font-semibold text-burgundy-950 w-auto max-w-[210px] pr-8"
+                className="input-field py-1 px-2 text-xs sm:text-sm font-heading font-semibold text-burgundy-950 w-auto max-w-[165px] sm:max-w-[190px] pr-7 truncate"
                 value={project.id}
                 onChange={(e) => {
                   if (hasUnsavedChanges && !confirm('Discard unsaved changes and switch project?')) return;
@@ -492,7 +494,7 @@ export function WebsiteStudioPage() {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap xl:flex-nowrap items-center gap-1">
           <button
             onClick={handleUndo}
             disabled={history.length === 0}
@@ -575,29 +577,29 @@ export function WebsiteStudioPage() {
 
           <button
             onClick={() => setShowReelModal(true)}
-            className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-sm hover:opacity-95 transition-opacity"
+            className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
             title="Convert edited template into an animated Instagram/WhatsApp Reel"
           >
             <Clapperboard className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Convert to Reel</span>
+            <span className="hidden 2xl:inline">Convert to Reel</span>
+            <span className="hidden sm:inline 2xl:hidden">Reel</span>
           </button>
           <button
             onClick={() => setShowAnimationStudio(true)}
-            className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-antique-gold-500 via-amber-600 to-yellow-700 text-burgundy-950 shadow-sm hover:opacity-95 transition-opacity border border-antique-gold-300"
+            className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#e6c35c] hover:bg-[#d4af37] text-[#4f0e1c] border border-[#b8922d] shadow-[0_0_10px_rgba(212,175,55,0.3)] transition-all shrink-0"
             title="Open Animation Studio — Auto-animate your invitation"
           >
-            <Wand2 className="w-3.5 h-3.5" />
             <Sparkles className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Animate</span>
           </button>
-          <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-3 text-xs" title="Open standalone preview">
+          <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-2.5 text-xs shrink-0" title="Open standalone preview">
             <Eye className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Preview</span>
           </button>
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="btn-secondary py-1.5 px-3 text-xs"
+            className="btn-secondary py-1.5 px-2.5 text-xs shrink-0"
             title="Save (Ctrl+S)"
           >
             {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
@@ -606,13 +608,13 @@ export function WebsiteStudioPage() {
           <button
             onClick={handlePublish}
             disabled={isPublishing}
-            className="btn-secondary py-1.5 px-3 text-xs"
+            className="btn-secondary py-1.5 px-2.5 text-xs shrink-0"
             title="Publish guest invitation"
           >
             {isPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
-            <span className="hidden md:inline">Publish</span>
+            <span className="hidden xl:inline">Publish</span>
           </button>
-          <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3.5 text-xs">
+          <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3 text-xs shrink-0">
             <Download className="w-3.5 h-3.5" />
             Export
           </button>
@@ -646,11 +648,11 @@ export function WebsiteStudioPage() {
         {/* Left Panel */}
         <aside
           className={`${mobilePane === 'editor' ? 'flex' : 'hidden lg:flex'
-            } ${leftCollapsed ? 'lg:w-14' : 'w-full lg:w-[340px]'
+            } ${leftCollapsed ? 'lg:w-14' : 'w-full lg:w-[376px]'
             } bg-white border-r border-champagne-200 flex-shrink-0 min-h-0 transition-all duration-200`}
         >
           {/* Compact Icon Rail */}
-          <div className="w-14 border-r border-champagne-100 flex flex-col items-center py-3 gap-1.5 bg-champagne-50/40">
+          <div className="w-14 border-r border-champagne-100 flex flex-col items-center py-3 gap-1.5 bg-champagne-50/40 overflow-y-auto shrink-0">
             <button
               onClick={() => setLeftCollapsed((c) => !c)}
               className="hidden lg:flex p-2 rounded-lg text-dark-brown-600 hover:bg-champagne-100 mb-2"
@@ -692,12 +694,12 @@ export function WebsiteStudioPage() {
 
               {activeTab === 'wedding' && (
                 <>
-                  <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <div className="min-w-0">
                       <label className="label-field text-xs">Wedding Date</label>
                       <input
                         type="date"
-                        className="input-field w-full min-w-0 px-2.5 py-2 text-xs tabular-nums [&::-webkit-calendar-picker-indicator]:ml-1 [&::-webkit-calendar-picker-indicator]:shrink-0"
+                        className="input-field w-full min-w-0 px-2 py-2 text-xs tabular-nums"
                         value={project.wedding_date || ''}
                         onChange={(e) =>
                           commitChange((s) => ({ ...s, project: { ...s.project, wedding_date: e.target.value } }))
@@ -708,7 +710,7 @@ export function WebsiteStudioPage() {
                       <label className="label-field text-xs">Time</label>
                       <input
                         type="time"
-                        className="input-field w-full min-w-0 px-2.5 py-2 text-xs tabular-nums [&::-webkit-calendar-picker-indicator]:ml-1 [&::-webkit-calendar-picker-indicator]:shrink-0"
+                        className="input-field w-full min-w-0 px-2 py-2 text-xs tabular-nums"
                         value={project.wedding_time || ''}
                         onChange={(e) =>
                           commitChange((s) => ({ ...s, project: { ...s.project, wedding_time: e.target.value } }))
@@ -1018,7 +1020,7 @@ export function WebsiteStudioPage() {
                               <ImageIcon className="w-4 h-4 text-champagne-500" />
                             </div>
                           )}
-                          <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="flex flex-wrap xl:flex-nowrap items-center gap-1">
                             <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-burgundy-50 hover:bg-burgundy-100 text-burgundy-900 border border-burgundy-200 text-[11px] font-medium cursor-pointer transition-colors">
                               <Upload className="w-3 h-3" />
                               Upload Image
