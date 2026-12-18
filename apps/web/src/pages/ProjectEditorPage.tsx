@@ -153,6 +153,7 @@ export function ProjectEditorPage() {
               <label htmlFor="template_id" className="label-field">Template *</label>
               <select id="template_id" {...register('template_id')} className="input-field">
                 <option value="royal-burgundy">Royal Burgundy</option>
+                <option value="udaipur-blue-city">Udaipur Blue City</option>
                 <option value="pearl-ivory" disabled>Pearl Ivory (Coming Soon)</option>
                 <option value="emerald-garden" disabled>Emerald Garden (Coming Soon)</option>
                 <option value="golden-palace" disabled>Golden Palace (Coming Soon)</option>

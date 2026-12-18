@@ -845,6 +845,7 @@ function StepEvents({
 function StepDesign({ register, errors, watchedTemplate, watchedLanguage, musicFile, onMusicChange }: { register: any; errors: any; watchedTemplate: string; watchedLanguage: string; musicFile: File | null; onMusicChange: (file: File | null) => void }) {
   const templates = [
     { id: 'royal-burgundy', name: 'Royal Burgundy', description: 'Classic burgundy & gold palace theme' },
+    { id: 'udaipur-blue-city', name: 'Udaipur Blue City', description: 'Periwinkle blue & gold jharokha arches, marigold garlands & Polaroid carousel' },
     { id: 'pearl-ivory', name: 'Pearl Ivory', description: 'Soft ivory with pearl accents (Coming Soon)', disabled: true },
     { id: 'emerald-garden', name: 'Emerald Garden', description: 'Lush green garden with floral motifs (Coming Soon)', disabled: true },
     { id: 'golden-palace', name: 'Golden Palace', description: 'Opulent gold with marble textures (Coming Soon)', disabled: true },

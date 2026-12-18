@@ -5,6 +5,7 @@ import { Crown, Eye, ArrowRight, Search, Sparkles, Monitor, Smartphone, X } from
 import { NavLink, useNavigate } from 'react-router-dom';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { buildInitialWebsiteState, THEME_PRESETS } from '@/website/defaults';
+import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import type { Template, Project } from '@/types';
 
 const SAMPLE_PROJECT: Project = {
@@ -41,15 +42,45 @@ export function TemplateGalleryPage() {
 
   const getTemplateCategory = (t: Template & { category?: string; featured?: boolean }) => {
     if (t.category) return t.category;
-    if (['kanjeevaram-temple', 'kerala-kasavu', 'punjabi-phulkari', 'rajasthani-pichwai', 'bengali-alpona'].includes(t.id)) {
+    if (['kanjeevaram-temple', 'kerala-kasavu', 'punjabi-phulkari', 'rajasthani-pichwai', 'bengali-alpona', 'udaipur-blue-city'].includes(t.id)) {
       return 'Regional';
     }
     return 'Royal';
   };
 
+  const mergedTemplates = useMemo(() => {
+    const apiList = templates || [];
+    const byId = new Map<string, Template & { category?: string; featured?: boolean }>();
+    apiList.forEach((t) => byId.set(t.id, t));
+    Object.values(TEMPLATE_REGISTRY).forEach((reg) => {
+      if (!byId.has(reg.id)) {
+        byId.set(reg.id, {
+          id: reg.id,
+          name: reg.name,
+          description: reg.description,
+          preview_image: `/assets/templates/${reg.id}-preview.jpg`,
+          supported_languages: ['hindi', 'english', 'bilingual'],
+          supported_scene_types: ['opening', 'ganesh', 'couple', 'photos', 'events', 'details', 'closing'],
+          color_config: {
+            primary: reg.theme.primaryColor,
+            secondary: reg.theme.secondaryColor,
+            background: reg.theme.backgroundColor,
+            accent: reg.theme.accentColor,
+          },
+          duration_config: {},
+          required_fields: ['bride_name', 'groom_name', 'wedding_date', 'venue_name'],
+          optional_fields: ['invitation_message', 'events', 'gallery'],
+          is_available: true,
+          category: reg.category,
+          featured: reg.featured,
+        });
+      }
+    });
+    return Array.from(byId.values());
+  }, [templates]);
+
   const filteredTemplates = useMemo(() => {
-    const list = templates || [];
-    return list.filter((t: Template & { category?: string; featured?: boolean }) => {
+    return mergedTemplates.filter((t) => {
       const cat = getTemplateCategory(t);
       const matchesCat =
         category === 'All' ||
@@ -60,11 +91,11 @@ export function TemplateGalleryPage() {
         !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
       return matchesCat && matchesSearch;
     });
-  }, [templates, category, search]);
+  }, [mergedTemplates, category, search]);
 
   const featuredTemplates = useMemo(
-    () => (templates || []).filter((t: Template & { featured?: boolean }) => t.featured),
-    [templates]
+    () => mergedTemplates.filter((t) => t.featured),
+    [mergedTemplates]
   );
 
   if (isLoading) {

@@ -6,6 +6,7 @@ import { api } from '@/services/api';
 import type { Project, ProjectType } from '@/types';
 import { useState, useMemo } from 'react';
 import { useToast } from '@/components/Toast';
+import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 
 type DashboardTab = 'recent' | 'draft' | 'completed';
 
@@ -231,17 +232,11 @@ export function DashboardPage() {
                       onChange={(e) => setNewProjectTemplate(e.target.value)}
                       className="input-field"
                     >
-                      <option value="royal-burgundy">Royal Burgundy</option>
-                      <option value="pastel-floral">Pastel Floral</option>
-                      <option value="royal-palace">Royal Palace</option>
-                      <option value="minimal-ivory">Minimal Ivory</option>
-                      <option value="traditional-indian">Traditional Indian</option>
-                      <option value="botanical-romance">Botanical Romance</option>
-                      <option value="kanjeevaram-temple">Kanjeevaram Temple</option>
-                      <option value="kerala-kasavu">Kerala Kasavu</option>
-                      <option value="punjabi-phulkari">Punjabi Phulkari</option>
-                      <option value="rajasthani-pichwai">Rajasthani Pichwai</option>
-                      <option value="bengali-alpona">Bengali Alpona</option>
+                      {Object.values(TEMPLATE_REGISTRY).map((tpl) => (
+                        <option key={tpl.id} value={tpl.id}>
+                          {tpl.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div className="flex gap-3 pt-2">
