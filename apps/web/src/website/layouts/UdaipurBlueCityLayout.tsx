@@ -327,26 +327,33 @@ export function UdaipurBlueCityLayout({
       <section
         data-rv-section="hero"
         {...sectionClick('hero')}
-        className={`relative px-4 sm:px-8 pt-6 pb-14 text-center overflow-hidden ${sectionClick('hero').className || ''}`}
+        className={`relative rv-hero-vh px-4 sm:px-8 pt-8 pb-16 text-center overflow-hidden flex flex-col justify-center ${sectionClick('hero').className || ''}`}
         style={{
           background: 'linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%)',
         }}
       >
-        {/* Subtle periwinkle palace watermark pattern */}
+        {/* Hand-painted Udaipur Blue City watercolor courtyard background */}
+        <img
+          src="/assets/templates/udaipur-courtyard-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+        />
+        {/* Soft daylight atmospheric veil for crisp legibility */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-15"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundImage: 'radial-gradient(#faf6ef 1.2px, transparent 1.2px)',
-            backgroundSize: '26px 26px',
+            background:
+              'linear-gradient(180deg, rgba(184,206,245,0.34) 0%, rgba(155,183,232,0.16) 52%, rgba(15,28,48,0.28) 100%)',
           }}
         />
 
-        <div className="relative z-10 max-w-3xl mx-auto">
+        <div className="rv-hero-card relative z-10 max-w-3xl mx-auto w-full">
           {/* Hindi Blessing Header */}
-          <p className="text-lg sm:text-xl mb-1" style={{ ...blessingFont, color: '#0f1c30' }}>
+          <p className="text-lg sm:text-xl mb-1 drop-shadow-[0_1px_2px_rgba(250,246,239,0.9)]" style={{ ...blessingFont, color: '#0f1c30' }}>
             {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
           </p>
-          <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-2 text-[#0f1c30]/75">
+          <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-2 text-[#0f1c30]/85 drop-shadow-[0_1px_2px_rgba(250,246,239,0.8)]">
             Udaipur · City of Lakes
           </p>
 

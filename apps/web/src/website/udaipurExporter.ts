@@ -166,11 +166,19 @@ export function generateUdaipurStandaloneHtml(
     .ud-hero {
       min-height: 100vh;
       min-height: 100svh;
-      background: linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%);
-      padding: 28px 14px 56px;
+      background-color: #9bb7e8;
+      background-image:
+        linear-gradient(180deg, rgba(184, 206, 245, 0.34) 0%, rgba(155, 183, 232, 0.16) 52%, rgba(15, 28, 48, 0.28) 100%),
+        url('/assets/templates/udaipur-courtyard-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      padding: 32px 14px 56px;
       text-align: center;
       position: relative;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     .ud-hindi {
       font-family: 'Tiro Devanagari Hindi', 'Rozha One', serif;
