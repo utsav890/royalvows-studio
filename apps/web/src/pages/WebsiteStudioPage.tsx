@@ -163,12 +163,12 @@ export function WebsiteStudioPage() {
         const syncedProject =
           fetchedProject.template_id === 'udaipur-blue-city'
             ? {
-                ...fetchedProject,
-                wedding_date: fetchedProject.wedding_date || '2027-02-14',
-                wedding_time: fetchedProject.wedding_time || '18:30',
-                venue_name: fetchedProject.venue_name || 'Taj Lake Palace, Udaipur',
-                venue_address: fetchedProject.venue_address || 'Lake Pichola, Udaipur, Rajasthan',
-              }
+              ...fetchedProject,
+              wedding_date: fetchedProject.wedding_date || '2027-02-14',
+              wedding_time: fetchedProject.wedding_time || '18:30',
+              venue_name: fetchedProject.venue_name || 'Taj Lake Palace, Udaipur',
+              venue_address: fetchedProject.venue_address || 'Lake Pichola, Udaipur, Rajasthan',
+            }
             : fetchedProject;
         const initialSnapshot: StudioSnapshot = {
           project: syncedProject,

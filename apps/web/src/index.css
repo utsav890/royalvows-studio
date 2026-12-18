@@ -187,9 +187,15 @@
   }
 
   @keyframes rvArchShimmer {
-    0% { transform: translateX(-130%) skewX(-18deg); }
-    100% { transform: translateX(230%) skewX(-18deg); }
+    0% {
+      transform: translateX(-130%) skewX(-18deg);
+    }
+
+    100% {
+      transform: translateX(230%) skewX(-18deg);
+    }
   }
+
   .rv-arch-shimmer::before {
     content: '';
     position: absolute;
@@ -200,26 +206,33 @@
     pointer-events: none;
     z-index: 1;
   }
+
   .rv-door-left,
   .rv-door-right {
     transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
   }
+
   .rv-veil-intro--lifted .rv-door-left {
     transform: translateX(-104%);
   }
+
   .rv-veil-intro--lifted .rv-door-right {
     transform: translateX(104%);
   }
+
   .rv-env-top,
   .rv-env-bottom {
     transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
   }
+
   .rv-veil-intro--lifted .rv-env-top {
     transform: translateY(-106%);
   }
+
   .rv-veil-intro--lifted .rv-env-bottom {
     transform: translateY(106%);
   }
+
   .rv-hero-vh {
     min-height: 100vh;
     min-height: 100svh;
