@@ -61,7 +61,7 @@ import type {
   WebsiteSectionMeta,
 } from '@/types';
 
-type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'theme' | 'music';
+type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'theme' | 'animations' | 'music';
 type MobilePane = 'editor' | 'preview' | 'properties';
 
 interface StudioSnapshot {
@@ -351,6 +351,7 @@ export function WebsiteStudioPage() {
     { id: 'events', label: 'Wedding events', icon: Sparkles },
     { id: 'sections', label: 'Sections', icon: Layers },
     { id: 'theme', label: 'Theme & templates', icon: Palette },
+    { id: 'animations', label: 'Animations', icon: Sparkles },
     { id: 'music', label: 'Music & media', icon: Music },
   ];
 
@@ -1236,10 +1237,15 @@ export function WebsiteStudioPage() {
                       />
                     </label>
                   </div>
+                </div>
+              )}
 
-                  {/* Selectable Card & Invitation Animations */}
-                  <div className="pt-4 border-t border-champagne-200 space-y-3">
-                    <label className="label-field text-xs">Animations</label>
+              {activeTab === 'animations' && (
+                <div className="space-y-4">
+                  <p className="text-xs text-champagne-600">
+                    Customize card reveals, scroll entrances, ambient particles, and countdown ticks. Changes apply live and export to your static ZIP.
+                  </p>
+                  <div className="space-y-3">
 
                     <div>
                       <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
