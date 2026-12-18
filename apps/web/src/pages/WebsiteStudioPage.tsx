@@ -2846,15 +2846,80 @@ export function WebsiteStudioPage() {
                     />
                   </div>
 
-                  <div>
-                    <label className="label-field text-xs">Background Override</label>
+                  <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900">
+                        Page Background Image
+                      </label>
+                      {(activeSectionMeta.background || (activeSectionMeta.overlayOpacity ?? 0) > 0) && (
+                        <button
+                          type="button"
+                          onClick={() => updateSelectedSectionMeta({ background: '', overlayOpacity: 0 })}
+                          className="text-[10px] font-medium text-red-600 hover:underline"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
                     <input
                       type="text"
-                      className="input-field py-2 text-xs"
-                      placeholder="e.g., #FBF7F0 or leave blank"
+                      className="input-field py-1.5 text-xs"
+                      placeholder="Image URL, #hex, or linear-gradient(...)"
                       value={activeSectionMeta.background || ''}
                       onChange={(e) => updateSelectedSectionMeta({ background: e.target.value })}
                     />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="block w-full text-[11px] text-champagne-700"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const dataUrl = await optimizeImageToDataUrl(file, 1400);
+                        updateSelectedSectionMeta({ background: `url('${dataUrl}')` });
+                      }}
+                    />
+                    <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateSelectedSectionMeta({
+                            background: "url('/assets/templates/udaipur-courtyard-bg.jpg')",
+                          })
+                        }
+                        className="px-2 py-1 rounded-lg border border-champagne-200 bg-white text-[10px] font-medium text-burgundy-950 hover:border-burgundy-950 truncate"
+                      >
+                        Courtyard Art
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateSelectedSectionMeta({
+                            background: "url('/assets/templates/udaipur-mandap-bg.jpg')",
+                          })
+                        }
+                        className="px-2 py-1 rounded-lg border border-champagne-200 bg-white text-[10px] font-medium text-burgundy-950 hover:border-burgundy-950 truncate"
+                      >
+                        Mandap Art
+                      </button>
+                    </div>
+                    <label className="block space-y-1 pt-1">
+                      <div className="flex items-center justify-between text-[11px] text-dark-brown-700">
+                        <span>Background Overlay Dim</span>
+                        <span>{Math.round((activeSectionMeta.overlayOpacity ?? 0) * 100)}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="0.75"
+                        step="0.05"
+                        value={activeSectionMeta.overlayOpacity ?? 0}
+                        onChange={(e) =>
+                          updateSelectedSectionMeta({ overlayOpacity: Number(e.target.value) })
+                        }
+                        className="w-full accent-burgundy-950"
+                      />
+                    </label>
                   </div>
                 </>
               )}

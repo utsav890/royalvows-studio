@@ -226,6 +226,56 @@ export function RoyalBurgundyWebsite({
     });
   }, [content.elementPositions, content.elementStyles, selectedElementId, isEditMode, theme.layoutVariant, content.sections]);
 
+  // Apply per-page background image/color/gradient and overlay dim to every built-in [data-rv-section]
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    const secMap = new Map(content.sections.map((s) => [s.id, s]));
+    root.querySelectorAll<HTMLElement>('[data-rv-section]').forEach((el) => {
+      const id = el.getAttribute('data-rv-section');
+      if (!id || id.startsWith('custom-')) return;
+      const meta = secMap.get(id);
+      const bg = meta?.background?.trim();
+      if (bg) {
+        if (bg.startsWith('url(')) {
+          el.style.backgroundImage = bg;
+          el.style.backgroundSize = 'cover';
+          el.style.backgroundPosition = 'center';
+          el.style.backgroundRepeat = 'no-repeat';
+        } else if (bg.startsWith('/') || bg.startsWith('http') || bg.startsWith('data:image')) {
+          el.style.backgroundImage = `url('${bg}')`;
+          el.style.backgroundSize = 'cover';
+          el.style.backgroundPosition = 'center';
+          el.style.backgroundRepeat = 'no-repeat';
+        } else {
+          el.style.backgroundImage = '';
+          el.style.background = bg;
+        }
+      } else {
+        el.style.backgroundImage = '';
+        el.style.backgroundSize = '';
+        el.style.backgroundPosition = '';
+        el.style.backgroundRepeat = '';
+      }
+
+      const dim = meta?.overlayOpacity ?? 0;
+      let overlay = el.querySelector<HTMLElement>(':scope > .rv-sec-bg-overlay');
+      if (dim > 0) {
+        if (!el.style.position) el.style.position = 'relative';
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.className = 'rv-sec-bg-overlay';
+          overlay.setAttribute('aria-hidden', 'true');
+          overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:0;';
+          el.insertBefore(overlay, el.firstChild);
+        }
+        overlay.style.backgroundColor = `rgba(10, 14, 24, ${dim})`;
+      } else if (overlay) {
+        overlay.remove();
+      }
+    });
+  }, [content.sections, theme.layoutVariant, theme.backgroundColor, content.heroBgUrl]);
+
   // Keyboard arrow-key nudging (1px or 10px with Shift) in Studio edit mode
   useEffect(() => {
     if (!isEditMode || !selectedElementId || !onUpdateElementPosition) return;

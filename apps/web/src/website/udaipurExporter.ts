@@ -703,7 +703,7 @@ export function generateUdaipurStandaloneHtml(
 
   ${customPagesHtml}
 
-  ${isSecOn('footer') ? `<footer class="ud-rsvp rv-reveal" id="udaipur-rsvp">
+  ${isSecOn('footer') ? `<footer class="ud-rsvp rv-reveal" id="udaipur-rsvp" data-rv-section="footer">
     <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">${escapeHtml(content.rsvpHeading || 'Kindly RSVP')}</h2>
     <p style="font-size:0.84rem;color:var(--periwinkle);margin-top:4px">${escapeHtml(content.thankYouMessage)}</p>
     <form class="ud-rsvp-card" id="ud-rsvp-form">
@@ -850,6 +850,32 @@ export function generateUdaipurStandaloneHtml(
         if (s.fontSize) el.style.fontSize = s.fontSize + 'px';
         if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
         if (s.hidden) el.style.display = 'none';
+      });
+      var secBgs = ${JSON.stringify(
+        content.sections
+          .filter((s) => !String(s.id).startsWith('custom-') && (s.background || s.overlayOpacity))
+          .map((s) => ({ id: s.id, bg: s.background || '', dim: s.overlayOpacity || 0 }))
+      ).replace(/</g, '\\u003c')};
+      secBgs.forEach(function(item){
+        var sec = document.getElementById('rv-sec-' + item.id) || document.querySelector('[data-rv-section="' + item.id + '"]');
+        if (!sec) return;
+        var bg = (item.bg || '').trim();
+        if (bg) {
+          if (bg.indexOf('url(') === 0) {
+            sec.style.backgroundImage = bg; sec.style.backgroundSize = 'cover'; sec.style.backgroundPosition = 'center';
+          } else if (bg[0] === '/' || bg.indexOf('http') === 0 || bg.indexOf('data:image') === 0) {
+            sec.style.backgroundImage = "url('" + bg + "')"; sec.style.backgroundSize = 'cover'; sec.style.backgroundPosition = 'center';
+          } else {
+            sec.style.background = bg;
+          }
+        }
+        if (item.dim > 0) {
+          if (!sec.style.position) sec.style.position = 'relative';
+          var ov = document.createElement('div');
+          ov.setAttribute('aria-hidden', 'true');
+          ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:0;background:rgba(10,14,24,' + item.dim + ');';
+          sec.insertBefore(ov, sec.firstChild);
+        }
       });
     })();
   </script>
