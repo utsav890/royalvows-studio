@@ -1,0 +1,343 @@
+export type LayoutVariant = 'classic-arch' | 'editorial-split' | 'modern-minimal' | 'royal-framed';
+
+export interface WebsiteThemeConfig {
+  templateId: string;
+  layoutVariant: LayoutVariant;
+  primaryColor: string;
+  secondaryColor: string;
+  backgroundColor: string;
+  accentColor: string;
+  textColor?: string;
+  headingFont: string;
+  bodyFont: string;
+  blessingFont?: string;
+  sectionSpacing: 'compact' | 'comfortable' | 'spacious';
+  borderStyle?: 'none' | 'subtle' | 'gold-double';
+  decorativeStyle:
+    | 'royal-ornate'
+    | 'floral-delicate'
+    | 'minimal-editorial'
+    | 'kanjeevaram-gopuram'
+    | 'kerala-kasavu'
+    | 'punjabi-phulkari'
+    | 'rajasthani-jharokha'
+    | 'bengali-alpona';
+}
+
+export interface GalleryMoment {
+  id: string;
+  imageUrl: string;
+  caption: string;
+}
+
+export interface WebsiteEventItem {
+  id: string;
+  name: string;
+  date: string;
+  time: string;
+  venue: string;
+  description?: string;
+  imageUrl?: string;
+  background?: string;
+  mapUrl?: string;
+}
+
+export type WebsiteSectionId =
+  | 'hero'
+  | 'blessings'
+  | 'couple'
+  | 'moments'
+  | 'events'
+  | 'venue'
+  | 'countdown'
+  | 'family'
+  | 'footer';
+
+export interface WebsiteSectionMeta {
+  id: WebsiteSectionId;
+  label: string;
+  enabled: boolean;
+  background?: string;
+  overlayOpacity?: number;
+  textColor?: string;
+  borderStyle?: 'none' | 'subtle' | 'hairline' | 'gold-double';
+  animationStyle?: 'none' | 'fade-up' | 'zoom-in';
+  padding?: 'compact' | 'comfortable' | 'spacious';
+}
+
+export interface WebsiteContentConfig {
+  announcement: string;
+  hindiBlessing: string;
+  blessingSubtitle: string;
+  blessingImageUrl?: string;
+  bridePhotoUrl?: string;
+  groomPhotoUrl?: string;
+  couplePhotoUrl?: string;
+  brideIntro: string;
+  groomIntro: string;
+  moments: GalleryMoment[];
+  events: WebsiteEventItem[];
+  mapUrl: string;
+  brideFamily: string;
+  groomFamily: string;
+  closingBlessing: string;
+  thankYouMessage: string;
+  whatsappNumber?: string;
+  musicUrl?: string;
+  musicTitle?: string;
+  enableVeilIntro?: boolean;
+  enableCardVeil?: boolean;
+  enableFloatingPetals?: boolean;
+  sections: WebsiteSectionMeta[];
+}
+
+export type ProjectType = 'website' | 'video';
+
+export interface Project {
+  id: string;
+  title: string;
+  template_id: string;
+  language: 'hindi' | 'english' | 'bilingual';
+  bride_name: string;
+  groom_name: string;
+  wedding_date: string;
+  wedding_time: string;
+  venue_name: string;
+  venue_address: string;
+  invitation_message: string;
+  theme_config?: WebsiteThemeConfig | null;
+  content_config?: WebsiteContentConfig | null;
+  project_type: ProjectType;
+  publish_slug?: string | null;
+  is_published?: boolean;
+  public_base_url?: string | null;
+  status: ProjectStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ProjectStatus = 'draft' | 'ready' | 'rendering' | 'completed' | 'failed';
+
+export interface Media {
+  id: string;
+  project_id: string;
+  media_type: 'couple' | 'bride' | 'groom' | 'event' | 'music';
+  stored_filename: string;
+  original_filename: string;
+  url: string;
+  created_at: string;
+}
+
+export interface Event {
+  id: string;
+  project_id: string;
+  name: string;
+  event_date: string;
+  event_time: string;
+  venue: string;
+  sort_order: number;
+  media_id?: string;
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  description: string;
+  preview_image: string;
+  supported_languages: ('hindi' | 'english' | 'bilingual')[];
+  supported_scene_types: string[];
+  color_config: Record<string, string>;
+  duration_config: Record<string, number>;
+  required_fields: string[];
+  optional_fields: string[];
+  is_available: boolean;
+}
+
+export interface RenderJob {
+  id: string;
+  project_id: string;
+  status: RenderStatus;
+  progress: number;
+  output_filename?: string;
+  error_message?: string;
+  created_at: string;
+  completed_at?: string;
+}
+
+export type RenderStatus = 'queued' | 'preparing' | 'rendering' | 'encoding' | 'completed' | 'failed';
+
+export interface CreateProjectData {
+  title: string;
+  template_id: string;
+  language: 'hindi' | 'english' | 'bilingual';
+  project_type?: ProjectType;
+}
+
+export interface UpdateProjectData {
+  title?: string;
+  template_id?: string;
+  language?: 'hindi' | 'english' | 'bilingual';
+  project_type?: ProjectType;
+  bride_name?: string;
+  groom_name?: string;
+  wedding_date?: string;
+  wedding_time?: string;
+  venue_name?: string;
+  venue_address?: string;
+  invitation_message?: string;
+  theme_config?: WebsiteThemeConfig;
+  content_config?: WebsiteContentConfig;
+  public_base_url?: string;
+  status?: ProjectStatus;
+}
+
+export type GuestCategory = 'Immediate family' | 'Family' | 'Relatives' | 'Friends' | 'Colleagues' | 'Other';
+export type InvitationStatus =
+  | 'not_prepared'
+  | 'ready_to_send'
+  | 'whatsapp_opened'
+  | 'marked_sent'
+  | 'failed_to_prepare';
+export type RSVPStatus = 'pending' | 'confirmed' | 'declined';
+
+export interface Guest {
+  id: string;
+  project_id: string;
+  name: string;
+  phone_number: string;
+  category: GuestCategory;
+  group_name?: string | null;
+  personalized_greeting?: string | null;
+  invitation_status: InvitationStatus;
+  rsvp_status: RSVPStatus;
+  rsvp_token: string;
+  sent_at?: string | null;
+  created_at: string;
+  updated_at?: string | null;
+}
+
+export interface MessageTemplate {
+  id: string;
+  project_id: string;
+  name: string;
+  language: string;
+  message_body: string;
+  is_default: boolean;
+  created_at: string;
+}
+
+export interface RSVPStats {
+  total_invited: number;
+  confirmed_guests: number;
+  declined_guests: number;
+  pending_responses: number;
+  total_expected_attendees: number;
+}
+
+export interface RSVPEntry {
+  id: string;
+  project_id: string;
+  guest_id?: string | null;
+  guest_name: string;
+  response: 'yes' | 'no';
+  attendee_count: number;
+  message?: string | null;
+  created_at: string;
+}
+
+export interface PublishResponse {
+  project_id: string;
+  publish_slug: string;
+  is_published: boolean;
+  publishing_status?: string;
+  published_version?: number;
+  published_at?: string | null;
+  last_published_update_at?: string | null;
+  hosting_provider?: string;
+  public_base_url?: string | null;
+  public_url?: string | null;
+  local_preview_path: string;
+  hosting_configured: boolean;
+  noindex?: boolean;
+  og_image_url?: string | null;
+}
+
+export interface PublishStatusData {
+  project_id: string;
+  title: string;
+  template_id: string;
+  publish_slug?: string | null;
+  is_published: boolean;
+  publishing_status: string;
+  published_version: number;
+  published_at?: string | null;
+  last_published_update_at?: string | null;
+  hosting_provider: string;
+  public_base_url?: string | null;
+  public_url?: string | null;
+  local_preview_path?: string | null;
+  hosting_configured: boolean;
+  noindex: boolean;
+  og_image_url?: string | null;
+  use_root_url: boolean;
+}
+
+export interface PublicInviteData {
+  project: Project;
+  events: Event[];
+  guest_name?: string | null;
+  personalized_greeting?: string | null;
+  rsvp_status?: string | null;
+}
+
+export interface WizardFormData {
+  // Step 1: Couple details
+  bride_name: string;
+  groom_name: string;
+  bride_photo?: File;
+  groom_photo?: File;
+  couple_photo?: File;
+
+  // Step 2: Family details
+  bride_family_names: string;
+  groom_family_names: string;
+  invitation_message: string;
+
+  // Step 3: Wedding details
+  wedding_date: string;
+  wedding_time: string;
+  venue_name: string;
+  venue_address: string;
+
+  // Step 4: Events
+  events: EventFormData[];
+
+  // Step 5: Design
+  template_id: string;
+  language: 'hindi' | 'english' | 'bilingual';
+  music_id?: string;
+  primary_color?: string;
+  secondary_color?: string;
+}
+
+export interface EventFormData {
+  id?: string;
+  name: string;
+  event_date: string;
+  event_time: string;
+  venue: string;
+  photo?: File;
+  sort_order: number;
+}
+
+export interface ApiResponse<T> {
+  data: T;
+  message?: string;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+}

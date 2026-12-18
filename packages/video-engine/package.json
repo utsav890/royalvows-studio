@@ -1,0 +1,33 @@
+{
+  "name": "@royalvows/video-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "remotion studio src/Root.tsx",
+    "build": "remotion bundle src/Root.tsx dist/bundle.js",
+    "render": "remotion render",
+    "render:lambda": "remotion lambda",
+    "test": "remotion test"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.130",
+    "@remotion/cli": "4.0.130",
+    "@remotion/renderer": "4.0.130",
+    "@remotion/player": "4.0.130",
+    "@remotion/zod-types": "4.0.130",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.55",
+    "@types/react-dom": "^18.2.19",
+    "typescript": "^5.3.3",
+    "@remotion/eslint-config": "4.0.130",
+    "eslint": "^8.56.0"
+  },
+  "remotion": {
+    "entryPoint": "src/Root.tsx"
+  }
+}

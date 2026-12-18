@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    ports:
+      - "13801:13801"
+    volumes:
+      - ./apps/api:/app
+      - ./storage:/app/storage
+    environment:
+      - DATABASE_URL=sqlite:///./royalvows.db
+      - DEBUG=true
+    command: uvicorn app.main:app --host 0.0.0.0 --port 13801 --reload
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    ports:
+      - "13301:13301"
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:13801/api
+    command: npm run dev
+
+  video-engine:
+    build:
+      context: ./packages/video-engine
+      dockerfile: Dockerfile
+    volumes:
+      - ./packages/video-engine:/app
+      - /app/node_modules
+    command: npm run dev
+
+volumes:
+  node_modules_api:
+  node_modules_web:
+  node_modules_video_engine:

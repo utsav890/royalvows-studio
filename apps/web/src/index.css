@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --studio-primary: #0F4C5C;
+    --studio-primary-dark: #0A3540;
+    --studio-bg: #FBF7F0;
+    --studio-surface: #FFFFFF;
+    --studio-accent: #C5A059;
+    --studio-tint: #E6F0F2;
+    --antique-gold: #C5A059;
+    --ivory: #FBF7F0;
+    --champagne: #E8CFA0;
+    --dark-brown: #291711;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply font-body text-dark-brown-900 bg-ivory-50 antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-medium text-burgundy-950;
+  }
+
+  ::selection {
+    @apply bg-antique-gold-950/30 text-burgundy-950;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-burgundy-950 text-ivory-50 font-body font-medium rounded-lg
+           hover:bg-burgundy-800 active:bg-burgundy-700 transition-colors duration-200
+           focus:outline-none focus:ring-2 focus:ring-burgundy-950 focus:ring-offset-2 focus:ring-offset-ivory-50
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-transparent border-2 border-antique-gold-950 text-burgundy-950 font-body font-medium rounded-lg
+           hover:bg-antique-gold-950/10 active:bg-antique-gold-950/20 transition-colors duration-200
+           focus:outline-none focus:ring-2 focus:ring-antique-gold-950 focus:ring-offset-2 focus:ring-offset-ivory-50
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-burgundy-700 font-body font-medium rounded-lg
+           hover:bg-burgundy-100 active:bg-burgundy-200 transition-colors duration-200
+           focus:outline-none focus:ring-2 focus:ring-burgundy-950 focus:ring-offset-2;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 bg-white border-2 border-champagne-200 rounded-lg text-dark-brown-900 placeholder-champagne-400
+           focus:outline-none focus:border-antique-gold-950 focus:ring-2 focus:ring-antique-gold-950/20
+           transition-colors duration-200;
+  }
+
+  .label-field {
+    @apply block text-sm font-medium text-dark-brown-700 mb-1.5;
+  }
+
+  .card {
+    @apply bg-white rounded-xl border border-champagne-200 shadow-sm hover:shadow-md transition-shadow duration-300;
+  }
+
+  .card-premium {
+    @apply relative bg-white rounded-2xl border border-antique-gold-100 shadow-lg
+           before:absolute before:inset-0 before:rounded-2xl before:border before:border-antique-gold-200/50 before:pointer-events-none;
+  }
+
+  .ornamental-divider {
+    @apply relative h-1 w-full bg-transparent my-6;
+  }
+
+  .ornamental-divider::before {
+    @apply content-[''] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-px bg-gradient-to-r from-transparent via-antique-gold-950 to-transparent;
+  }
+
+  .gold-gradient-text {
+    @apply bg-gradient-to-r from-burgundy-950 via-antique-gold-950 to-burgundy-950 bg-clip-text text-transparent;
+  }
+
+  .royal-frame {
+    @apply relative p-6 bg-white rounded-xl border-2 border-antique-gold-200;
+  }
+
+  .royal-frame::before {
+    @apply content-[''] absolute inset-0 rounded-lg border border-antique-gold-300/50 pointer-events-none;
+  }
+
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-antique-gold-950 focus:ring-offset-2 focus:ring-offset-white;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: animateIn 0.6s ease-out forwards;
+  }
+
+  @keyframes animateIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .stagger-1 { animation-delay: 0.1s; }
+  .stagger-2 { animation-delay: 0.2s; }
+  .stagger-3 { animation-delay: 0.3s; }
+  .stagger-4 { animation-delay: 0.4s; }
+  .stagger-5 { animation-delay: 0.5s; }
+  .stagger-6 { animation-delay: 0.6s; }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Cinematic Veil, Scroll Reveal & Floating Petals (everafter.ecards inspired) */
+  .rv-veil-intro {
+    transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+    will-change: transform, opacity;
+  }
+  .rv-veil-intro--lifted {
+    transform: translateY(-106%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rv-veil-pleats {
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(15, 76, 92, 0.72) 0px,
+      rgba(15, 76, 92, 0.72) 18px,
+      rgba(22, 102, 122, 0.56) 36px,
+      rgba(10, 53, 64, 0.78) 54px
+    );
+    backdrop-filter: blur(2px);
+  }
+  .rv-card-veil {
+    background: linear-gradient(180deg, rgba(15, 76, 92, 0.65) 0%, rgba(10, 53, 64, 0.74) 100%);
+    border-bottom: 2px solid #C5A059;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+    will-change: transform, opacity;
+  }
+  .rv-card-veil--lifted {
+    transform: translateY(-108%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rv-reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--rv-delay, 0ms);
+  }
+  .rv-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @keyframes rvPetalFall {
+    0% {
+      transform: translate3d(0, -12px, 0) rotate(0deg) scale(0.95);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.75;
+    }
+    85% {
+      opacity: 0.65;
+    }
+    100% {
+      transform: translate3d(26px, 140px, 0) rotate(220deg) scale(1.05);
+      opacity: 0;
+    }
+  }
+  .rv-petal {
+    animation: rvPetalFall var(--petal-dur, 7s) ease-in-out var(--petal-delay, 0s) infinite;
+    will-change: transform, opacity;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rv-veil-intro,
+    .rv-card-veil,
+    .rv-reveal {
+      transition: none !important;
+    }
+    .rv-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .rv-petal {
+      animation: none !important;
+      display: none !important;
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "royalvows-studio",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/video-engine"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\"",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "build": "npm run build --workspaces",
+    "build:web": "npm run build --workspace=apps/web",
+    "build:video-engine": "npm run build --workspace=packages/video-engine",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.130",
+    "@remotion/eslint-config": "4.0.130",
+    "@remotion/player": "4.0.130",
+    "@remotion/renderer": "4.0.130",
+    "@remotion/zod-types": "4.0.130",
+    "caniuse-lite": "^1.0.30001834",
+    "concurrently": "^8.2.2",
+    "remotion": "4.0.130"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

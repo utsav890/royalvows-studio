@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4a1520" />
+  <title>Ananya &amp; Aarav — Royal Wedding Invitation | Taj Lake Palace, Udaipur</title>
+  <meta
+    name="description"
+    content="Together with their families, Ananya & Aarav invite you to celebrate their royal wedding at Taj Lake Palace, Udaipur on Sunday, 14 February 2027."
+  />
+
+  <!-- Open Graph (WhatsApp, Facebook, iMessage, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ananya &amp; Aarav — Royal Wedding Invitation" />
+  <meta
+    property="og:description"
+    content="Join us at Taj Lake Palace, Udaipur · Sunday, 14 February 2027. Tap to open your royal invitation &amp; RSVP."
+  />
+  <meta
+    property="og:image"
+    content="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85"
+  />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ananya &amp; Aarav — Royal Wedding Invitation" />
+  <meta
+    name="twitter:description"
+    content="Join us at Taj Lake Palace, Udaipur · Sunday, 14 February 2027."
+  />
+  <meta
+    name="twitter:image"
+    content="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85"
+  />
+
+  <!-- Google Fonts: Great Vibes, Playfair Display, Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="gate-locked" data-theme="royal-palace">
+  <!-- Centered 9:16 Reel / Mobile-First Shell -->
+  <div class="reel-shell">
+    <!-- =====================================================================
+         1. FULL-SCREEN SHEER EMBROIDERED CURTAIN REVEAL
+         ===================================================================== -->
+    <div
+      id="curtain-overlay"
+      class="curtain-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Wedding invitation curtain reveal"
+    >
+      <div class="curtain-panel curtain-panel--left" aria-hidden="true">
+        <div class="curtain-pleats"></div>
+        <div class="curtain-embroidery"></div>
+      </div>
+
+      <div class="curtain-panel curtain-panel--right" aria-hidden="true">
+        <div class="curtain-pleats"></div>
+        <div class="curtain-embroidery"></div>
+      </div>
+
+      <div class="curtain-center">
+        <div class="curtain-crest">
+          <span class="curtain-crest__eyebrow">Shubh Vivah</span>
+          <div class="curtain-crest__monogram" id="gate-monogram">A &amp; A</div>
+          <p class="curtain-crest__hint">Tap anywhere to unveil</p>
+        </div>
+      </div>
+
+      <button id="skip-opening-btn" class="skip-opening-btn" type="button">
+        Skip opening
+      </button>
+    </div>
+
+    <!-- =====================================================================
+         FLOATING CONTROLS (Edit, Guest Preview Exit, Theme, Music, Menu)
+         ===================================================================== -->
+    <button
+      id="edit-toggle-btn"
+      class="edit-toggle-btn"
+      type="button"
+      aria-label="Customize wedding invitation"
+      title="Edit Invitation"
+    >
+      <span aria-hidden="true">✎</span>
+      <span>Edit</span>
+    </button>
+
+    <button
+      id="guest-preview-exit-btn"
+      class="guest-preview-exit-btn"
+      type="button"
+      hidden
+    >
+      Exit Guest Preview
+    </button>
+
+    <button
+      id="theme-toggle-btn"
+      class="theme-toggle-btn"
+      type="button"
+      aria-label="Switch theme between Royal Palace and Pastel Floral"
+      title="Switch Theme"
+    >
+      <span class="theme-toggle-dot" aria-hidden="true"></span>
+      <span id="theme-toggle-label">Pastel Floral</span>
+    </button>
+
+    <button
+      id="audio-toggle"
+      class="floating-music-btn is-paused"
+      type="button"
+      aria-label="Play background music"
+      aria-pressed="false"
+      title="Play / Pause Music"
+    >
+      <span class="music-disc" aria-hidden="true">♫</span>
+    </button>
+
+    <button
+      id="menu-toggle-btn"
+      class="floating-menu-btn"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="nav-drawer"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- Slide-out Navigation Drawer -->
+    <div id="nav-drawer-backdrop" class="nav-drawer-backdrop" hidden></div>
+    <nav id="nav-drawer" class="nav-drawer" aria-label="Invitation sections" hidden>
+      <div class="nav-drawer__header">
+        <span class="nav-drawer__title" id="drawer-monogram">A &amp; A</span>
+        <button id="menu-close-btn" class="nav-drawer__close" type="button" aria-label="Close menu">
+          ✕
+        </button>
+      </div>
+      <ul class="nav-drawer__list">
+        <li><a href="#hero" class="nav-link">Home</a></li>
+        <li><a href="#moments" class="nav-link">Our Moments</a></li>
+        <li><a href="#events" class="nav-link">Events</a></li>
+        <li><a href="#venue-map" class="nav-link">Venue Map</a></li>
+        <li><a href="#rsvp" class="nav-link">RSVP</a></li>
+      </ul>
+    </nav>
+
+    <!-- =====================================================================
+         MAIN INVITATION EXPERIENCE
+         ===================================================================== -->
+    <main id="main-content" class="main-content">
+      <!-- 2. HERO SECTION -->
+      <section id="hero" class="hero-section">
+        <div class="hero-stars" aria-hidden="true"></div>
+        <div class="hero-glow" aria-hidden="true"></div>
+
+        <div class="lanterns-row" aria-hidden="true">
+          <div class="lantern lantern--1">
+            <div class="lantern__chain"></div>
+            <div class="lantern__body"><span></span></div>
+          </div>
+          <div class="lantern lantern--2">
+            <div class="lantern__chain"></div>
+            <div class="lantern__body"><span></span></div>
+          </div>
+          <div class="lantern lantern--3">
+            <div class="lantern__chain"></div>
+            <div class="lantern__body"><span></span></div>
+          </div>
+          <div class="lantern lantern--4">
+            <div class="lantern__chain"></div>
+            <div class="lantern__body"><span></span></div>
+          </div>
+        </div>
+
+        <div class="hero-arch-frame reveal">
+          <p class="hero-kicker" id="hero-together">Together with their families</p>
+
+          <h1 class="hero-names" id="hero-names">
+            <span>Ananya</span>
+            <span class="hero-amp">&amp;</span>
+            <span>Aarav</span>
+          </h1>
+
+          <div class="ornament-divider" aria-hidden="true">
+            <span></span><i>❖</i><span></span>
+          </div>
+
+          <p class="hero-note" id="hero-note"></p>
+
+          <div class="hero-meta">
+            <p class="hero-date" id="hero-date"></p>
+            <p class="hero-venue" id="hero-venue"></p>
+          </div>
+        </div>
+
+        <a href="#moments" class="scroll-indicator" aria-label="Scroll to Our Moments">
+          <span class="scroll-indicator__text">Scroll</span>
+          <span class="scroll-indicator__line" aria-hidden="true"></span>
+        </a>
+      </section>
+
+      <!-- 3. "OUR MOMENTS" HANGING POLAROID GALLERY -->
+      <section id="moments" class="section moments-section">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-eyebrow">Cherished Memories</span>
+            <h2 class="section-title">Our Moments</h2>
+            <div class="ornament-divider" aria-hidden="true">
+              <span></span><i>✦</i><span></span>
+            </div>
+            <p class="section-subtitle">
+              Little glimpses of our journey leading to the royal lakeside celebration.
+            </p>
+          </header>
+
+          <div class="clothesline-stage reveal">
+            <div class="clothesline-rope" aria-hidden="true"></div>
+            <div id="polaroid-grid" class="polaroid-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. WEDDING FESTIVITIES / EVENTS SCHEDULE -->
+      <section id="events" class="section events-section">
+        <div class="container">
+          <header class="section-header reveal">
+            <span class="section-eyebrow" id="events-eyebrow">Royal Celebrations</span>
+            <h2 class="section-title" id="events-heading">Wedding Festivities</h2>
+            <div class="ornament-divider" aria-hidden="true">
+              <span></span><i>❖</i><span></span>
+            </div>
+            <p class="section-subtitle" id="events-description"></p>
+          </header>
+
+          <div id="events-grid" class="events-grid"></div>
+        </div>
+      </section>
+
+      <!-- VENUE MAP SECTION -->
+      <section id="venue-map" class="section venue-section">
+        <div class="container">
+          <div class="venue-card reveal">
+            <span class="section-eyebrow" id="venue-eyebrow">Destination</span>
+            <h2 class="section-title" id="venue-heading">Venue Map</h2>
+            <div class="ornament-divider" aria-hidden="true">
+              <span></span><i>✦</i><span></span>
+            </div>
+            <p class="venue-card__name" id="venue-map-name"></p>
+            <p class="venue-card__desc" id="venue-map-note"></p>
+            <a
+              id="venue-map-link"
+              class="btn-gold-pill"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>📍 Open in Google Maps</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. COUNTDOWN TIMER & RSVP SECTION -->
+      <section id="rsvp" class="section rsvp-section">
+        <div class="container">
+          <div class="rsvp-palace-card reveal">
+            <span class="section-eyebrow" id="rsvp-eyebrow">Counting Down to Forever</span>
+            <h2 class="section-title" id="rsvp-heading">The Royal Union</h2>
+            <div class="ornament-divider" aria-hidden="true">
+              <span></span><i>✦</i><span></span>
+            </div>
+
+            <div class="countdown-grid" role="timer" aria-live="polite" aria-label="Countdown to wedding">
+              <div class="countdown-box">
+                <span id="cd-days" class="countdown-value">00</span>
+                <span class="countdown-label">Days</span>
+              </div>
+              <div class="countdown-box">
+                <span id="cd-hours" class="countdown-value">00</span>
+                <span class="countdown-label">Hours</span>
+              </div>
+              <div class="countdown-box">
+                <span id="cd-minutes" class="countdown-value">00</span>
+                <span class="countdown-label">Minutes</span>
+              </div>
+              <div class="countdown-box">
+                <span id="cd-seconds" class="countdown-value">00</span>
+                <span class="countdown-label">Seconds</span>
+              </div>
+            </div>
+
+            <p class="rsvp-invite-text" id="rsvp-deadline-text"></p>
+
+            <button id="open-rsvp-btn" class="btn-rsvp-pill" type="button">
+              RSVP Now
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="container">
+          <p class="footer-monogram" id="footer-monogram">A &amp; A</p>
+          <p class="footer-text" id="footer-text"></p>
+        </div>
+      </footer>
+    </main>
+
+    <!-- =====================================================================
+         RSVP MODAL
+         ===================================================================== -->
+    <div id="rsvp-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rsvp-modal-title" hidden>
+      <div class="modal-card">
+        <button id="close-rsvp-btn" class="modal-close" type="button" aria-label="Close RSVP form">
+          ✕
+        </button>
+
+        <div id="rsvp-form-view">
+          <div class="modal-header">
+            <span class="section-eyebrow">Kindly Respond</span>
+            <h3 id="rsvp-modal-title" class="modal-title">RSVP</h3>
+          </div>
+
+          <form id="rsvp-form" novalidate>
+            <div class="form-group">
+              <label for="guest-name">Guest Name <span aria-hidden="true">*</span></label>
+              <input
+                id="guest-name"
+                name="guestName"
+                type="text"
+                placeholder="e.g., Meera & Vikram Rathore"
+                required
+              />
+              <span class="field-error" id="err-guest-name"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guest-count">Number of Guests <span aria-hidden="true">*</span></label>
+                <input
+                  id="guest-count"
+                  name="guestCount"
+                  type="number"
+                  min="1"
+                  max="15"
+                  value="2"
+                  required
+                />
+                <span class="field-error" id="err-guest-count"></span>
+              </div>
+
+              <div class="form-group">
+                <label>Attending <span aria-hidden="true">*</span></label>
+                <div class="radio-pills">
+                  <label class="radio-pill">
+                    <input type="radio" name="attending" value="yes" checked />
+                    <span>Joyfully Accepts</span>
+                  </label>
+                  <label class="radio-pill">
+                    <input type="radio" name="attending" value="no" />
+                    <span>Regretfully Declines</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="guest-message">Warm Wishes / Message (Optional)</label>
+              <textarea
+                id="guest-message"
+                name="message"
+                rows="3"
+                placeholder="Share a blessing or dietary note for the couple..."
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn-rsvp-pill btn-rsvp-pill--full">
+              Confirm RSVP
+            </button>
+          </form>
+        </div>
+
+        <div id="rsvp-success-view" class="rsvp-success" hidden>
+          <div class="rsvp-success__crest" aria-hidden="true">✦</div>
+          <h3 class="modal-title">Thank You!</h3>
+          <p id="rsvp-success-message" class="rsvp-success__text">
+            Your response has been received with warmth and gratitude.
+          </p>
+          <div class="rsvp-success__actions">
+            <a
+              id="rsvp-whatsapp-link"
+              class="btn-rsvp-pill"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >
+              Send on WhatsApp
+            </a>
+            <button id="rsvp-done-btn" class="btn-gold-pill" type="button">
+              Back to Invitation
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       SLIDE-OVER EDITOR DRAWER (EDIT MODE)
+       ======================================================================= -->
+  <div id="editor-backdrop" class="editor-backdrop" hidden></div>
+  <aside
+    id="editor-drawer"
+    class="editor-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Customize Invitation"
+    hidden
+  >
+    <header class="editor-header">
+      <div>
+        <span class="editor-eyebrow">Live Studio</span>
+        <h2 class="editor-title">Customize Invitation</h2>
+      </div>
+      <button id="editor-close-btn" class="editor-close-btn" type="button" aria-label="Close editor">
+        ✕
+      </button>
+    </header>
+
+    <div class="editor-tabs" role="tablist" aria-label="Editor sections">
+      <button class="editor-tab is-active" type="button" role="tab" data-tab="basics">Basics</button>
+      <button class="editor-tab" type="button" role="tab" data-tab="theme-opening">Theme &amp; Opening</button>
+      <button class="editor-tab" type="button" role="tab" data-tab="moments">Our Moments</button>
+      <button class="editor-tab" type="button" role="tab" data-tab="events">Events Schedule</button>
+      <button class="editor-tab" type="button" role="tab" data-tab="music">Music &amp; Audio</button>
+      <button class="editor-tab" type="button" role="tab" data-tab="rsvp-sharing">RSVP &amp; Sharing</button>
+    </div>
+
+    <div id="editor-body" class="editor-body"></div>
+
+    <footer class="editor-footer">
+      <div class="editor-footer__row">
+        <button id="editor-guest-preview-btn" class="editor-action-btn" type="button">
+          👁 Preview as Guest
+        </button>
+        <button id="editor-reset-btn" class="editor-action-btn editor-action-btn--danger" type="button">
+          Reset to Default
+        </button>
+      </div>
+      <div class="editor-footer__row">
+        <button id="editor-export-btn" class="editor-action-btn" type="button">
+          Export Config (JSON)
+        </button>
+        <label class="editor-action-btn" for="editor-import-input">
+          Import Config (JSON)
+          <input id="editor-import-input" type="file" accept="application/json,.json" hidden />
+        </label>
+      </div>
+      <button id="editor-export-html-btn" class="editor-action-btn editor-action-btn--primary editor-action-btn--full" type="button">
+        ⬇ Download Final Guest HTML
+      </button>
+    </footer>
+  </aside>
+
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

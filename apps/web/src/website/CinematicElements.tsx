@@ -1,0 +1,499 @@
+import { useState } from 'react';
+import { Music, VolumeX, Menu, X, CalendarPlus, Sparkles } from 'lucide-react';
+import type { Project, WebsiteContentConfig, WebsiteThemeConfig, WebsiteSectionId } from '@/types';
+
+interface VeilIntroProps {
+  project: Project;
+  theme: WebsiteThemeConfig;
+  content: WebsiteContentConfig;
+  isLifted: boolean;
+  isPreview?: boolean;
+  onLift: () => void;
+}
+
+export function VeilIntroOverlay({
+  project,
+  theme,
+  content,
+  isLifted,
+  isPreview = false,
+  onLift,
+}: VeilIntroProps) {
+  const bride = project.bride_name || 'Bride';
+  const groom = project.groom_name || 'Groom';
+  const initials = `${bride.charAt(0).toUpperCase()} & ${groom.charAt(0).toUpperCase()}`;
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    onLift();
+  };
+
+  return (
+    <div
+      className={`${isPreview ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50'} rv-veil-intro ${
+        isLifted ? 'rv-veil-intro--lifted' : ''
+      } flex flex-col items-center justify-between overflow-hidden select-none`}
+      style={{
+        background: 'linear-gradient(180deg, #FBF7F0 0%, #E6F0F2 48%, #0F4C5C 100%)',
+      }}
+      onClick={handleClick}
+      role="dialog"
+      aria-label="Wedding invitation cover"
+    >
+      {/* Sheer translucent pleated peacock-teal fabric veil */}
+      <div
+        className="absolute inset-0 rv-veil-pleats pointer-events-none"
+        style={{
+          borderBottom: '4px solid #C5A059',
+          boxShadow: 'inset 0 -18px 40px rgba(197, 160, 89, 0.25)',
+        }}
+      />
+
+      {/* Outer antique gold frame - ensure visibility on hero section */}
+      <div
+        className="relative z-20 w-full h-full flex flex-col items-center justify-between p-5 sm:p-8"
+        style={{
+          border: '2px solid rgba(197, 160, 89, 0.7)',
+          margin: '10px',
+          width: 'calc(100% - 20px)',
+          height: 'calc(100% - 20px)',
+          borderRadius: '20px',
+        }}
+      >
+        {/* Top regional blessing & couple header */}
+        <div className="text-center pt-4 sm:pt-6 space-y-2 max-w-md">
+          <p
+            className="text-base sm:text-lg font-medium tracking-wide"
+            style={{
+              fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif`,
+              color: '#FBF7F0',
+              textShadow: '0 1px 8px rgba(10,53,64,0.45)',
+            }}
+          >
+            {content.hindiBlessing || 'श्री गणेशाय नमः'}
+          </p>
+          <p className="text-[11px] uppercase tracking-[0.26em] font-semibold" style={{ color: '#E8CFA0' }}>
+            Royal Wedding Invitation
+          </p>
+          <h2
+            className="text-4xl sm:text-5xl font-semibold leading-tight"
+            style={{
+              fontFamily: `'${theme.headingFont}', Georgia, serif`,
+              color: '#FBF7F0',
+              textShadow: '0 2px 14px rgba(10,53,64,0.55)',
+            }}
+          >
+            {bride} <span style={{ color: '#C5A059' }}>&amp;</span> {groom}
+          </h2>
+          <p className="text-xs sm:text-sm tracking-wider" style={{ color: '#E6F0F2' }}>
+            {project.wedding_date || 'Date TBD'} · {project.venue_name || 'Udaipur, Rajasthan'}
+          </p>
+        </div>
+
+        {/* Center horizontal peacock-teal satin ribbon bow + antique gold wax seal + draped ivory pearls */}
+        <div className="relative w-full max-w-md flex flex-col items-center my-4">
+          {/* Horizontal satin ribbon */}
+          <div
+            className="w-full h-9 sm:h-11 rounded-full flex items-center justify-center relative shadow-lg"
+            style={{
+              background: 'linear-gradient(180deg, #146073 0%, #0F4C5C 55%, #0A3540 100%)',
+              borderTop: '1px solid #C5A059',
+              borderBottom: '1px solid #C5A059',
+            }}
+          >
+            {/* Satin bow loops */}
+            <div
+              className="w-10 h-10 -mr-2 rounded-full border"
+              style={{ backgroundColor: '#0F4C5C', borderColor: '#C5A059', transform: 'rotate(-16deg)' }}
+            />
+            {/* Antique gold monogram wax seal */}
+            <div
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-xl z-20 transition-transform duration-300 hover:scale-105"
+              style={{
+                background: 'radial-gradient(circle at 30% 30%, #E8CFA0, #C5A059 68%, #9A7732 100%)',
+                border: '2px solid #FBF7F0',
+                boxShadow: '0 8px 24px rgba(10, 53, 64, 0.5)',
+              }}
+            >
+              <span
+                className="text-base sm:text-lg font-bold tracking-wider"
+                style={{ fontFamily: `'${theme.headingFont}', serif`, color: '#0A3540' }}
+              >
+                {initials}
+              </span>
+            </div>
+            <div
+              className="w-10 h-10 -ml-2 rounded-full border"
+              style={{ backgroundColor: '#0F4C5C', borderColor: '#C5A059', transform: 'rotate(16deg)' }}
+            />
+          </div>
+
+          {/* Draped ivory pearl strings SVG */}
+          <svg
+            viewBox="0 0 320 68"
+            className="w-64 sm:w-72 -mt-2 pointer-events-none"
+            aria-hidden="true"
+          >
+            <path
+              d="M20,6 Q90,54 160,18 Q230,54 300,6"
+              fill="none"
+              stroke="#FBF7F0"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray="1 9"
+            />
+            <path
+              d="M44,10 Q160,64 276,10"
+              fill="none"
+              stroke="#E8CFA0"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeDasharray="1 10"
+            />
+          </svg>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onLift();
+            }}
+            className="mt-1 px-5 py-2 rounded-full text-xs uppercase tracking-[0.22em] font-semibold shadow-md transition-transform hover:scale-105"
+            style={{
+              backgroundColor: 'rgba(251, 247, 240, 0.94)',
+              color: '#0F4C5C',
+              border: '1px solid #C5A059',
+            }}
+          >
+            Pull the pearls to open
+          </button>
+        </div>
+
+        {/* Bottom row: Skip opening pill */}
+        <div className="w-full flex items-center justify-end pb-1">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onLift();
+            }}
+            className="px-4 py-1.5 rounded-full text-xs font-medium shadow-md transition-colors"
+            style={{
+              backgroundColor: 'rgba(15, 76, 92, 0.88)',
+              color: '#FBF7F0',
+              border: '1px solid #C5A059',
+            }}
+          >
+            Skip opening
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function RibbonDivider() {
+  return (
+    <div className="flex flex-col items-center justify-center py-2 select-none" aria-hidden="true">
+      {/* Vertical peacock-teal satin ribbon bookmark */}
+      <div
+        className="w-3 h-7 rounded-t-sm"
+        style={{
+          background: 'linear-gradient(90deg, #0A3540 0%, #0F4C5C 50%, #0A3540 100%)',
+          borderLeft: '1px solid #C5A059',
+          borderRight: '1px solid #C5A059',
+        }}
+      />
+      {/* Antique gold wax seal */}
+      <div
+        className="w-7 h-7 rounded-full flex items-center justify-center -my-1.5 z-10 shadow-sm"
+        style={{
+          background: 'radial-gradient(circle at 35% 35%, #E8CFA0, #C5A059 75%)',
+          border: '1.5px solid #FBF7F0',
+        }}
+      >
+        <span className="text-[10px]" style={{ color: '#0A3540' }}>✦</span>
+      </div>
+      {/* Hanging pearl / gold lantern charm */}
+      <div className="w-px h-2.5" style={{ backgroundColor: '#C5A059' }} />
+      <div
+        className="w-2.5 h-2.5 rounded-full shadow-sm"
+        style={{ backgroundColor: '#FBF7F0', border: '1.5px solid #C5A059' }}
+      />
+    </div>
+  );
+}
+
+export function FloatingPetals({ enabled = true }: { enabled?: boolean }) {
+  if (!enabled) return null;
+  const petals = [
+    { left: '8%', dur: '6.8s', delay: '0s', color: '#C5A059' },
+    { left: '24%', dur: '8.2s', delay: '1.4s', color: '#D97706' },
+    { left: '48%', dur: '7.4s', delay: '0.6s', color: '#E8CFA0' },
+    { left: '72%', dur: '8.6s', delay: '2.1s', color: '#C5A059' },
+    { left: '89%', dur: '7.0s', delay: '1.0s', color: '#D97706' },
+  ];
+  return (
+    <div className="absolute inset-x-0 top-0 h-40 overflow-hidden pointer-events-none z-10" aria-hidden="true">
+      {petals.map((p, i) => (
+        <span
+          key={i}
+          className="rv-petal absolute top-0 block w-2.5 h-3.5 rounded-full opacity-0"
+          style={
+            {
+              left: p.left,
+              backgroundColor: p.color,
+              borderRadius: '60% 40% 70% 30%',
+              '--petal-dur': p.dur,
+              '--petal-delay': p.delay,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+export function SaveTheDateCalendarCard({
+  project,
+  theme,
+}: {
+  project: Project;
+  theme: WebsiteThemeConfig;
+}) {
+  const rawDate = project.wedding_date || '2027-02-14';
+  const parsed = new Date(`${rawDate}T00:00:00`);
+  const validDate = Number.isNaN(parsed.getTime()) ? new Date(2027, 1, 14) : parsed;
+  const year = validDate.getFullYear();
+  const month = validDate.getMonth();
+  const weddingDay = validDate.getDate();
+
+  const monthName = validDate.toLocaleString('en-US', { month: 'long' });
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: (number | null)[] = [
+    ...Array.from({ length: firstWeekday }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+
+  const handleDownloadIcs = () => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const dateCompact = `${year}${pad(month + 1)}${pad(weddingDay)}`;
+    const [hh = '18', mm = '30'] = (project.wedding_time || '18:30').split(':');
+    const dtStart = `${dateCompact}T${pad(Number(hh) || 18)}${pad(Number(mm) || 30)}00`;
+    const dtEnd = `${dateCompact}T233000`;
+    const bride = project.bride_name || 'Bride';
+    const groom = project.groom_name || 'Groom';
+    const venue = `${project.venue_name || 'Wedding Venue'}${
+      project.venue_address ? `, ${project.venue_address}` : ''
+    }`;
+
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//RoyalVows Studio//Wedding Invitation//EN',
+      'BEGIN:VEVENT',
+      `UID:royalvows-${project.id || 'invite'}@royalvows.studio`,
+      `DTSTART:${dtStart}`,
+      `DTEND:${dtEnd}`,
+      `SUMMARY:${bride} & ${groom} Wedding Celebration`,
+      `LOCATION:${venue}`,
+      `DESCRIPTION:Together with their families, ${bride} and ${groom} invite you to celebrate their wedding.`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${bride}-${groom}-wedding.ics`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div
+      className="max-w-xs mx-auto mt-8 pt-7 pb-6 px-6 shadow-md relative text-center"
+      style={{
+        backgroundColor: '#FBF7F0',
+        border: '1.5px solid #C5A059',
+        borderRadius: '140px 140px 20px 20px',
+      }}
+    >
+      {/* Antique gold wax seal crown */}
+      <div
+        className="w-11 h-11 rounded-full mx-auto -mt-12 mb-3 flex items-center justify-center shadow-md"
+        style={{
+          background: 'radial-gradient(circle at 35% 35%, #E8CFA0, #C5A059 75%)',
+          border: '2px solid #FBF7F0',
+        }}
+      >
+        <Sparkles className="w-4 h-4" style={{ color: '#0F4C5C' }} />
+      </div>
+
+      <p className="text-[10px] uppercase tracking-[0.24em] font-semibold" style={{ color: '#0F4C5C' }}>
+        Save the Date
+      </p>
+      <h3
+        className="text-xl font-semibold mt-0.5 mb-3"
+        style={{ fontFamily: `'${theme.headingFont}', Georgia, serif`, color: '#0F4C5C' }}
+      >
+        {monthName} {year}
+      </h3>
+
+      <div className="grid grid-cols-7 gap-1 text-[10px] font-semibold mb-1.5" style={{ color: '#C5A059' }}>
+        {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, idx) => (
+          <span key={idx}>{d}</span>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-xs">
+        {cells.map((day, idx) => {
+          const isWedding = day === weddingDay;
+          return (
+            <div
+              key={idx}
+              className="h-7 flex items-center justify-center relative"
+              style={{
+                color: isWedding ? '#0F4C5C' : '#291711',
+                fontWeight: isWedding ? 700 : 400,
+              }}
+            >
+              {isWedding && (
+                <svg
+                  viewBox="0 0 32 32"
+                  className="absolute inset-0 w-7 h-7 m-auto pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M16 27s-10-6.2-10-13.2C6 9.8 9.2 7 12.4 7c2 0 3.1 1 3.6 2 .5-1 1.6-2 3.6-2C22.8 7 26 9.8 26 13.8 26 20.8 16 27 16 27z"
+                    fill="rgba(197, 160, 89, 0.22)"
+                    stroke="#0F4C5C"
+                    strokeWidth="1.6"
+                  />
+                </svg>
+              )}
+              <span className="relative z-10">{day ?? ''}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleDownloadIcs();
+        }}
+        className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-transform hover:scale-105"
+        style={{
+          backgroundColor: '#0F4C5C',
+          color: '#FBF7F0',
+          border: '1px solid #C5A059',
+        }}
+      >
+        <CalendarPlus className="w-3.5 h-3.5" style={{ color: '#C5A059' }} />
+        Add to calendar
+      </button>
+    </div>
+  );
+}
+
+export function FloatingCornerControls({
+  hasMusic,
+  isPlaying,
+  onToggleMusic,
+  sections,
+  isPreview = false,
+  onJumpToSection,
+}: {
+  hasMusic: boolean;
+  isPlaying: boolean;
+  onToggleMusic: () => void;
+  sections: { id: WebsiteSectionId; label: string }[];
+  isPreview?: boolean;
+  onJumpToSection: (id: WebsiteSectionId) => void;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const posClass = isPreview ? 'sticky bottom-3' : 'fixed bottom-4 inset-x-4';
+
+  return (
+    <div className={`${posClass} z-20 pointer-events-none flex items-end justify-between px-3 pb-2`}>
+      {/* Bottom-left: Music Play/Mute toggle */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleMusic();
+        }}
+        aria-label={isPlaying ? 'Mute background music' : 'Play background music'}
+        title={
+          hasMusic
+            ? isPlaying
+              ? 'Mute background music'
+              : 'Play background music'
+            : 'Add a music URL in Music & Media tab'
+        }
+        className={`pointer-events-auto w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105 ${
+          isPlaying ? 'animate-pulse' : ''
+        }`}
+        style={{
+          backgroundColor: '#0F4C5C',
+          color: '#C5A059',
+          border: '1.5px solid #C5A059',
+        }}
+      >
+        {isPlaying ? <Music className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+      </button>
+
+      {/* Bottom-right: Quick Section Menu drawer */}
+      <div className="relative pointer-events-auto">
+        {menuOpen && (
+          <div
+            className="absolute bottom-12 right-0 w-52 rounded-2xl shadow-xl p-2 space-y-1"
+            style={{
+              backgroundColor: '#FBF7F0',
+              border: '1.5px solid #C5A059',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] font-semibold" style={{ color: '#0F4C5C' }}>
+              Jump to Section
+            </p>
+            {sections.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  onJumpToSection(s.id);
+                  setMenuOpen(false);
+                }}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-[#E6F0F2]"
+                style={{ color: '#0F4C5C' }}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setMenuOpen((v) => !v);
+          }}
+          aria-label="Toggle section menu"
+          title="Section menu"
+          className="w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105"
+          style={{
+            backgroundColor: '#0F4C5C',
+            color: '#C5A059',
+            border: '1.5px solid #C5A059',
+          }}
+        >
+          {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+        </button>
+      </div>
+    </div>
+  );
+}

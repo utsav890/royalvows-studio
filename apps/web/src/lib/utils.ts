@@ -1,0 +1,107 @@
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function formatDate(dateString: string): string {
+  if (!dateString || dateString === '1970-01-01' || dateString === '0000-00-00') {
+    return 'Date TBD';
+  }
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) {
+    return 'Date TBD';
+  }
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export function formatTime(timeString: string): string {
+  if (!timeString) return 'Time TBD';
+  const [hours, minutes] = timeString.split(':');
+  const hour = parseInt(hours, 10);
+  if (isNaN(hour)) return 'Time TBD';
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 || 12;
+  return `${displayHour}:${minutes} ${ampm}`;
+}
+
+export function generateId(): string {
+  return `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+}
+
+export function getFileExtension(filename: string): string {
+  return filename.slice(((filename.lastIndexOf('.') - 1) >>> 0) + 2).toLowerCase();
+}
+
+export function isValidImageFile(file: File): boolean {
+  const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  const maxSize = 10 * 1024 * 1024; // 10MB
+  return validTypes.includes(file.type) && file.size <= maxSize;
+}
+
+export function isValidAudioFile(file: File): boolean {
+  const validTypes = ['audio/mpeg', 'audio/wav', 'audio/mp3'];
+  const maxSize = 50 * 1024 * 1024; // 50MB
+  return validTypes.includes(file.type) && file.size <= maxSize;
+}
+
+export function createObjectUrl(file: File): string {
+  return URL.createObjectURL(file);
+}
+
+export function revokeObjectUrl(url: string): void {
+  URL.revokeObjectURL(url);
+}
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function truncate(text: string, length: number): string {
+  if (text.length <= length) return text;
+  return `${text.slice(0, length)}...`;
+}
+
+export function getStatusColor(status: string): string {
+  const colors: Record<string, string> = {
+    draft: 'bg-champagne-100 text-champagne-700',
+    ready: 'bg-emerald-100 text-emerald-700',
+    rendering: 'bg-antique-gold-100 text-antique-gold-700 animate-pulse',
+    completed: 'bg-emerald-100 text-emerald-700',
+    failed: 'bg-red-100 text-red-700',
+    queued: 'bg-blue-100 text-blue-700',
+    preparing: 'bg-blue-100 text-blue-700',
+    encoding: 'bg-purple-100 text-purple-700',
+  };
+  return colors[status] || 'bg-gray-100 text-gray-700';
+}
+
+export function getStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    draft: 'Draft',
+    ready: 'Ready',
+    rendering: 'Rendering',
+    completed: 'Completed',
+    failed: 'Failed',
+    queued: 'Queued',
+    preparing: 'Preparing',
+    encoding: 'Encoding',
+  };
+  return labels[status] || status;
+}
+
+export function isValidDate(dateString: string): boolean {
+  if (!dateString) return false;
+  const date = new Date(dateString);
+  return !isNaN(date.getTime()) && dateString !== '1970-01-01' && dateString !== '0000-00-00';
+}
