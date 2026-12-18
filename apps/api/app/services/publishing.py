@@ -182,6 +182,9 @@ class StaticExportService:
         theme = cls._parse_json(project.theme_config)
         content = cls._parse_json(project.content_config)
 
+        if theme.get("layoutVariant") == "udaipur-blue-city" or project.template_id == "udaipur-blue-city":
+            return cls._build_udaipur_assets(project, events, theme, content, public_url, inline_assets)
+
         primary = theme.get("primaryColor") or "#0F4C5C"
         secondary = theme.get("secondaryColor") or "#C5A059"
         bg = theme.get("backgroundColor") or "#FBF7F0"
@@ -404,6 +407,286 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
       <p style="opacity:0.8;font-size:0.88rem;margin-top:6px">{html.escape(content.get('thankYouMessage') or 'Thank you for being part of our story.')}</p>
     </div>
   </footer>
+  {script_tag}
+</body>
+</html>"""
+        return html_doc, css, js, binary_assets
+
+    @classmethod
+    def _build_udaipur_assets(
+        cls,
+        project: Project,
+        events: List[Event],
+        theme: Dict[str, Any],
+        content: Dict[str, Any],
+        public_url: Optional[str] = None,
+        inline_assets: bool = False,
+    ) -> Tuple[str, str, str, Dict[str, bytes]]:
+        binary_assets: Dict[str, bytes] = {}
+
+        def _extract_image(key: str, val: Optional[str]) -> str:
+            if not val:
+                return ""
+            if inline_assets or not val.startswith("data:image/"):
+                return val
+            match = re.match(r"^data:image/([a-zA-Z0-9+]+);base64,(.+)$", val)
+            if not match:
+                return val
+            ext = "jpg" if match.group(1) == "jpeg" else match.group(1)
+            rel_path = f"assets/{key}.{ext}"
+            binary_assets[rel_path] = base64.b64decode(match.group(2))
+            return rel_path
+
+        bride = project.bride_name or "Ananya"
+        groom = project.groom_name or "Aarav"
+        bride_img = _extract_image("bride", content.get("bridePhotoUrl"))
+        groom_img = _extract_image("groom", content.get("groomPhotoUrl"))
+
+        raw_moments = content.get("moments") or [
+            {"imageUrl": "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=700&q=80", "caption": "The First Yes"},
+            {"imageUrl": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80", "caption": "Golden Hour"},
+            {"imageUrl": "https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=700&q=80", "caption": "Forever Together"},
+            {"imageUrl": "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=700&q=80", "caption": "Beautiful Beginnings"},
+        ]
+        moments = [
+            {
+                "imageUrl": _extract_image(f"moment-{idx}", m.get("imageUrl")),
+                "caption": m.get("caption") or "Forever Together",
+            }
+            for idx, m in enumerate(raw_moments)
+        ]
+        moments_json = json.dumps(moments).replace("<", "\\u003c")
+
+        ev_list = content.get("events") or [
+            {
+                "name": e.name,
+                "date": e.event_date,
+                "time": e.event_time,
+                "venue": e.venue,
+                "description": e.description or "",
+            }
+            for e in events
+        ]
+        primary_ev = ev_list[0] if ev_list else {
+            "name": "Royal Wedding & Pheras",
+            "date": project.wedding_date or "February 14, 2027",
+            "time": project.wedding_time or "18:30",
+            "venue": project.venue_name or "Taj Lake Palace, Udaipur",
+            "description": "Join us under the starlit Udaipur sky as we exchange our sacred vows.",
+        }
+        primary_ev_img = _extract_image("event-0", primary_ev.get("imageUrl"))
+
+        css = """
+:root { --periwinkle: #9bb7e8; --royal-blue: #286fd1; --cream: #faf6ef; --gold: #d4af37; --navy: #0f1c30; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); color: var(--navy); line-height: 1.6; overflow-x: hidden; }
+.ud-hero { background: linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%); padding: 28px 16px 56px; text-align: center; position: relative; }
+.ud-hindi { font-family: 'Rozha One', 'Tiro Devanagari Hindi', serif; font-size: clamp(1.25rem, 3vw, 1.65rem); }
+.ud-eyebrow { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; font-weight: 600; opacity: 0.75; margin: 4px 0 8px; }
+.ud-garland { width: min(640px, 100%); margin: 0 auto; display: block; }
+.ud-arches { position: relative; max-width: 720px; margin: 6px auto 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: end; }
+@keyframes udArchReveal { from { opacity: 0; transform: translateY(20px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.ud-arch-wrap { display: flex; flex-direction: column; align-items: center; opacity: 0; animation: udArchReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: var(--ud-delay, 0ms); }
+.ud-arch-frame { position: relative; width: min(230px, 100%); aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; }
+.ud-arch-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ud-arch-inner { position: relative; z-index: 2; width: 78%; height: 84%; margin-top: 14px; border-radius: 110px 110px 10px 10px; overflow: hidden; background: linear-gradient(180deg, #e8effa 0%, #d4e2f7 100%); display: flex; align-items: center; justify-content: center; }
+.ud-arch-img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ud-arch-mono { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--gold); background: radial-gradient(circle at 30% 30%, #286fd1, #0f1c30); color: var(--cream); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-style: italic; font-weight: 600; }
+.ud-nameplate { position: relative; z-index: 3; margin-top: -12px; padding: 6px 20px; border-radius: 999px; background: linear-gradient(135deg, #f3d879 0%, #d4af37 55%, #b89122 100%); border: 1.5px solid var(--cream); font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; }
+.ud-lotus-crest { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f7e49c, #d4af37 65%, #9c7a1c 100%); border: 2px solid var(--cream); display: flex; align-items: center; justify-content: center; }
+.ud-intro { padding: 52px 20px; text-align: center; background: var(--cream); }
+.ud-names { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 600; margin: 10px 0 8px; }
+.ud-names span { color: var(--gold); }
+.ud-pill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 360px; margin: 26px auto; }
+.ud-pill { display: inline-flex; align-items: center; justify-content: center; padding: 11px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.ud-pill--fill { background: var(--royal-blue); color: #fff; border: 2px solid var(--royal-blue); }
+.ud-pill--outline { background: #fff; color: var(--royal-blue); border: 2px solid var(--royal-blue); }
+.ud-split { display: grid; grid-template-columns: 2fr 1fr; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+@media (max-width: 768px) { .ud-split { grid-template-columns: 1fr; } }
+.ud-mandap-art { position: relative; min-height: 320px; background: linear-gradient(180deg, #1a3561 0%, #286fd1 46%, #9bb7e8 82%, #faf6ef 100%); display: flex; align-items: flex-end; overflow: hidden; }
+.ud-event-panel { padding: 40px 32px; display: flex; flex-direction: column; justify-content: center; background: var(--cream); }
+.ud-moments { background: var(--navy); color: var(--cream); padding: 64px 16px; text-align: center; }
+.ud-stage { position: relative; max-width: 780px; margin: 28px auto 0; min-height: 360px; display: flex; align-items: center; justify-content: center; }
+.ud-polaroid { width: 270px; background: #fff; padding: 14px 14px 22px; border-radius: 3px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45); position: relative; z-index: 5; }
+.ud-polaroid img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; display: block; }
+.ud-polaroid-cap { font-family: 'Great Vibes', 'Dancing Script', cursive; font-size: 1.85rem; color: var(--navy); margin-top: 14px; }
+.ud-peek { position: absolute; width: 190px; background: #fff; padding: 10px 10px 30px; opacity: 0.42; cursor: pointer; border: none; }
+.ud-peek img { width: 100%; height: 170px; object-fit: cover; display: block; }
+.ud-peek--left { left: 24px; transform: scale(0.9) rotate(-6deg); }
+.ud-peek--right { right: 24px; transform: scale(0.9) rotate(6deg); }
+@media (max-width: 640px) { .ud-peek { display: none; } }
+.ud-nav-btn { position: absolute; z-index: 10; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(212, 175, 55, 0.6); background: rgba(250, 246, 239, 0.16); color: var(--cream); cursor: pointer; }
+.ud-nav-btn--prev { left: 6px; }
+.ud-nav-btn--next { right: 6px; }
+.ud-counter { margin-top: 22px; font-size: 0.78rem; letter-spacing: 0.22em; color: var(--gold); font-weight: 600; }
+.ud-rsvp { background: var(--navy); color: var(--cream); padding: 56px 20px 90px; text-align: center; }
+.ud-float-left { position: fixed; bottom: 20px; left: 20px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; background: var(--navy); color: var(--cream); border: 2px solid var(--gold); cursor: pointer; }
+.ud-float-rsvp { position: fixed; bottom: 20px; right: 20px; z-index: 60; padding: 11px 22px; border-radius: 999px; background: var(--royal-blue); color: #fff; border: 1.5px solid var(--gold); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+.rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.rv-reveal.is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .ud-arch-wrap { animation: none !important; opacity: 1 !important; transform: none !important; } .rv-reveal { transition: none !important; opacity: 1 !important; transform: none !important; } }
+""".strip()
+
+        js = f"""
+(function(){{
+  var moments = {moments_json};
+  var idx = 0;
+  var mainImg = document.getElementById('ud-main-img');
+  var mainCap = document.getElementById('ud-main-cap');
+  var prevImg = document.getElementById('ud-peek-prev-img');
+  var nextImg = document.getElementById('ud-peek-next-img');
+  var counter = document.getElementById('ud-counter');
+  function renderSlide(){{
+    var m = moments[idx];
+    var p = moments[(idx - 1 + moments.length) % moments.length];
+    var n = moments[(idx + 1) % moments.length];
+    if (mainImg) {{ mainImg.src = m.imageUrl; mainImg.alt = m.caption; }}
+    if (mainCap) mainCap.textContent = m.caption;
+    if (prevImg) prevImg.src = p.imageUrl;
+    if (nextImg) nextImg.src = n.imageUrl;
+    if (counter) counter.textContent = (idx + 1) + '/' + moments.length;
+  }}
+  function prev(){{ idx = (idx - 1 + moments.length) % moments.length; renderSlide(); }}
+  function next(){{ idx = (idx + 1) % moments.length; renderSlide(); }}
+  renderSlide();
+  var pBtn = document.getElementById('ud-prev'); if (pBtn) pBtn.addEventListener('click', prev);
+  var nBtn = document.getElementById('ud-next'); if (nBtn) nBtn.addEventListener('click', next);
+  var pp = document.getElementById('ud-peek-prev'); if (pp) pp.addEventListener('click', prev);
+  var pn = document.getElementById('ud-peek-next'); if (pn) pn.addEventListener('click', next);
+}})();
+(function(){{
+  var btn = document.getElementById('ud-play-btn');
+  var audio = document.getElementById('ud-audio');
+  if (!btn) return;
+  var scrolling = false, rafId = 0, lastT = 0, carry = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function updateBtn(){{ btn.innerHTML = scrolling ? '&#10074;&#10074;' : '&#9654;'; }}
+  function stopScroll(){{
+    if (!scrolling) return;
+    scrolling = false; cancelAnimationFrame(rafId);
+    if (audio) audio.pause();
+    updateBtn();
+  }}
+  function step(now){{
+    if (!scrolling) return;
+    var dt = Math.min(100, now - lastT); lastT = now;
+    carry += (52 * dt) / 1000;
+    var d = Math.floor(carry);
+    if (d >= 1) {{
+      carry -= d; window.scrollBy(0, d);
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {{ stopScroll(); return; }}
+    }}
+    rafId = requestAnimationFrame(step);
+  }}
+  btn.addEventListener('click', function(){{
+    if (scrolling) {{ stopScroll(); return; }}
+    if (audio) {{ audio.play().catch(function(){{}}); }}
+    if (reduceMotion) return;
+    scrolling = true; lastT = performance.now(); carry = 0;
+    updateBtn(); rafId = requestAnimationFrame(step);
+  }});
+  window.addEventListener('wheel', stopScroll, {{ passive: true }});
+  window.addEventListener('touchstart', stopScroll, {{ passive: true }});
+}})();
+(function(){{
+  var els = document.querySelectorAll('.rv-reveal');
+  if ('IntersectionObserver' in window) {{
+    var io = new IntersectionObserver(function(entries){{
+      entries.forEach(function(e){{ if (e.isIntersecting) {{ e.target.classList.add('is-visible'); io.unobserve(e.target); }} }});
+    }}, {{ threshold: 0.14 }});
+    els.forEach(function(el){{ io.observe(el); }});
+  }} else {{ els.forEach(function(el){{ el.classList.add('is-visible'); }}); }}
+}})();
+""".strip()
+
+        def _arch(name: str, img: str, delay: int, gid: str) -> str:
+            inner = (
+                f'<img src="{html.escape(img)}" alt="{html.escape(name)}" class="ud-arch-img" />'
+                if img
+                else f'<div class="ud-arch-mono">{html.escape(name[:1].upper() or "A")}</div>'
+            )
+            return f"""
+            <div class="ud-arch-wrap" style="--ud-delay:{delay}ms">
+              <div class="ud-arch-frame">
+                <svg viewBox="0 0 240 320" class="ud-arch-svg" aria-hidden="true">
+                  <path d="M16,308 L16,132 Q16,98 34,82 Q44,62 64,54 Q76,34 98,28 Q112,14 120,10 Q128,14 142,28 Q164,34 176,54 Q196,62 206,82 Q224,98 224,132 L224,308 Z" fill="#faf6ef" stroke="#d4af37" stroke-width="6" />
+                </svg>
+                <div class="ud-arch-inner">{inner}</div>
+              </div>
+              <div class="ud-nameplate">{html.escape(name)}</div>
+            </div>"""
+
+        head_meta = MetadataService.build_head_meta(project, content, theme, public_url)
+        style_link = f"<style>{css}</style>" if inline_assets else '<link rel="stylesheet" href="styles.css" />'
+        script_tag = f"<script>{js}</script>" if inline_assets else '<script src="app.js"></script>'
+        map_href = html.escape(str(content.get("mapUrl") or "#rv-sec-venue"))
+        music_url = content.get("musicUrl")
+
+        html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {head_meta}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Rozha+One&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  {style_link}
+</head>
+<body>
+  {f'<audio id="ud-audio" src="{html.escape(str(music_url))}" loop preload="none"></audio>' if music_url else ''}
+  <section class="ud-hero" id="rv-sec-hero">
+    <p class="ud-hindi">{html.escape(content.get('hindiBlessing') or 'ॐ श्री गणेशाय नमः')}</p>
+    <p class="ud-eyebrow">Udaipur · City of Lakes</p>
+    <div class="ud-arches">
+      {_arch(groom, groom_img, 0, 'g')}
+      <div class="ud-lotus-crest" aria-hidden="true">✦</div>
+      {_arch(bride, bride_img, 600, 'b')}
+    </div>
+  </section>
+  <section class="ud-intro rv-reveal" id="rv-sec-couple">
+    <p class="ud-eyebrow" style="color:var(--royal-blue)">{html.escape(content.get('announcement') or 'Together with their families')}</p>
+    <h1 class="ud-names">{html.escape(groom)} <span>&amp;</span> {html.escape(bride)}</h1>
+    <div class="ud-pill-grid">
+      <a href="#rv-sec-events" class="ud-pill ud-pill--fill">View Events</a>
+      <a href="{map_href}" class="ud-pill ud-pill--outline">Venue Map</a>
+      <a href="#rv-sec-moments" class="ud-pill ud-pill--outline">Our Story</a>
+      <a href="#udaipur-rsvp" class="ud-pill ud-pill--fill">RSVP</a>
+    </div>
+  </section>
+  <section class="ud-split rv-reveal" id="rv-sec-events">
+    <div class="ud-mandap-art">
+      {f'<img src="{html.escape(primary_ev_img)}" alt="{html.escape(str(primary_ev.get("name", "")))}" style="width:100%;height:100%;object-fit:cover" />' if primary_ev_img else f'<div style="padding:20px;color:#faf6ef;font-weight:600">{html.escape(str(primary_ev.get("venue", "")))}</div>'}
+    </div>
+    <div class="ud-event-panel">
+      <span class="ud-eyebrow" style="color:var(--royal-blue);margin:0 0 6px">Wedding Ceremony</span>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2rem;margin-bottom:12px">{html.escape(str(primary_ev.get('name', '')))}</h2>
+      <p>{html.escape(str(primary_ev.get('date', '')))} · {html.escape(str(primary_ev.get('time', '')))}</p>
+      <p style="margin-top:6px;opacity:0.8">{html.escape(str(primary_ev.get('venue', '')))}</p>
+    </div>
+  </section>
+  <section class="ud-moments rv-reveal" id="rv-sec-moments">
+    <p class="ud-eyebrow" style="color:var(--periwinkle)">Captured Forever</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.4rem">Our Moments</h2>
+    <div class="ud-stage">
+      <button type="button" class="ud-peek ud-peek--left" id="ud-peek-prev"><img id="ud-peek-prev-img" src="" alt="" /></button>
+      <div class="ud-polaroid">
+        <img id="ud-main-img" src="{html.escape(moments[0]['imageUrl'])}" alt="{html.escape(moments[0]['caption'])}" />
+        <p class="ud-polaroid-cap" id="ud-main-cap">{html.escape(moments[0]['caption'])}</p>
+      </div>
+      <button type="button" class="ud-peek ud-peek--right" id="ud-peek-next"><img id="ud-peek-next-img" src="" alt="" /></button>
+      <button type="button" class="ud-nav-btn ud-nav-btn--prev" id="ud-prev">&#8249;</button>
+      <button type="button" class="ud-nav-btn ud-nav-btn--next" id="ud-next">&#8250;</button>
+    </div>
+    <p class="ud-counter" id="ud-counter">1/{len(moments)}</p>
+  </section>
+  <footer class="ud-rsvp rv-reveal" id="udaipur-rsvp">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">Kindly RSVP</h2>
+    <p style="margin-top:8px;color:var(--periwinkle)">{html.escape(groom)} &amp; {html.escape(bride)} · {html.escape(project.venue_name or '')}</p>
+  </footer>
+  <button type="button" class="ud-float-left" id="ud-play-btn" aria-label="Play auto-scroll and music">&#9654;</button>
+  <a href="#udaipur-rsvp" class="ud-float-rsvp">RSVP</a>
   {script_tag}
 </body>
 </html>"""

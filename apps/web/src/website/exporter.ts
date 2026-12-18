@@ -1,4 +1,5 @@
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig } from '@/types';
+import { generateUdaipurStandaloneHtml } from './udaipurExporter';
 
 export interface ExportValidationResult {
   valid: boolean;
@@ -37,6 +38,9 @@ export function generateStandaloneHtml(
   content: WebsiteContentConfig,
   assetOverrides: Record<string, string> = {}
 ): string {
+  if (theme.layoutVariant === 'udaipur-blue-city' || theme.templateId === 'udaipur-blue-city') {
+    return generateUdaipurStandaloneHtml(project, theme, content, assetOverrides);
+  }
   const bride = project.bride_name || 'Bride';
   const groom = project.groom_name || 'Groom';
   const title = `${bride} & ${groom} — Wedding Invitation`;

@@ -3,6 +3,7 @@ import { ClassicArchLayout } from './layouts/ClassicArchLayout';
 import { EditorialSplitLayout } from './layouts/EditorialSplitLayout';
 import { ModernMinimalLayout } from './layouts/ModernMinimalLayout';
 import { RoyalFramedLayout } from './layouts/RoyalFramedLayout';
+import { UdaipurBlueCityLayout } from './layouts/UdaipurBlueCityLayout';
 
 interface LayoutRendererProps {
   project: Project;
@@ -49,6 +50,17 @@ export function LayoutRenderer({
     case 'royal-framed':
       return (
         <RoyalFramedLayout
+          project={project}
+          theme={theme}
+          content={content}
+          isMobilePreview={isMobilePreview}
+          selectedSection={selectedSection}
+          onSelectSection={onSelectSection}
+        />
+      );
+    case 'udaipur-blue-city':
+      return (
+        <UdaipurBlueCityLayout
           project={project}
           theme={theme}
           content={content}

@@ -1,0 +1,748 @@
+import type { Project, WebsiteThemeConfig, WebsiteContentConfig } from '@/types';
+import { DEFAULT_MOMENTS } from './defaults';
+
+function escapeHtml(str: string | undefined | null): string {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function generateUdaipurStandaloneHtml(
+  project: Project,
+  _theme: WebsiteThemeConfig,
+  content: WebsiteContentConfig,
+  assetOverrides: Record<string, string> = {}
+): string {
+  const bride = project.bride_name || 'Ananya';
+  const groom = project.groom_name || 'Aarav';
+  const title = `${groom} & ${bride} — Wedding Invitation`;
+  const desc = `${content.announcement} · ${project.wedding_date || ''} · ${project.venue_name || ''}`;
+  const resolveAsset = (key: string, original?: string) => assetOverrides[key] || original || '';
+
+  const ogImg =
+    resolveAsset('couple', content.couplePhotoUrl) ||
+    resolveAsset('moment-0', content.moments[0]?.imageUrl) ||
+    '';
+
+  const groomImg = resolveAsset('groom', content.groomPhotoUrl);
+  const brideImg = resolveAsset('bride', content.bridePhotoUrl);
+
+  const moments = (content.moments && content.moments.length > 0 ? content.moments : DEFAULT_MOMENTS).map(
+    (m, idx) => ({
+      imageUrl: resolveAsset(`moment-${idx}`, m.imageUrl),
+      caption: m.caption || 'Forever Together',
+    })
+  );
+
+  const primaryEvent = content.events[0] || {
+    id: 'ev-main',
+    name: 'Royal Wedding & Pheras',
+    date: project.wedding_date || 'February 14, 2027',
+    time: project.wedding_time || '18:30',
+    venue: project.venue_name || 'Taj Lake Palace, Udaipur',
+    description: 'Join us under the starlit Udaipur sky as we exchange our sacred vows.',
+    imageUrl: '',
+  };
+  const primaryEventImg = resolveAsset('event-0', primaryEvent.imageUrl);
+  const extraEvents = content.events.slice(1);
+
+  const isoTarget = project.wedding_date
+    ? `${project.wedding_date}T${project.wedding_time || '18:30'}:00`
+    : '2027-02-14T18:30:00';
+
+  const jharokhaArch = (
+    name: string,
+    role: string,
+    photoUrl: string,
+    delayMs: number,
+    gradId: string
+  ) => {
+    const initial = escapeHtml(name.charAt(0).toUpperCase() || 'A');
+    const inner = photoUrl
+      ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name)}" class="ud-arch-img" />`
+      : `<div class="ud-arch-placeholder"><div class="ud-arch-mono">${initial}</div><span>${escapeHtml(role)}</span></div>`;
+
+    return `
+      <div class="ud-arch-wrap" style="--ud-delay:${delayMs}ms">
+        <div class="ud-arch-frame">
+          <svg viewBox="0 0 240 320" class="ud-arch-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f3d879" />
+                <stop offset="45%" stop-color="#d4af37" />
+                <stop offset="100%" stop-color="#9c7a1c" />
+              </linearGradient>
+            </defs>
+            <path d="M16,308 L16,132 Q16,98 34,82 Q44,62 64,54 Q76,34 98,28 Q112,14 120,10 Q128,14 142,28 Q164,34 176,54 Q196,62 206,82 Q224,98 224,132 L224,308 Z" fill="#faf6ef" stroke="url(#${gradId})" stroke-width="6" />
+            <path d="M25,299 L25,134 Q25,104 42,90 Q52,70 70,62 Q82,44 102,38 Q114,25 120,21 Q126,25 138,38 Q158,44 170,62 Q188,70 198,90 Q215,104 215,134 L215,299 Z" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 3" />
+            <circle cx="120" cy="7" r="4" fill="#d4af37" />
+          </svg>
+          <div class="ud-arch-inner">${inner}</div>
+        </div>
+        <div class="ud-nameplate">${escapeHtml(name)}</div>
+      </div>
+    `;
+  };
+
+  const mandapSvg = `
+    <div class="ud-mandap-art">
+      <div class="ud-moon"></div>
+      <svg viewBox="0 0 560 320" class="ud-mandap-svg" aria-hidden="true">
+        <path d="M0,250 Q120,190 250,235 Q390,185 560,240 L560,320 L0,320 Z" fill="#0f1c30" opacity="0.28" />
+        <rect x="70" y="160" width="420" height="110" fill="#faf6ef" stroke="#d4af37" stroke-width="2" />
+        <path d="M210,160 Q280,72 350,160 Z" fill="#faf6ef" stroke="#d4af37" stroke-width="2.5" />
+        <line x1="280" y1="90" x2="280" y2="72" stroke="#d4af37" stroke-width="2.5" />
+        <circle cx="280" cy="69" r="4" fill="#d4af37" />
+        <path d="M100,160 Q140,110 180,160 Z" fill="#faf6ef" stroke="#d4af37" stroke-width="2" />
+        <path d="M380,160 Q420,110 460,160 Z" fill="#faf6ef" stroke="#d4af37" stroke-width="2" />
+        <path d="M94,270 L94,205 Q120,176 146,205 L146,270 Z" fill="#0f1c30" opacity="0.82" stroke="#d4af37" stroke-width="2" />
+        <path d="M174,270 L174,205 Q200,176 226,205 L226,270 Z" fill="#0f1c30" opacity="0.82" stroke="#d4af37" stroke-width="2" />
+        <path d="M254,270 L254,205 Q280,176 306,205 L306,270 Z" fill="#0f1c30" opacity="0.82" stroke="#d4af37" stroke-width="2" />
+        <path d="M334,270 L334,205 Q360,176 386,205 L386,270 Z" fill="#0f1c30" opacity="0.82" stroke="#d4af37" stroke-width="2" />
+        <path d="M414,270 L414,205 Q440,176 466,205 L466,270 Z" fill="#0f1c30" opacity="0.82" stroke="#d4af37" stroke-width="2" />
+        <path d="M95,172 Q185,200 280,172 Q375,200 465,172" fill="none" stroke="#f58220" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round" />
+        <rect x="0" y="270" width="560" height="50" fill="#1d4d9b" opacity="0.85" />
+      </svg>
+      <span class="ud-mandap-tag">${escapeHtml(primaryEvent.venue)}</span>
+    </div>
+  `;
+
+  const vineSvg = (flip = false) => `
+    <svg viewBox="0 0 600 36" class="ud-vine ${flip ? 'ud-vine--flip' : ''}" aria-hidden="true">
+      <path d="M40,18 Q170,6 300,18 T560,18" fill="none" stroke="#9bb7e8" stroke-width="1.5" />
+      <path d="M90,18 Q200,28 300,18 T510,18" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3 4" />
+      <circle cx="120" cy="18" r="4.5" fill="#286fd1" /><circle cx="120" cy="18" r="1.8" fill="#fbbf24" />
+      <circle cx="210" cy="18" r="4.5" fill="#f58220" /><circle cx="210" cy="18" r="1.8" fill="#fbbf24" />
+      <circle cx="300" cy="18" r="6.5" fill="#286fd1" /><circle cx="300" cy="18" r="2.5" fill="#fbbf24" />
+      <circle cx="390" cy="18" r="4.5" fill="#f58220" /><circle cx="390" cy="18" r="1.8" fill="#fbbf24" />
+      <circle cx="480" cy="18" r="4.5" fill="#286fd1" /><circle cx="480" cy="18" r="1.8" fill="#fbbf24" />
+    </svg>
+  `;
+
+  const momentsJson = JSON.stringify(moments).replace(/</g, '\\u003c');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(desc)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  <meta property="og:description" content="${escapeHtml(desc)}" />
+  ${ogImg ? `<meta property="og:image" content="${escapeHtml(ogImg)}" />` : ''}
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Rozha+One&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --periwinkle: #9bb7e8;
+      --royal-blue: #286fd1;
+      --cream: #faf6ef;
+      --gold: #d4af37;
+      --navy: #0f1c30;
+      --marigold: #f58220;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .ud-hero {
+      background: linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%);
+      padding: 28px 16px 56px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .ud-hindi {
+      font-family: 'Rozha One', 'Tiro Devanagari Hindi', serif;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      color: var(--navy);
+    }
+    .ud-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      font-weight: 600;
+      opacity: 0.75;
+      margin: 4px 0 8px;
+    }
+    .ud-garland { width: min(640px, 100%); margin: 0 auto; display: block; }
+    .ud-arches {
+      position: relative;
+      max-width: 720px;
+      margin: 6px auto 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: end;
+    }
+    @keyframes udArchReveal {
+      from { opacity: 0; transform: translateY(20px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ud-arch-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      animation: udArchReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: var(--ud-delay, 0ms);
+    }
+    .ud-arch-frame {
+      position: relative;
+      width: min(230px, 100%);
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ud-arch-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 22px rgba(15, 28, 48, 0.22));
+    }
+    .ud-arch-inner {
+      position: relative;
+      z-index: 2;
+      width: 78%;
+      height: 84%;
+      margin-top: 14px;
+      border-radius: 110px 110px 10px 10px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #e8effa 0%, #d4e2f7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ud-arch-img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .ud-arch-placeholder { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ud-arch-mono {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle at 30% 30%, #286fd1, #0f1c30);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      font-style: italic;
+      font-weight: 600;
+    }
+    .ud-arch-placeholder span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--royal-blue);
+      font-weight: 600;
+    }
+    .ud-nameplate {
+      position: relative;
+      z-index: 3;
+      margin-top: -12px;
+      padding: 6px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f3d879 0%, #d4af37 55%, #b89122 100%);
+      border: 1.5px solid var(--cream);
+      color: var(--navy);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1rem;
+      box-shadow: 0 6px 16px rgba(15, 28, 48, 0.2);
+    }
+    .ud-lotus-crest {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f7e49c, #d4af37 65%, #9c7a1c 100%);
+      border: 2px solid var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(15, 28, 48, 0.25);
+    }
+    .ud-intro {
+      padding: 52px 20px;
+      text-align: center;
+      background: var(--cream);
+    }
+    .ud-vine { width: min(560px, 100%); height: 28px; display: block; margin: 0 auto; }
+    .ud-vine--flip { transform: rotate(180deg); }
+    .ud-names {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 600;
+      color: var(--navy);
+      margin: 10px 0 8px;
+    }
+    .ud-names span { color: var(--gold); }
+    .ud-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 360px;
+      margin: 26px auto;
+    }
+    .ud-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .ud-pill:hover { transform: scale(1.02); }
+    .ud-pill--fill { background: var(--royal-blue); color: #fff; border: 2px solid var(--royal-blue); }
+    .ud-pill--outline { background: #fff; color: var(--royal-blue); border: 2px solid var(--royal-blue); }
+    .ud-split {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      border-top: 1px solid var(--gold);
+      border-bottom: 1px solid var(--gold);
+      background: var(--cream);
+    }
+    @media (max-width: 768px) { .ud-split { grid-template-columns: 1fr; } }
+    .ud-mandap-art {
+      position: relative;
+      min-height: 320px;
+      background: linear-gradient(180deg, #1a3561 0%, #286fd1 46%, #9bb7e8 82%, #faf6ef 100%);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .ud-moon {
+      position: absolute;
+      top: 28px;
+      right: 36px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(250, 246, 239, 0.92);
+      box-shadow: 0 0 32px rgba(250, 246, 239, 0.7);
+    }
+    .ud-mandap-svg { width: 100%; height: auto; display: block; }
+    .ud-mandap-tag {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 28, 48, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      color: var(--cream);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .ud-event-panel {
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--cream);
+    }
+    .ud-event-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 2rem;
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+    .ud-event-meta { font-size: 0.9rem; margin-bottom: 8px; opacity: 0.85; }
+    .ud-moments {
+      background: var(--navy);
+      color: var(--cream);
+      padding: 64px 16px;
+      text-align: center;
+    }
+    .ud-stage {
+      position: relative;
+      max-width: 780px;
+      margin: 28px auto 0;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .ud-polaroid {
+      width: 270px;
+      background: #fff;
+      padding: 14px 14px 22px;
+      border-radius: 3px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      position: relative;
+      z-index: 5;
+    }
+    .ud-polaroid img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; display: block; }
+    .ud-polaroid-cap {
+      font-family: 'Great Vibes', 'Dancing Script', cursive;
+      font-size: 1.85rem;
+      color: var(--navy);
+      margin-top: 14px;
+      line-height: 1.1;
+    }
+    .ud-peek {
+      position: absolute;
+      width: 190px;
+      background: #fff;
+      padding: 10px 10px 30px;
+      opacity: 0.42;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s;
+    }
+    .ud-peek:hover { opacity: 0.7; }
+    .ud-peek img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .ud-peek--left { left: 24px; transform: scale(0.9) rotate(-6deg); }
+    .ud-peek--right { right: 24px; transform: scale(0.9) rotate(6deg); }
+    @media (max-width: 640px) { .ud-peek { display: none; } }
+    .ud-nav-btn {
+      position: absolute;
+      z-index: 10;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      background: rgba(250, 246, 239, 0.16);
+      color: var(--cream);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .ud-nav-btn--prev { left: 6px; }
+    .ud-nav-btn--next { right: 6px; }
+    .ud-counter { margin-top: 22px; font-size: 0.78rem; letter-spacing: 0.22em; color: var(--gold); font-weight: 600; }
+    .ud-countdown-sec { padding: 52px 20px; text-align: center; background: var(--cream); }
+    .ud-cd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 400px;
+      margin: 22px auto 0;
+    }
+    .ud-cd-box {
+      background: #fff;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 6px;
+    }
+    .ud-cd-box span {
+      display: block;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--royal-blue);
+    }
+    .ud-cd-box small { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.65; }
+    .ud-rsvp {
+      background: var(--navy);
+      color: var(--cream);
+      padding: 56px 20px 90px;
+      text-align: center;
+    }
+    .ud-rsvp-card {
+      max-width: 420px;
+      margin: 22px auto 0;
+      background: var(--cream);
+      color: var(--navy);
+      padding: 22px;
+      border-radius: 16px;
+      border: 2px solid var(--gold);
+    }
+    .ud-rsvp-card input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--periwinkle);
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .ud-float-left {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 60;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--cream);
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .ud-float-rsvp {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: var(--royal-blue);
+      color: #fff;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    .rv-reveal.is-visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .ud-arch-wrap { animation: none !important; opacity: 1 !important; transform: none !important; }
+      .rv-reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  ${content.musicUrl ? `<audio id="ud-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
+
+  <section class="ud-hero" id="rv-sec-hero">
+    <p class="ud-hindi">${escapeHtml(content.hindiBlessing || 'ॐ श्री गणेशाय नमः')}</p>
+    <p class="ud-eyebrow">Udaipur · City of Lakes</p>
+    <svg viewBox="0 0 520 74" class="ud-garland" aria-hidden="true">
+      <path d="M12,8 Q130,66 260,16 Q390,66 508,8" fill="none" stroke="#2f6f3e" stroke-width="3" stroke-linecap="round" />
+      <circle cx="40" cy="24" r="9" fill="#f58220" /><circle cx="68" cy="36" r="10" fill="#fbbf24" />
+      <circle cx="98" cy="44" r="9" fill="#f58220" /><circle cx="130" cy="47" r="10" fill="#fbbf24" />
+      <circle cx="162" cy="44" r="9" fill="#f58220" /><circle cx="192" cy="35" r="10" fill="#fbbf24" />
+      <circle cx="222" cy="22" r="9" fill="#f58220" /><circle cx="260" cy="18" r="10" fill="#fbbf24" />
+      <circle cx="298" cy="22" r="9" fill="#f58220" /><circle cx="328" cy="35" r="10" fill="#fbbf24" />
+      <circle cx="358" cy="44" r="9" fill="#f58220" /><circle cx="390" cy="47" r="10" fill="#fbbf24" />
+      <circle cx="422" cy="44" r="9" fill="#f58220" /><circle cx="452" cy="36" r="10" fill="#fbbf24" />
+      <circle cx="480" cy="24" r="9" fill="#f58220" />
+    </svg>
+    <div class="ud-arches">
+      ${jharokhaArch(groom, 'The Groom', groomImg, 0, 'udGoldG')}
+      <div class="ud-lotus-crest" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="32" height="32">
+          <path d="M24,8 C28,16 32,22 24,34 C16,22 20,16 24,8 Z" fill="#0f1c30" />
+          <path d="M24,34 C14,28 10,20 12,13 C18,17 22,24 24,34 Z" fill="#286fd1" />
+          <path d="M24,34 C34,28 38,20 36,13 C30,17 26,24 24,34 Z" fill="#286fd1" />
+          <circle cx="24" cy="37" r="2.2" fill="#f58220" />
+        </svg>
+      </div>
+      ${jharokhaArch(bride, 'The Bride', brideImg, 600, 'udGoldB')}
+    </div>
+  </section>
+
+  <section class="ud-intro rv-reveal" id="rv-sec-couple">
+    ${vineSvg(false)}
+    <p class="ud-eyebrow" style="color:var(--royal-blue);margin-top:16px">${escapeHtml(content.announcement)}</p>
+    <h1 class="ud-names">${escapeHtml(groom)} <span>&amp;</span> ${escapeHtml(bride)}</h1>
+    <p style="max-width:460px;margin:0 auto;font-size:0.9rem;opacity:0.78">${escapeHtml(content.blessingSubtitle)}</p>
+    <div class="ud-pill-grid">
+      <a href="#rv-sec-events" class="ud-pill ud-pill--fill">View Events</a>
+      <a href="${escapeHtml(content.mapUrl || '#rv-sec-venue')}" ${content.mapUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} class="ud-pill ud-pill--outline">Venue Map</a>
+      <a href="#rv-sec-moments" class="ud-pill ud-pill--outline">Our Story</a>
+      <a href="#udaipur-rsvp" class="ud-pill ud-pill--fill">RSVP</a>
+    </div>
+    ${vineSvg(true)}
+  </section>
+
+  <section class="ud-split rv-reveal" id="rv-sec-events">
+    <div>
+      ${primaryEventImg ? `<img src="${escapeHtml(primaryEventImg)}" alt="${escapeHtml(primaryEvent.name)}" style="width:100%;height:100%;min-height:320px;object-fit:cover;display:block" />` : mandapSvg}
+    </div>
+    <div class="ud-event-panel">
+      <span class="ud-eyebrow" style="color:var(--royal-blue);margin:0 0 6px">Wedding Ceremony</span>
+      <h2 class="ud-event-title">${escapeHtml(primaryEvent.name)}</h2>
+      <p class="ud-event-meta">📅 ${escapeHtml(primaryEvent.date)}</p>
+      <p class="ud-event-meta">⏰ ${escapeHtml(primaryEvent.time)}</p>
+      <p class="ud-event-meta">📍 ${escapeHtml(primaryEvent.venue)}</p>
+      ${primaryEvent.description ? `<p style="font-size:0.85rem;font-style:italic;opacity:0.72;border-top:1px solid var(--gold);padding-top:12px;margin-top:10px">${escapeHtml(primaryEvent.description)}</p>` : ''}
+    </div>
+  </section>
+
+  ${extraEvents.length > 0 ? `
+  <section style="padding:28px 20px;background:#fff;border-bottom:1px solid rgba(212,175,55,0.35)">
+    <div style="max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+      ${extraEvents.map((ev) => `
+        <div style="background:var(--cream);border:1px solid var(--gold);border-radius:12px;padding:18px">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem">${escapeHtml(ev.name)}</h3>
+          <p style="font-size:0.78rem;color:var(--royal-blue);font-weight:600;margin:4px 0">${escapeHtml(ev.date)} · ${escapeHtml(ev.time)}</p>
+          <p style="font-size:0.8rem;opacity:0.75">${escapeHtml(ev.venue)}</p>
+        </div>
+      `).join('')}
+    </div>
+  </section>` : ''}
+
+  <section class="ud-moments rv-reveal" id="rv-sec-moments">
+    <p class="ud-eyebrow" style="color:var(--periwinkle)">Captured Forever</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.4rem">Our Moments</h2>
+    <div class="ud-stage" id="ud-stage">
+      <button type="button" class="ud-peek ud-peek--left" id="ud-peek-prev" aria-label="Previous moment"><img id="ud-peek-prev-img" src="" alt="" /></button>
+      <div class="ud-polaroid">
+        <img id="ud-main-img" src="${escapeHtml(moments[0].imageUrl)}" alt="${escapeHtml(moments[0].caption)}" />
+        <p class="ud-polaroid-cap" id="ud-main-cap">${escapeHtml(moments[0].caption)}</p>
+      </div>
+      <button type="button" class="ud-peek ud-peek--right" id="ud-peek-next" aria-label="Next moment"><img id="ud-peek-next-img" src="" alt="" /></button>
+      <button type="button" class="ud-nav-btn ud-nav-btn--prev" id="ud-prev" aria-label="Previous">&#8249;</button>
+      <button type="button" class="ud-nav-btn ud-nav-btn--next" id="ud-next" aria-label="Next">&#8250;</button>
+    </div>
+    <p class="ud-counter" id="ud-counter">1/${moments.length}</p>
+  </section>
+
+  <section class="ud-countdown-sec rv-reveal" id="rv-sec-venue">
+    <p class="ud-eyebrow" style="color:var(--royal-blue)">Venue &amp; Countdown</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2rem">${escapeHtml(project.venue_name || 'Taj Lake Palace, Udaipur')}</h2>
+    <p style="font-size:0.86rem;opacity:0.75;margin-top:4px">${escapeHtml(project.venue_address || '')}</p>
+    <div class="ud-cd-grid" data-target="${escapeHtml(isoTarget)}">
+      <div class="ud-cd-box"><span id="ud-d">00</span><small>Days</small></div>
+      <div class="ud-cd-box"><span id="ud-h">00</span><small>Hours</small></div>
+      <div class="ud-cd-box"><span id="ud-m">00</span><small>Mins</small></div>
+      <div class="ud-cd-box"><span id="ud-s">00</span><small>Secs</small></div>
+    </div>
+  </section>
+
+  <footer class="ud-rsvp rv-reveal" id="udaipur-rsvp">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">Kindly RSVP</h2>
+    <p style="font-size:0.84rem;color:var(--periwinkle);margin-top:4px">${escapeHtml(content.thankYouMessage)}</p>
+    <form class="ud-rsvp-card" id="ud-rsvp-form">
+      <input type="text" id="ud-rsvp-name" placeholder="Your Full Name" required />
+      <button type="submit" class="ud-pill ud-pill--fill" style="width:100%">Confirm RSVP</button>
+    </form>
+    <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:var(--gold);margin-top:26px">${escapeHtml(groom)} &amp; ${escapeHtml(bride)}</p>
+    <p style="font-size:0.75rem;color:var(--periwinkle);opacity:0.8">${escapeHtml(content.brideFamily)} &amp; ${escapeHtml(content.groomFamily)}</p>
+  </footer>
+
+  <button type="button" class="ud-float-left" id="ud-play-btn" aria-label="Play auto-scroll and music">&#9654;</button>
+  <a href="#udaipur-rsvp" class="ud-float-rsvp">RSVP</a>
+
+  <script>
+    (function(){
+      var moments = ${momentsJson};
+      var idx = 0;
+      var mainImg = document.getElementById('ud-main-img');
+      var mainCap = document.getElementById('ud-main-cap');
+      var prevImg = document.getElementById('ud-peek-prev-img');
+      var nextImg = document.getElementById('ud-peek-next-img');
+      var counter = document.getElementById('ud-counter');
+      function renderSlide(){
+        var m = moments[idx];
+        var p = moments[(idx - 1 + moments.length) % moments.length];
+        var n = moments[(idx + 1) % moments.length];
+        mainImg.src = m.imageUrl; mainImg.alt = m.caption;
+        mainCap.textContent = m.caption;
+        if (prevImg) prevImg.src = p.imageUrl;
+        if (nextImg) nextImg.src = n.imageUrl;
+        counter.textContent = (idx + 1) + '/' + moments.length;
+      }
+      function prev(){ idx = (idx - 1 + moments.length) % moments.length; renderSlide(); }
+      function next(){ idx = (idx + 1) % moments.length; renderSlide(); }
+      renderSlide();
+      document.getElementById('ud-prev').addEventListener('click', prev);
+      document.getElementById('ud-next').addEventListener('click', next);
+      document.getElementById('ud-peek-prev').addEventListener('click', prev);
+      document.getElementById('ud-peek-next').addEventListener('click', next);
+      var stage = document.getElementById('ud-stage'), startX = null;
+      stage.addEventListener('pointerdown', function(e){ startX = e.clientX; });
+      stage.addEventListener('pointerup', function(e){
+        if (startX === null) return;
+        var dx = e.clientX - startX; startX = null;
+        if (dx > 40) prev(); else if (dx < -40) next();
+      });
+    })();
+    (function(){
+      var btn = document.getElementById('ud-play-btn');
+      var audio = document.getElementById('ud-audio');
+      var scrolling = false, rafId = 0, lastT = 0, carry = 0;
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function updateBtn(){ btn.innerHTML = scrolling ? '&#10074;&#10074;' : '&#9654;'; }
+      function stopScroll(){
+        if (!scrolling) return;
+        scrolling = false;
+        cancelAnimationFrame(rafId);
+        if (audio) audio.pause();
+        updateBtn();
+      }
+      function step(now){
+        if (!scrolling) return;
+        var dt = Math.min(100, now - lastT); lastT = now;
+        carry += (52 * dt) / 1000;
+        var d = Math.floor(carry);
+        if (d >= 1) {
+          carry -= d;
+          window.scrollBy(0, d);
+          if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+            stopScroll(); return;
+          }
+        }
+        rafId = requestAnimationFrame(step);
+      }
+      btn.addEventListener('click', function(){
+        if (scrolling) { stopScroll(); return; }
+        if (audio) { audio.play().catch(function(){}); }
+        if (reduceMotion) return;
+        scrolling = true; lastT = performance.now(); carry = 0;
+        updateBtn();
+        rafId = requestAnimationFrame(step);
+      });
+      window.addEventListener('wheel', stopScroll, { passive: true });
+      window.addEventListener('touchstart', stopScroll, { passive: true });
+    })();
+    (function(){
+      var els = document.querySelectorAll('.rv-reveal');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+        }, { threshold: 0.14 });
+        els.forEach(function(el){ io.observe(el); });
+      } else { els.forEach(function(el){ el.classList.add('is-visible'); }); }
+    })();
+    (function(){
+      var cd = document.querySelector('.ud-cd-grid');
+      if (!cd) return;
+      var target = new Date(cd.getAttribute('data-target')).getTime();
+      var pad = function(n){ return String(Math.max(0, n)).padStart(2, '0'); };
+      function tick(){
+        var diff = Math.max(0, (isNaN(target) ? Date.now() : target) - Date.now());
+        document.getElementById('ud-d').textContent = pad(Math.floor(diff / 86400000));
+        document.getElementById('ud-h').textContent = pad(Math.floor((diff / 3600000) % 24));
+        document.getElementById('ud-m').textContent = pad(Math.floor((diff / 60000) % 60));
+        document.getElementById('ud-s').textContent = pad(Math.floor((diff / 1000) % 60));
+      }
+      tick(); setInterval(tick, 1000);
+    })();
+    (function(){
+      var f = document.getElementById('ud-rsvp-form');
+      if (!f) return;
+      f.addEventListener('submit', function(e){
+        e.preventDefault();
+        var name = document.getElementById('ud-rsvp-name').value || 'Guest';
+        f.innerHTML = '<p style="font-weight:600;color:#286fd1">Thank you, ' + name.replace(/</g,'&lt;') + '! Your RSVP has been noted.</p>';
+      });
+    })();
+  </script>
+</body>
+</html>`;
+}

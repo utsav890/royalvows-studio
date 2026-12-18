@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { LayoutRenderer } from './LayoutRenderer';
 import { VeilIntroOverlay, FloatingCornerControls } from './CinematicElements';
+import { Play, Pause } from 'lucide-react';
 
 interface RoyalBurgundyWebsiteProps {
   project: Project;
@@ -28,8 +29,10 @@ export function RoyalBurgundyWebsite({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [veilLifted, setVeilLifted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const isUdaipur = theme.layoutVariant === 'udaipur-blue-city';
 
-  const veilEnabled = Boolean(content.enableVeilIntro);
+  const veilEnabled = Boolean(content.enableVeilIntro) && !isUdaipur;
 
   // Reset veil state when replayed or toggled on
   useEffect(() => {
@@ -69,6 +72,87 @@ export function RoyalBurgundyWebsite({
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [theme.layoutVariant, content.sections, content.events, content.enableCardVeil]);
+
+  // Smooth cinematic auto-scroll (~52 px/sec) for Udaipur Blue City
+  useEffect(() => {
+    if (!isUdaipur || !isAutoScrolling) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setIsAutoScrolling(false);
+      return;
+    }
+
+    const findScrollHost = (): HTMLElement | Window => {
+      let el: HTMLElement | null = containerRef.current?.parentElement || null;
+      while (el) {
+        const style = window.getComputedStyle(el);
+        if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 4) {
+          return el;
+        }
+        el = el.parentElement;
+      }
+      return window;
+    };
+
+    const host = findScrollHost();
+    let rafId = 0;
+    let lastTime = performance.now();
+    let carry = 0;
+
+    const pauseOnUserInput = () => {
+      setIsAutoScrolling(false);
+    };
+
+    const step = (now: number) => {
+      const dt = Math.min(100, now - lastTime);
+      lastTime = now;
+      carry += (52 * dt) / 1000;
+      const delta = Math.floor(carry);
+      if (delta >= 1) {
+        carry -= delta;
+        if (host === window) {
+          window.scrollBy(0, delta);
+          const doc = document.documentElement;
+          if (window.scrollY + window.innerHeight >= doc.scrollHeight - 2) {
+            setIsAutoScrolling(false);
+            return;
+          }
+        } else {
+          const elem = host as HTMLElement;
+          elem.scrollTop += delta;
+          if (elem.scrollTop + elem.clientHeight >= elem.scrollHeight - 2) {
+            setIsAutoScrolling(false);
+            return;
+          }
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    window.addEventListener('wheel', pauseOnUserInput, { passive: true });
+    window.addEventListener('touchstart', pauseOnUserInput, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', pauseOnUserInput);
+      window.removeEventListener('touchstart', pauseOnUserInput);
+    };
+  }, [isUdaipur, isAutoScrolling]);
+
+  const handleToggleUdaipurPlay = () => {
+    const next = !isAutoScrolling;
+    setIsAutoScrolling(next);
+    if (content.musicUrl && audioRef.current) {
+      if (next) {
+        audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      } else {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    } else {
+      setIsPlaying(next);
+    }
+  };
 
   const handleLiftVeil = () => {
     setVeilLifted(true);
@@ -147,14 +231,55 @@ export function RoyalBurgundyWebsite({
         onSelectSection={onSelectSection}
       />
 
-      <FloatingCornerControls
-        hasMusic={Boolean(content.musicUrl)}
-        isPlaying={isPlaying}
-        onToggleMusic={handleToggleMusic}
-        sections={enabledSections}
-        isPreview={isPreview}
-        onJumpToSection={handleJumpToSection}
-      />
+      {isUdaipur ? (
+        <div
+          className={`${
+            isPreview ? 'sticky bottom-3 px-4' : 'fixed bottom-5 left-0 right-0 px-5'
+          } z-40 pointer-events-none flex items-center justify-between`}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleToggleUdaipurPlay();
+            }}
+            aria-label={isAutoScrolling ? 'Pause auto-scroll and music' : 'Play auto-scroll and music'}
+            title={isAutoScrolling ? 'Pause' : 'Play'}
+            className="pointer-events-auto w-11 h-11 rounded-full flex items-center justify-center shadow-lg border-2 transition-transform hover:scale-105"
+            style={{
+              backgroundColor: '#0f1c30',
+              borderColor: '#d4af37',
+              color: '#faf6ef',
+            }}
+          >
+            {isAutoScrolling ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleJumpToSection('footer');
+            }}
+            className="pointer-events-auto px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-lg border transition-transform hover:scale-105"
+            style={{
+              backgroundColor: '#286fd1',
+              borderColor: '#d4af37',
+            }}
+          >
+            RSVP
+          </button>
+        </div>
+      ) : (
+        <FloatingCornerControls
+          hasMusic={Boolean(content.musicUrl)}
+          isPlaying={isPlaying}
+          onToggleMusic={handleToggleMusic}
+          sections={enabledSections}
+          isPreview={isPreview}
+          onJumpToSection={handleJumpToSection}
+        />
+      )}
     </div>
   );
 }

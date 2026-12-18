@@ -258,6 +258,26 @@ TEMPLATES = {
         optional_fields=["invitation_message", "events", "gallery"],
         is_available=True,
     ),
+    "udaipur-blue-city": TemplateResponse(
+        id="udaipur-blue-city",
+        name="Udaipur Blue City",
+        description="Periwinkle blue & antique gold Rajasthani jharokha arches, marigold garlands, mandap split ceremony & dark navy Polaroid carousel",
+        preview_image="/assets/templates/udaipur-blue-city-preview.jpg",
+        supported_languages=["hindi", "english", "bilingual"],
+        supported_scene_types=["opening", "ganesh", "couple", "photos", "events", "details", "closing"],
+        color_config={
+            "primary": "#286fd1",
+            "secondary": "#d4af37",
+            "background": "#faf6ef",
+            "accent": "#9bb7e8",
+        },
+        duration_config={},
+        required_fields=["bride_name", "groom_name", "wedding_date", "venue_name"],
+        optional_fields=["invitation_message", "events", "gallery"],
+        is_available=True,
+        category="Regional",
+        featured=True,
+    ),
 }
 
 

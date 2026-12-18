@@ -194,6 +194,21 @@
     animation: rvPetalFall var(--petal-dur, 7s) ease-in-out var(--petal-delay, 0s) infinite;
     will-change: transform, opacity;
   }
+  @keyframes udaipurArchReveal {
+    0% {
+      opacity: 0;
+      transform: translateY(20px) scale(0.94);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  .udaipur-arch-reveal {
+    opacity: 0;
+    animation: udaipurArchReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--udaipur-delay, 0ms);
+  }
   @media (prefers-reduced-motion: reduce) {
     .rv-veil-intro,
     .rv-card-veil,
@@ -201,6 +216,11 @@
       transition: none !important;
     }
     .rv-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .udaipur-arch-reveal {
+      animation: none !important;
       opacity: 1 !important;
       transform: none !important;
     }

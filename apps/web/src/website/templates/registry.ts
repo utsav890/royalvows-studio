@@ -196,6 +196,35 @@ export const TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
       footerVariant: 'soft-tint',
     },
   },
+  'udaipur-blue-city': {
+    id: 'udaipur-blue-city',
+    name: 'Udaipur Blue City',
+    description: 'Periwinkle blue & antique gold Rajasthani jharokha arches, marigold garlands, 2x2 action pills, mandap split ceremony & dark navy Polaroid carousel.',
+    category: 'Regional',
+    featured: true,
+    layoutVariant: 'udaipur-blue-city',
+    theme: {
+      templateId: 'udaipur-blue-city',
+      layoutVariant: 'udaipur-blue-city',
+      primaryColor: '#286fd1',
+      secondaryColor: '#d4af37',
+      backgroundColor: '#faf6ef',
+      accentColor: '#9bb7e8',
+      textColor: '#0f1c30',
+      headingFont: 'Cormorant Garamond',
+      bodyFont: 'DM Sans',
+      blessingFont: 'Rozha One',
+      sectionSpacing: 'comfortable',
+      decorativeStyle: 'rajasthani-jharokha',
+    },
+    art: {
+      heroShape: 'jharokha',
+      coupleLayout: 'arch-frames',
+      eventLayout: 'editorial-list',
+      dividerMotif: 'jharokha',
+      footerVariant: 'dark-banner',
+    },
+  },
 };
 
 export function getTemplateArtDirection(templateId: string): TemplateArtDirection {

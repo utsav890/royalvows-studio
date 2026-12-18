@@ -155,6 +155,20 @@ export const THEME_PRESETS: Record<string, WebsiteThemeConfig> = {
     sectionSpacing: 'spacious',
     decorativeStyle: 'floral-delicate',
   },
+  'udaipur-blue-city': {
+    templateId: 'udaipur-blue-city',
+    layoutVariant: 'udaipur-blue-city',
+    primaryColor: '#286fd1',
+    secondaryColor: '#d4af37',
+    backgroundColor: '#faf6ef',
+    accentColor: '#9bb7e8',
+    textColor: '#0f1c30',
+    headingFont: 'Cormorant Garamond',
+    bodyFont: 'DM Sans',
+    blessingFont: 'Rozha One',
+    sectionSpacing: 'comfortable',
+    decorativeStyle: 'rajasthani-jharokha',
+  },
 };
 
 export const DEFAULT_SECTIONS: WebsiteSectionMeta[] = [

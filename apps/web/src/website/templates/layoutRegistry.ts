@@ -159,6 +159,37 @@ export const LAYOUT_VARIANTS: Record<LayoutVariant, LayoutVariantDefinition> = {
       borderStyle: 'gold-double',
     },
   },
+  'udaipur-blue-city': {
+    id: 'udaipur-blue-city',
+    name: 'Udaipur Blue City',
+    description: 'Dual golden Rajasthani jharokha arches with marigold garlands, 2x2 action pills, mandap split ceremony, and dark navy Polaroid carousel.',
+    thumbnail: 'udaipur-blue-city',
+    hero: {
+      structure: 'framed-crest',
+      hasBackgroundImage: false,
+      frameStyle: 'arch',
+    },
+    couple: {
+      layout: 'split-cards',
+      frameStyle: 'double-gold',
+    },
+    events: {
+      layout: 'editorial-list' as unknown as 'vertical-timeline',
+      dividerStyle: 'ornate-gold',
+    },
+    countdown: {
+      style: 'framed-banner',
+    },
+    sections: {
+      defaultBorder: 'none',
+      defaultSpacing: 'comfortable',
+      pageFrame: false,
+    },
+    defaults: {
+      sectionSpacing: 'comfortable',
+      borderStyle: 'none',
+    },
+  },
 };
 
 export function getLayoutVariant(variant: LayoutVariant): LayoutVariantDefinition {

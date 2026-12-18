@@ -10,20 +10,21 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0"
   },
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.22.0",
-    "react-hook-form": "^7.50.1",
     "@hookform/resolvers": "^3.3.4",
-    "zod": "^3.22.4",
-    "lucide-react": "^0.330.0",
     "@remotion/player": "4.0.130",
+    "@tanstack/react-query": "^5.17.0",
     "axios": "^1.6.7",
     "clsx": "^2.1.0",
+    "lucide-react": "^0.330.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-hook-form": "^7.50.1",
+    "react-router-dom": "^6.22.0",
     "tailwind-merge": "^2.2.1",
-    "@tanstack/react-query": "^5.17.0"
+    "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@rollup/rollup-win32-x64-msvc": "^4.71.1",
     "@types/react": "^18.2.55",
     "@types/react-dom": "^18.2.19",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
