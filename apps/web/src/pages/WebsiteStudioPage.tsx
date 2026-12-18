@@ -48,10 +48,11 @@ import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, DEFAULT_SE
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import { getAllLayoutVariants } from '@/website/templates/layoutRegistry';
-import { Check } from 'lucide-react';
+import { Check, Clapperboard } from 'lucide-react';
 import { StudioElementsDrawer } from '@/components/studio/StudioElementsDrawer';
 import { StudioBackgroundsDrawer } from '@/components/studio/StudioBackgroundsDrawer';
 import { CanvaFloatingToolbar } from '@/components/studio/CanvaFloatingToolbar';
+import { CinematicReelModal } from '@/components/studio/CinematicReelModal';
 import {
   validateProjectForExport,
   generateStandaloneHtml,
@@ -148,6 +149,7 @@ export function WebsiteStudioPage() {
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishedLink, setPublishedLink] = useState<string | null>(null);
   const [showExportModal, setShowExportModal] = useState(searchParams.get('export') === '1');
+  const [showReelModal, setShowReelModal] = useState(false);
   const [hostedUrl, setHostedUrl] = useState('');
   const [useRootUrl, setUseRootUrl] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -511,6 +513,14 @@ export function WebsiteStudioPage() {
             </button>
           )}
 
+          <button
+            onClick={() => setShowReelModal(true)}
+            className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-sm hover:opacity-95 transition-opacity"
+            title="Convert edited template into an animated Instagram/WhatsApp Reel"
+          >
+            <Clapperboard className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Convert to Reel</span>
+          </button>
           <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-3 text-xs" title="Open standalone preview">
             <Eye className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Preview</span>
@@ -2927,6 +2937,28 @@ export function WebsiteStudioPage() {
           </div>
         </div>
       )}
+
+      <CinematicReelModal
+        open={showReelModal}
+        onClose={() => setShowReelModal(false)}
+        project={project}
+        theme={theme}
+        content={content}
+        onApplyReelAnimations={(animations) => {
+          commitChange((s) => ({
+            ...s,
+            content: {
+              ...s.content,
+              enableVeilIntro: animations.openingGate !== 'skip',
+              enableFloatingPetals: animations.ambientParticles !== 'off',
+              animations,
+            },
+          }));
+          setVeilReplayKey((k) => k + 1);
+          triggerAnimPreview('hero', 'heroEntrance');
+          success('Reel animations applied!', 'Your invitation now has full cinematic Reel animations. Click Save or Export.');
+        }}
+      />
     </div>
   );
 }
