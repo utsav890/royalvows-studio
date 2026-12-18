@@ -95,8 +95,12 @@ export function AnimationStudioModal({
 
   useEffect(() => {
     if (open && content.animationStudio) {
-      setStudioConfig(content.animationStudio);
-      setActivePreset(content.animationStudio.preset);
+      const safePreset =
+        content.animationStudio.preset && ANIMATION_PRESET_LABELS[content.animationStudio.preset]
+          ? content.animationStudio.preset
+          : 'royal-cinematic';
+      setStudioConfig({ ...DEFAULT_ANIMATION_STUDIO_CONFIG, ...content.animationStudio, preset: safePreset });
+      setActivePreset(safePreset);
     } else if (open) {
       setStudioConfig(DEFAULT_ANIMATION_STUDIO_CONFIG);
       setActivePreset('royal-cinematic');
@@ -246,6 +250,10 @@ export function AnimationStudioModal({
 
   if (!open) return null;
 
+  const activePresetMeta = ANIMATION_PRESET_LABELS[activePreset] || ANIMATION_PRESET_LABELS['royal-cinematic'];
+  const groomInitial = (project.groom_name || 'G').trim().charAt(0) || 'G';
+  const brideInitial = (project.bride_name || 'B').trim().charAt(0) || 'B';
+
   return (
     <div
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
@@ -261,11 +269,12 @@ export function AnimationStudioModal({
           <div
             className="relative w-full max-w-[340px] aspect-[9/16] rounded-[1.5rem] overflow-hidden shadow-2xl border-2 flex flex-col justify-between p-5 text-center select-none"
             style={{
-              background: ANIMATION_PRESET_LABELS[activePreset].gradient,
+              background: activePresetMeta.gradient,
               borderColor: theme.secondaryColor,
               color: '#faf6ef',
             }}
             ref={previewRootRef}
+            data-rv-section="hero"
           >
             {/* Floating Shimmer Particles */}
             {!studioConfig.reducedMotion && (
@@ -293,7 +302,7 @@ export function AnimationStudioModal({
                   <Sparkles className="w-3 h-3" style={{ color: theme.secondaryColor }} />
                 </span>
                 <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: theme.secondaryColor }}>
-                  {ANIMATION_PRESET_LABELS[activePreset].label}
+                  {activePresetMeta.label}
                 </span>
               </div>
               {content.musicUrl && (
@@ -316,7 +325,7 @@ export function AnimationStudioModal({
               >
                 ॐ
               </div>
-              <p className="text-xs tracking-[0.22em] uppercase" style={{ color: theme.secondaryColor }}>
+              <p data-rv-drag="hero-blessing" className="text-xs tracking-[0.22em] uppercase" style={{ color: theme.secondaryColor }}>
                 {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
               </p>
               <h3 className="text-xl font-semibold italic leading-tight" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
@@ -327,6 +336,7 @@ export function AnimationStudioModal({
               <div className="grid grid-cols-2 gap-3 items-center mt-2">
                 <div className="space-y-1">
                   <div
+                    data-rv-drag="hero-groom-arch"
                     className="w-20 h-24 mx-auto rounded-t-full overflow-hidden border-2 shadow-md bg-white/10 flex items-center justify-center"
                     style={{ borderColor: theme.secondaryColor }}
                   >
@@ -334,7 +344,7 @@ export function AnimationStudioModal({
                       <img src={content.groomPhotoUrl} alt={project.groom_name} className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-lg font-semibold" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
-                        {project.groom_name[0]}
+                        {groomInitial}
                       </span>
                     )}
                   </div>
@@ -344,6 +354,7 @@ export function AnimationStudioModal({
                 </div>
                 <div className="space-y-1">
                   <div
+                    data-rv-drag="hero-bride-arch"
                     className="w-20 h-24 mx-auto rounded-t-full overflow-hidden border-2 shadow-md bg-white/10 flex items-center justify-center"
                     style={{ borderColor: theme.secondaryColor }}
                   >
@@ -351,7 +362,7 @@ export function AnimationStudioModal({
                       <img src={content.bridePhotoUrl} alt={project.bride_name} className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-lg font-semibold" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
-                        {project.bride_name[0]}
+                        {brideInitial}
                       </span>
                     )}
                   </div>
@@ -360,11 +371,11 @@ export function AnimationStudioModal({
                   </p>
                 </div>
               </div>
-              <h3 className="text-xl font-semibold italic" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
+              <h3 data-rv-drag="hero-names" className="text-xl font-semibold italic" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
                 {project.groom_name} &amp; {project.bride_name}
               </h3>
 
-              <div className="pt-2 border-t" style={{ borderColor: `rgba(212,175,55,0.3)` }}>
+              <div data-rv-drag="hero-date" className="pt-2 border-t" style={{ borderColor: `rgba(212,175,55,0.3)` }}>
                 <p className="text-[11px] uppercase tracking-[0.26em]" style={{ color: theme.secondaryColor }}>
                   Save The Date
                 </p>
