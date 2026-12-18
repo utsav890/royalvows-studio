@@ -525,12 +525,22 @@ export function RoyalBurgundyWebsite({
     if (!root || !studio?.enabled) return;
 
     const scope = studio.scope || 'all';
+    const disabled = new Set(studio.disabledSections || []);
     const sectionKeys = Object.keys(studio.sectionAnimations || {});
     root.querySelectorAll<HTMLElement>('[data-rv-section]').forEach((sec) => {
       const id = sec.getAttribute('data-rv-section') || '';
       const inScope =
-        scope === 'all' ||
-        (scope === 'selected' ? (selectedSection ? id === selectedSection : sectionKeys.includes(id)) : true);
+        !disabled.has(id) &&
+        (scope === 'all' ||
+          (scope === 'selected'
+            ? selectedSection
+              ? id === selectedSection
+              : sectionKeys.includes(id)
+            : scope === 'except-selected'
+              ? selectedSection
+                ? id !== selectedSection
+                : true
+              : true));
       if (inScope) sec.removeAttribute('data-rv-anim-skip');
       else sec.setAttribute('data-rv-anim-skip', '1');
     });

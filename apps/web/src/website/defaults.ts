@@ -41,6 +41,17 @@ export const DEFAULT_ANIMATION_STUDIO_CONFIG: AnimationStudioConfig = {
   scope: 'all',
   sectionAnimations: {},
   reducedMotion: false,
+  openingStyle: 'royal-doors',
+  textAnimation: 'word-reveal',
+  textDuration: 0.7,
+  textDelay: 0.1,
+  textDirection: 'up',
+  staggerMs: 80,
+  particleDensity: 'medium',
+  decorativeEffects: ['gold-particles', 'gold-shimmer'],
+  disabledSections: [],
+  transitionStyle: 'royal-curtain',
+  scrollRevealStyle: 'fade-up',
 };
 
 export const ANIMATION_PRESET_ANIMATIONS: Record<AnimationPresetId, AnimationSettings> = {

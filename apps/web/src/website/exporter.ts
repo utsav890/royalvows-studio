@@ -573,8 +573,8 @@ export function generateStandaloneHtml(
       .rv-petal, [data-rv-countdown="flip-digit"] .rv-cd-flip { animation: none !important; }
       .rv-petal { display: none !important; }
     }
-    [data-rv-reduced-motion="1"] *, [data-rv-reduced-motion="1"] *::before, [data-rv-reduced-motion="1"] *::after { animation: none !important; transition: none !important; }
-    [data-rv-reduced-motion="1"] .rv-reveal { opacity: 1 !important; transform: none !important; }
+    [data-rv-reduced-motion="1"] *, [data-rv-reduced-motion="1"] *::before, [data-rv-reduced-motion="1"] *::after, [data-rv-anim-skip="1"], [data-rv-anim-skip="1"] * { animation: none !important; transition: none !important; }
+    [data-rv-reduced-motion="1"] .rv-reveal, [data-rv-anim-skip="1"].rv-reveal { opacity: 1 !important; transform: none !important; }
     [data-rv-reduced-motion="1"] .rv-petal { display: none !important; }
     ${content.animationStudio?.enabled ? generateAnimationStylesheet(content.animations || DEFAULT_ANIMATIONS, content.animationStudio.intensity || 'balanced', content.animationStudio.speed || 'normal') : ''}
   </style>

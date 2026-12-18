@@ -601,8 +601,8 @@ export function generateUdaipurStandaloneHtml(
       .rv-reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
       [data-rv-countdown="flip-digit"] .rv-cd-flip { animation: none !important; }
     }
-    [data-rv-reduced-motion="1"] *, [data-rv-reduced-motion="1"] *::before, [data-rv-reduced-motion="1"] *::after { animation: none !important; transition: none !important; }
-    [data-rv-reduced-motion="1"] .ud-arch-wrap, [data-rv-reduced-motion="1"] .rv-reveal { opacity: 1 !important; transform: none !important; }
+    [data-rv-reduced-motion="1"] *, [data-rv-reduced-motion="1"] *::before, [data-rv-reduced-motion="1"] *::after, [data-rv-anim-skip="1"], [data-rv-anim-skip="1"] * { animation: none !important; transition: none !important; }
+    [data-rv-reduced-motion="1"] .ud-arch-wrap, [data-rv-reduced-motion="1"] .rv-reveal, [data-rv-anim-skip="1"].rv-reveal { opacity: 1 !important; transform: none !important; }
     ${content.animationStudio?.enabled ? generateAnimationStylesheet({...anim, cardRevealStyle: '3d-flip', scrollEntrance: 'fade-up', cardAccentEffect: 'gold-shimmer', ambientParticles: 'gold-sparkles', backgroundAmbience: 'subtle-glow', sectionTransition: 'royal-curtain'}, content.animationStudio.intensity || 'balanced', content.animationStudio.speed || 'normal') : ''}
   </style>
 </head>

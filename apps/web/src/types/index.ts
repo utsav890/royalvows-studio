@@ -225,6 +225,26 @@ export type AnimationIntensity = 'subtle' | 'balanced' | 'cinematic';
 export type AnimationSpeed = 'slow' | 'normal' | 'fast';
 export type AnimationScope = 'all' | 'selected' | 'except-selected';
 
+export type TextAnimationStyle =
+  | 'fade-in'
+  | 'word-reveal'
+  | 'char-reveal'
+  | 'slide-in'
+  | 'typewriter'
+  | 'blur-reveal'
+  | 'scale-reveal'
+  | 'svg-draw';
+
+export type DecorativeEffectId =
+  | 'gold-particles'
+  | 'rose-petals'
+  | 'marigold-petals'
+  | 'floating-diyas'
+  | 'gold-shimmer'
+  | 'mandala-reveal'
+  | 'floral-corners'
+  | 'light-rays';
+
 export interface AnimationStudioConfig {
   enabled: boolean;
   preset: AnimationPresetId;
@@ -234,6 +254,17 @@ export interface AnimationStudioConfig {
   sectionAnimations: Record<string, AnimationSettings>;
   reducedMotion: boolean;
   lastAutoAnimated?: string;
+  openingStyle?: OpeningGateStyle;
+  textAnimation?: TextAnimationStyle;
+  textDuration?: number;
+  textDelay?: number;
+  textDirection?: 'up' | 'down' | 'left' | 'right';
+  staggerMs?: number;
+  particleDensity?: 'low' | 'medium' | 'high';
+  decorativeEffects?: DecorativeEffectId[];
+  disabledSections?: string[];
+  transitionStyle?: SectionTransitionStyle;
+  scrollRevealStyle?: ScrollEntranceStyle;
 }
 
 export interface ElementStyleConfig {
