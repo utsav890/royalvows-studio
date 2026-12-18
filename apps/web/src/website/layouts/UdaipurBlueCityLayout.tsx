@@ -191,54 +191,6 @@ function FloralVineBorder({ flip = false }: { flip?: boolean }) {
   );
 }
 
-/** Mandap / Lake Palace Illustration when featured event has no custom photo */
-function MandapPalaceArtwork({ venue }: { venue: string }) {
-  return (
-    <div
-      className="relative w-full h-full min-h-[280px] sm:min-h-[380px] flex flex-col items-center justify-end overflow-hidden"
-      style={{
-        background: 'linear-gradient(180deg, #1a3561 0%, #286fd1 46%, #9bb7e8 82%, #faf6ef 100%)',
-      }}
-    >
-      {/* Moon & stars */}
-      <div className="absolute top-8 right-10 w-12 h-12 rounded-full bg-[#faf6ef]/90 shadow-[0_0_32px_rgba(250,246,239,0.7)]" />
-      <svg viewBox="0 0 560 320" className="w-full h-auto relative z-10" aria-hidden="true">
-        {/* Distant Udaipur hills */}
-        <path d="M0,250 Q120,190 250,235 Q390,185 560,240 L560,320 L0,320 Z" fill="#0f1c30" opacity="0.28" />
-        {/* Palace domes & chhatris */}
-        <rect x="70" y="160" width="420" height="110" fill="#faf6ef" stroke="#d4af37" strokeWidth="2" />
-        {/* Central Mandap dome */}
-        <path d="M210,160 Q280,72 350,160 Z" fill="#faf6ef" stroke="#d4af37" strokeWidth="2.5" />
-        <line x1="280" y1="90" x2="280" y2="72" stroke="#d4af37" strokeWidth="2.5" />
-        <circle cx="280" cy="69" r="4" fill="#d4af37" />
-        {/* Side domes */}
-        <path d="M100,160 Q140,110 180,160 Z" fill="#faf6ef" stroke="#d4af37" strokeWidth="2" />
-        <path d="M380,160 Q420,110 460,160 Z" fill="#faf6ef" stroke="#d4af37" strokeWidth="2" />
-        {/* Mandap arches & marigold toran */}
-        {[120, 200, 280, 360, 440].map((cx) => (
-          <path
-            key={cx}
-            d={`M${cx - 26},270 L${cx - 26},205 Q${cx},176 ${cx + 26},205 L${cx + 26},270 Z`}
-            fill="#0f1c30"
-            opacity="0.82"
-            stroke="#d4af37"
-            strokeWidth="2"
-          />
-        ))}
-        {/* Marigold garlands across mandap */}
-        <path d="M95,172 Q185,200 280,172 Q375,200 465,172" fill="none" stroke="#f58220" strokeWidth="5" strokeDasharray="2 7" strokeLinecap="round" />
-        {/* Lake Pichola shimmer */}
-        <rect x="0" y="270" width="560" height="50" fill="#1d4d9b" opacity="0.85" />
-        <line x1="90" y1="288" x2="210" y2="288" stroke="#fbbf24" strokeWidth="1.5" opacity="0.6" />
-        <line x1="310" y1="298" x2="460" y2="298" stroke="#faf6ef" strokeWidth="1.5" opacity="0.5" />
-      </svg>
-      <div className="absolute bottom-3 left-4 z-20 px-3 py-1 rounded-full bg-[#0f1c30]/75 border border-[#d4af37]/60 text-[11px] text-[#faf6ef] tracking-wider uppercase">
-        {venue}
-      </div>
-    </div>
-  );
-}
-
 export function UdaipurBlueCityLayout({
   project,
   theme,
@@ -327,7 +279,7 @@ export function UdaipurBlueCityLayout({
       <section
         data-rv-section="hero"
         {...sectionClick('hero')}
-        className={`relative rv-hero-vh px-4 sm:px-8 pt-8 pb-16 text-center overflow-hidden flex flex-col justify-center ${sectionClick('hero').className || ''}`}
+        className={`relative rv-hero-vh min-h-[700px] sm:min-h-[820px] px-4 sm:px-8 pt-12 pb-20 text-center overflow-hidden flex flex-col justify-center ${sectionClick('hero').className || ''}`}
         style={{
           background: 'linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%)',
         }}
@@ -348,7 +300,7 @@ export function UdaipurBlueCityLayout({
           }}
         />
 
-        <div className="rv-hero-card relative z-10 max-w-3xl mx-auto w-full">
+        <div className="rv-hero-card relative z-10 max-w-4xl mx-auto w-full">
           {/* Hindi Blessing Header */}
           <p className="text-lg sm:text-xl mb-1 drop-shadow-[0_1px_2px_rgba(250,246,239,0.9)]" style={{ ...blessingFont, color: '#0f1c30' }}>
             {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
@@ -366,7 +318,7 @@ export function UdaipurBlueCityLayout({
             <JharokhaArchCard
               name={groom}
               roleLabel="The Groom"
-              photoUrl={content.groomPhotoUrl}
+              photoUrl={content.groomPhotoUrl || '/assets/templates/udaipur-groom-portrait.jpg'}
               delayMs={0}
               isGroom
             />
@@ -401,7 +353,7 @@ export function UdaipurBlueCityLayout({
             <JharokhaArchCard
               name={bride}
               roleLabel="The Bride"
-              photoUrl={content.bridePhotoUrl}
+              photoUrl={content.bridePhotoUrl || '/assets/templates/udaipur-bride-portrait.jpg'}
               delayMs={600}
             />
           </div>
@@ -412,10 +364,10 @@ export function UdaipurBlueCityLayout({
       <section
         data-rv-section="couple"
         {...sectionClick('couple')}
-        className={`relative px-6 py-12 sm:py-16 text-center rv-reveal ${doubleBorderClass} ${sectionClick('couple').className || ''}`}
+        className={`relative px-6 py-16 sm:py-24 text-center rv-reveal ${doubleBorderClass} ${sectionClick('couple').className || ''}`}
         style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
       >
-        <div className="max-w-xl mx-auto">
+        <div className="max-w-2xl mx-auto">
           <FloralVineBorder />
 
           <p className="text-xs uppercase tracking-[0.24em] font-semibold mt-5 mb-2" style={{ color: '#286fd1' }}>
@@ -496,15 +448,16 @@ export function UdaipurBlueCityLayout({
       >
         <div className={`grid grid-cols-1 ${isMobilePreview ? '' : 'md:grid-cols-12'}`}>
           {/* ~2/3 Left: Palace/Mandap Artwork or Featured Event Photo */}
-          <div className={`${isMobilePreview ? '' : 'md:col-span-8'} relative overflow-hidden`}>
-            {primaryEvent.imageUrl ? (
-              <img
-                src={primaryEvent.imageUrl}
-                alt={primaryEvent.name}
-                className="w-full h-full min-h-[280px] sm:min-h-[380px] object-cover"
-              />
-            ) : (
-              <MandapPalaceArtwork venue={primaryEvent.venue} />
+          <div className={`${isMobilePreview ? '' : 'md:col-span-8'} relative overflow-hidden min-h-[340px] sm:min-h-[500px]`}>
+            <img
+              src={primaryEvent.imageUrl || '/assets/templates/udaipur-mandap-bg.jpg'}
+              alt={primaryEvent.name}
+              className="w-full h-full min-h-[340px] sm:min-h-[500px] object-cover"
+            />
+            {!primaryEvent.imageUrl && (
+              <div className="absolute bottom-4 left-4 z-20 px-3.5 py-1.5 rounded-full bg-[#0f1c30]/80 border border-[#d4af37]/70 text-[11px] text-[#faf6ef] tracking-wider uppercase shadow-md">
+                {primaryEvent.venue}
+              </div>
             )}
           </div>
 
@@ -575,10 +528,10 @@ export function UdaipurBlueCityLayout({
       <section
         data-rv-section="moments"
         {...sectionClick('moments')}
-        className={`relative px-4 sm:px-8 py-14 sm:py-20 text-center rv-reveal ${sectionClick('moments').className || ''}`}
+        className={`relative px-4 sm:px-8 py-20 sm:py-28 text-center rv-reveal ${sectionClick('moments').className || ''}`}
         style={{ backgroundColor: '#0f1c30', color: '#faf6ef', overflowX: 'clip' }}
       >
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#9bb7e8' }}>
             Captured Forever
           </p>
@@ -687,14 +640,14 @@ export function UdaipurBlueCityLayout({
         </div>
       </section>
 
-      {/* 5. VENUE & COUNTDOWN + RSVP / FOOTER */}
+      {/* 5. VENUE & COUNTDOWN + FAMILY INVITATION */}
       <section
         data-rv-section="venue"
         {...sectionClick('venue')}
-        className={`px-6 py-12 text-center rv-reveal ${sectionClick('venue').className || ''}`}
-        style={{ backgroundColor: '#faf6ef' }}
+        className={`px-6 py-16 sm:py-24 text-center rv-reveal ${doubleBorderClass} ${sectionClick('venue').className || ''}`}
+        style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
       >
-        <div className="max-w-xl mx-auto">
+        <div className="max-w-2xl mx-auto">
           <p className="text-[11px] uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: '#286fd1' }}>
             Venue &amp; Countdown
           </p>

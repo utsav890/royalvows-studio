@@ -33,8 +33,8 @@ export function generateUdaipurStandaloneHtml(
     resolveAsset('moment-0', content.moments[0]?.imageUrl) ||
     '';
 
-  const groomImg = resolveAsset('groom', content.groomPhotoUrl);
-  const brideImg = resolveAsset('bride', content.bridePhotoUrl);
+  const groomImg = resolveAsset('groom', content.groomPhotoUrl) || '/assets/templates/udaipur-groom-portrait.jpg';
+  const brideImg = resolveAsset('bride', content.bridePhotoUrl) || '/assets/templates/udaipur-bride-portrait.jpg';
 
   const moments = (content.moments && content.moments.length > 0 ? content.moments : DEFAULT_MOMENTS).map(
     (m, idx) => ({
@@ -52,7 +52,7 @@ export function generateUdaipurStandaloneHtml(
     description: 'Join us under the starlit Udaipur sky as we exchange our sacred vows.',
     imageUrl: '',
   };
-  const primaryEventImg = resolveAsset('event-0', primaryEvent.imageUrl);
+  const primaryEventImg = resolveAsset('event-0', primaryEvent.imageUrl) || '/assets/templates/udaipur-mandap-bg.jpg';
   const extraEvents = content.events.slice(1);
 
   const isoTarget = project.wedding_date
@@ -166,13 +166,14 @@ export function generateUdaipurStandaloneHtml(
     .ud-hero {
       min-height: 100vh;
       min-height: 100svh;
+      min-height: max(100svh, 740px);
       background-color: #9bb7e8;
       background-image:
         linear-gradient(180deg, rgba(184, 206, 245, 0.34) 0%, rgba(155, 183, 232, 0.16) 52%, rgba(15, 28, 48, 0.28) 100%),
         url('/assets/templates/udaipur-courtyard-bg.jpg');
       background-size: cover;
       background-position: center;
-      padding: 32px 14px 56px;
+      padding: 48px 14px 72px;
       text-align: center;
       position: relative;
       overflow: hidden;
@@ -299,7 +300,7 @@ export function generateUdaipurStandaloneHtml(
       box-shadow: 0 8px 20px rgba(15, 28, 48, 0.25);
     }
     .ud-intro {
-      padding: 52px 20px;
+      padding: 76px 20px;
       text-align: center;
       background: var(--cream);
       border-top: 4px double var(--gold);
@@ -398,7 +399,7 @@ export function generateUdaipurStandaloneHtml(
     .ud-moments {
       background: var(--navy);
       color: var(--cream);
-      padding: 64px 16px;
+      padding: 88px 16px;
       text-align: center;
       overflow-x: clip;
     }
@@ -612,7 +613,7 @@ export function generateUdaipurStandaloneHtml(
 
   <section class="ud-split rv-reveal" id="rv-sec-events">
     <div>
-      ${primaryEventImg ? `<img src="${escapeHtml(primaryEventImg)}" alt="${escapeHtml(primaryEvent.name)}" style="width:100%;height:100%;min-height:320px;object-fit:cover;display:block" />` : mandapSvg}
+      ${primaryEventImg ? `<img src="${escapeHtml(primaryEventImg)}" alt="${escapeHtml(primaryEvent.name)}" style="width:100%;height:100%;min-height:460px;object-fit:cover;display:block" />` : mandapSvg}
     </div>
     <div class="ud-event-panel">
       <span class="ud-eyebrow" style="color:var(--royal-blue);margin:0 0 6px">Wedding Ceremony</span>

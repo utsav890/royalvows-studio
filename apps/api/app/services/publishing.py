@@ -504,35 +504,44 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
         }
         primary_ev_img = _extract_image("event-0", primary_ev.get("imageUrl"))
 
-        courtyard_bg_css = "linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%)"
-        repo_bg_path = os.path.abspath(
-            os.path.join(
-                os.path.dirname(__file__),
-                "..", "..", "..", "web", "public", "assets", "templates", "udaipur-courtyard-bg.jpg"
+        def _load_template_img(filename: str) -> str:
+            path = os.path.abspath(
+                os.path.join(
+                    os.path.dirname(__file__),
+                    "..", "..", "..", "web", "public", "assets", "templates", filename
+                )
             )
-        )
-        if os.path.exists(repo_bg_path):
-            with open(repo_bg_path, "rb") as f:
-                bg_bytes = f.read()
+            if not os.path.exists(path):
+                return ""
+            with open(path, "rb") as f:
+                raw_bytes = f.read()
             if inline_assets:
-                bg_b64 = base64.b64encode(bg_bytes).decode("ascii")
-                courtyard_bg_css = (
-                    f"linear-gradient(180deg, rgba(184,206,245,0.34) 0%, rgba(155,183,232,0.16) 52%, rgba(15,28,48,0.28) 100%), "
-                    f"url('data:image/jpeg;base64,{bg_b64}') center/cover no-repeat"
-                )
-            else:
-                binary_assets["assets/udaipur-courtyard-bg.jpg"] = bg_bytes
-                courtyard_bg_css = (
-                    "linear-gradient(180deg, rgba(184,206,245,0.34) 0%, rgba(155,183,232,0.16) 52%, rgba(15,28,48,0.28) 100%), "
-                    "url('assets/udaipur-courtyard-bg.jpg') center/cover no-repeat"
-                )
+                return f"data:image/jpeg;base64,{base64.b64encode(raw_bytes).decode('ascii')}"
+            rel = f"assets/{filename}"
+            binary_assets[rel] = raw_bytes
+            return rel
+
+        if not groom_img:
+            groom_img = _load_template_img("udaipur-groom-portrait.jpg")
+        if not bride_img:
+            bride_img = _load_template_img("udaipur-bride-portrait.jpg")
+        if not primary_ev_img:
+            primary_ev_img = _load_template_img("udaipur-mandap-bg.jpg")
+
+        courtyard_bg_css = "linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%)"
+        courtyard_ref = _load_template_img("udaipur-courtyard-bg.jpg")
+        if courtyard_ref:
+            courtyard_bg_css = (
+                f"linear-gradient(180deg, rgba(184,206,245,0.34) 0%, rgba(155,183,232,0.16) 52%, rgba(15,28,48,0.28) 100%), "
+                f"url('{courtyard_ref}') center/cover no-repeat"
+            )
 
         css = """
 :root { --periwinkle: #9bb7e8; --royal-blue: #286fd1; --cream: #faf6ef; --gold: #d4af37; --navy: #0f1c30; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; overflow-x: clip; }
 body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); color: var(--navy); line-height: 1.6; overflow-x: clip; }
-.ud-hero { min-height: 100vh; min-height: 100svh; background: """ + courtyard_bg_css + """; padding: 32px 16px 56px; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: center; }
+.ud-hero { min-height: max(100svh, 740px); background: """ + courtyard_bg_css + """; padding: 48px 16px 72px; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: center; }
 .ud-hindi { font-family: 'Tiro Devanagari Hindi', 'Rozha One', serif; font-size: clamp(1.25rem, 3vw, 1.65rem); }
 .ud-eyebrow { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; font-weight: 600; opacity: 0.75; margin: 4px 0 8px; }
 .ud-garland { width: min(640px, 100%); margin: 0 auto; display: block; }
@@ -546,7 +555,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
 .ud-arch-mono { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--gold); background: radial-gradient(circle at 30% 30%, #286fd1, #0f1c30); color: var(--cream); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-style: italic; font-weight: 600; }
 .ud-nameplate { position: relative; z-index: 3; margin-top: -12px; padding: 6px 20px; border-radius: 999px; background: linear-gradient(135deg, #f3d879 0%, #d4af37 55%, #b89122 100%); border: 1.5px solid var(--cream); font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; }
 .ud-lotus-crest { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f7e49c, #d4af37 65%, #9c7a1c 100%); border: 2px solid var(--cream); display: flex; align-items: center; justify-content: center; }
-.ud-intro { padding: 52px 20px; text-align: center; background: var(--cream); border-top: 4px double var(--gold); border-bottom: 4px double var(--gold); }
+.ud-intro { padding: 76px 20px; text-align: center; background: var(--cream); border-top: 4px double var(--gold); border-bottom: 4px double var(--gold); }
 .ud-names { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 600; margin: 10px 0 8px; }
 .ud-names span { color: var(--gold); }
 .ud-pill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 360px; margin: 26px auto; }
@@ -557,7 +566,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
 @media (max-width: 768px) { .ud-split { grid-template-columns: 1fr; } }
 .ud-mandap-art { position: relative; min-height: 320px; background: linear-gradient(180deg, #1a3561 0%, #286fd1 46%, #9bb7e8 82%, #faf6ef 100%); display: flex; align-items: flex-end; overflow: hidden; }
 .ud-event-panel { padding: 40px 32px; display: flex; flex-direction: column; justify-content: center; background: var(--cream); }
-.ud-moments { background: var(--navy); color: var(--cream); padding: 64px 16px; text-align: center; overflow-x: clip; }
+.ud-moments { background: var(--navy); color: var(--cream); padding: 88px 16px; text-align: center; overflow-x: clip; }
 .ud-stage { position: relative; max-width: 780px; margin: 28px auto 0; min-height: 360px; display: flex; align-items: center; justify-content: center; }
 .ud-polaroid { width: 270px; background: #fff; padding: 14px 14px 22px; border-radius: 3px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45); position: relative; z-index: 5; }
 .ud-polaroid img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; display: block; }
