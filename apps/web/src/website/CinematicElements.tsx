@@ -65,7 +65,7 @@ export function VeilIntroOverlay({
             {content.hindiBlessing || 'श्री गणेशाय नमः'}
           </p>
           <p className="text-[10px] uppercase tracking-[0.26em] font-semibold mb-4" style={{ color: '#C5A059' }}>
-            Royal Wedding Invitation
+            {groom} &amp; {bride} &mdash; Royal Wedding Invitation
           </p>
           <div
             className="w-24 h-24 mx-auto rounded-full flex items-center justify-center shadow-2xl mb-5 transition-transform duration-300 hover:scale-105"
@@ -118,7 +118,7 @@ export function VeilIntroOverlay({
         />
         <div className="relative z-20 text-center px-6">
           <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-3" style={{ color: '#0F4C5C' }}>
-            You Are Cordially Invited
+            {groom} &amp; {bride} &mdash; You Are Cordially Invited
           </p>
           <button
             type="button"
@@ -193,7 +193,7 @@ export function VeilIntroOverlay({
             {content.hindiBlessing || 'श्री गणेशाय नमः'}
           </p>
           <p className="text-[11px] uppercase tracking-[0.26em] font-semibold" style={{ color: '#E8CFA0' }}>
-            Royal Wedding Invitation
+            {groom} &amp; {bride} &mdash; Royal Wedding Invitation
           </p>
           <h2
             className="text-4xl sm:text-5xl font-semibold leading-tight"

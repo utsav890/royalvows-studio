@@ -40,6 +40,7 @@ import {
   RotateCcw,
   FolderPlus,
   FileInput,
+  Edit3,
 } from 'lucide-react';
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
@@ -398,22 +399,39 @@ export function WebsiteStudioPage() {
           </button>
           <div className="h-5 w-px bg-champagne-200" />
           {allProjects.length > 0 ? (
-            <select
-              className="input-field py-1 px-2.5 text-sm font-heading font-semibold text-burgundy-950 w-auto max-w-[210px]"
-              value={project.id}
-              onChange={(e) => {
-                if (hasUnsavedChanges && !confirm('Discard unsaved changes and switch project?')) return;
-                setDraft(null);
-                navigate(`/projects/${e.target.value}/studio`);
-              }}
-              aria-label="Select project"
-            >
-              {allProjects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                className="input-field py-1 px-2.5 text-sm font-heading font-semibold text-burgundy-950 w-auto max-w-[210px] pr-8"
+                value={project.id}
+                onChange={(e) => {
+                  if (hasUnsavedChanges && !confirm('Discard unsaved changes and switch project?')) return;
+                  setDraft(null);
+                  navigate(`/projects/${e.target.value}/studio`);
+                }}
+                aria-label="Select project"
+              >
+                {allProjects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => {
+                  const newTitle = prompt('Rename project:', project.title);
+                  if (newTitle && newTitle.trim() && newTitle.trim() !== project.title) {
+                    updateProject.mutate({ id: project.id, data: { title: newTitle.trim() } });
+                    success('Renamed', 'Project title updated');
+                  }
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-champagne-100 text-champagne-600"
+                title="Rename project"
+                aria-label="Rename project"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+              </button>
+            </div>
           ) : (
             <h1 className="font-heading text-lg font-semibold text-burgundy-950 truncate max-w-[200px]">
               {project.title}
@@ -920,8 +938,8 @@ export function WebsiteStudioPage() {
                         }
                       />
                       <textarea
-                        rows={2}
-                        className="input-field py-1.5 text-xs"
+                        rows={4}
+                        className="input-field py-1.5 text-xs resize-y min-h-[72px]"
                         value={ev.description || ''}
                         placeholder="Short description..."
                         onChange={(e) =>

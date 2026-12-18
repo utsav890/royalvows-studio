@@ -338,7 +338,7 @@ export function generateStandaloneHtml(
             <div class="rv-door-right"></div>
             <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px;max-width:360px">
               <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
-              <p class="rv-veil-kicker">Royal Wedding Invitation</p>
+              <p class="rv-veil-kicker">${escapeHtml(groom)} &amp; ${escapeHtml(bride)} &mdash; Royal Wedding Invitation</p>
               <div class="rv-veil-seal" style="margin:14px auto">${initials}</div>
               <h2 class="rv-veil-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
               <button type="button" class="rv-veil-pull" style="margin-top:16px" onclick="event.stopPropagation();rvLiftVeil()">Open Palace Doors</button>
@@ -349,7 +349,7 @@ export function generateStandaloneHtml(
               <div class="rv-env-top"></div>
               <div class="rv-env-bottom"></div>
               <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px">
-                <p class="rv-veil-kicker" style="color:#0F4C5C">You Are Cordially Invited</p>
+                <p class="rv-veil-kicker" style="color:#0F4C5C">${escapeHtml(groom)} &amp; ${escapeHtml(bride)} &mdash; You Are Cordially Invited</p>
                 <button type="button" class="rv-veil-seal" style="margin:14px auto;background:radial-gradient(circle at 30% 30%,#B91C1C,#7F1D1D 70%,#450A0A);color:#FBF7F0;cursor:pointer" onclick="event.stopPropagation();rvLiftVeil()">${initials}</button>
                 <h2 class="rv-veil-names" style="color:#0F4C5C">${escapeHtml(bride)} &amp; ${escapeHtml(groom)}</h2>
                 <p style="font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:#0F4C5C;margin-top:8px">Tap wax seal to open</p>
@@ -360,7 +360,7 @@ export function generateStandaloneHtml(
               <div class="rv-veil-frame">
                 <div class="rv-veil-top">
                   <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
-                  <p class="rv-veil-kicker">Royal Wedding Invitation</p>
+                  <p class="rv-veil-kicker">${escapeHtml(groom)} &amp; ${escapeHtml(bride)} &mdash; Royal Wedding Invitation</p>
                   <h2 class="rv-veil-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
                   <p class="rv-veil-meta">${escapeHtml(project.wedding_date || 'Date TBD')} · ${escapeHtml(project.venue_name || 'Udaipur, Rajasthan')}</p>
                 </div>
