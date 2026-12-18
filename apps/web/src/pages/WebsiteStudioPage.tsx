@@ -1379,6 +1379,14 @@ export function WebsiteStudioPage() {
                         <option value="flip-digit">Flip Digit</option>
                       </select>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setVeilReplayKey((k) => k + 1)}
+                      className="btn-secondary w-full py-1.5 text-xs"
+                    >
+                      Replay Animations
+                    </button>
                   </div>
                 </div>
               )}

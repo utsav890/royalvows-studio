@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { MapPin, Calendar, ArrowDown } from 'lucide-react';
 import { EventIllustration, getEventStyle } from '@/website/EventIllustration';
-import { SaveTheDateCalendarCard } from '@/website/CinematicElements';
+import { SaveTheDateCalendarCard, FloatingPetals } from '@/website/CinematicElements';
 
 interface LayoutProps {
   project: Project;
@@ -126,16 +126,36 @@ export function RoyalFramedLayout({
 
       case 'events': {
         return (
-          <section key="events" {...clickProps} className={`${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
-            <div className="max-w-2xl mx-auto">
+          <section key="events" data-rv-section="events" {...clickProps} className={`rv-reveal relative overflow-hidden ${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
+            <FloatingPetals
+              enabled={content.enableFloatingPetals !== false}
+              variant={content.animations?.ambientParticles || 'gold-sparkles'}
+            />
+            <div className="relative z-10 max-w-2xl mx-auto">
               <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>Wedding Festivities</p>
               <h2 className="text-3xl font-semibold mb-2" style={{ ...headingStyle, color: theme.primaryColor }}>Celebration Schedule</h2>
               {renderDivider(theme)}
               <div className="space-y-6 mt-8">
-                {content.events.map((ev) => {
+                {content.events.map((ev, idx) => {
                   const evStyle = getEventStyle(ev.name);
                   return (
-                    <article key={ev.id} className="p-7 rounded-2xl border-4 border-double shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center" style={{ borderColor: theme.secondaryColor, background: ev.background || '#FFFFFF' }}>
+                    <article key={ev.id} className="rv-event-card rv-reveal relative overflow-hidden p-7 rounded-2xl border-4 border-double shadow-sm transition-all duration-300 flex flex-col items-center text-center" style={{ borderColor: theme.secondaryColor, background: ev.background || '#FFFFFF', '--rv-delay': `${idx * 120}ms` } as React.CSSProperties}>
+                      {content.enableCardVeil !== false && (
+                        <div
+                          className="rv-card-veil absolute inset-0 z-20 flex items-center justify-center cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.currentTarget.classList.add('rv-card-veil--lifted');
+                          }}
+                          title="Tap to reveal"
+                        >
+                          <div className="text-center p-4">
+                            <span className="text-[10px] uppercase tracking-[0.22em] text-[#FBF7F0] font-semibold bg-gradient-to-r from-[#0F4C5C] via-[#146073] to-[#0A3540] px-4 py-2 rounded-full border border-[#C5A059]/50 shadow-lg">
+                              Tap to unveil
+                            </span>
+                          </div>
+                        </div>
+                      )}
                       {ev.imageUrl ? (
                         <div className="w-[88px] h-[88px] rounded-xl overflow-hidden mb-3 shadow-sm mx-auto" style={{ border: `2px solid ${theme.secondaryColor}` }}><img src={ev.imageUrl} alt={ev.name} className="w-full h-full object-cover" /></div>
                       ) : (
@@ -233,7 +253,7 @@ function CountdownBanner({ theme, headingStyle }: { theme: WebsiteThemeConfig; h
       <div className="grid grid-cols-4 gap-2">
         {[{ label: 'Days', val: countdown.d }, { label: 'Hours', val: countdown.h }, { label: 'Minutes', val: countdown.m }, { label: 'Seconds', val: countdown.s }].map((box) => (
           <div key={box.label} className="px-3 py-2">
-            <span className="block text-2xl sm:text-3xl font-bold" style={{ ...headingStyle, color: theme.secondaryColor }}>{box.val}</span>
+            <span key={box.val} className="rv-cd-flip block text-2xl sm:text-3xl font-bold" style={{ ...headingStyle, color: theme.secondaryColor }}>{box.val}</span>
             <span className="block text-[10px] uppercase tracking-widest mt-1" style={{ color: theme.accentColor }}>{box.label}</span>
           </div>
         ))}

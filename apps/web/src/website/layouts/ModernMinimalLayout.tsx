@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { MapPin, Calendar, ArrowDown } from 'lucide-react';
 import { EventIllustration, getEventStyle } from '@/website/EventIllustration';
-import { SaveTheDateCalendarCard } from '@/website/CinematicElements';
+import { SaveTheDateCalendarCard, FloatingPetals } from '@/website/CinematicElements';
 
 interface LayoutProps {
   project: Project;
@@ -121,16 +121,36 @@ export function ModernMinimalLayout({
 
       case 'events': {
         return (
-          <section key="events" {...clickProps} className={`${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
-            <div className="max-w-4xl mx-auto">
+          <section key="events" data-rv-section="events" {...clickProps} className={`rv-reveal relative overflow-hidden ${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
+            <FloatingPetals
+              enabled={content.enableFloatingPetals !== false}
+              variant={content.animations?.ambientParticles || 'gold-sparkles'}
+            />
+            <div className="relative z-10 max-w-4xl mx-auto">
               <p className="text-xs uppercase tracking-[0.3em] font-light mb-1" style={{ color: theme.primaryColor }}>Wedding Festivities</p>
               <h2 className="text-2xl font-light mb-2" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>Celebration Schedule</h2>
               {renderDivider(theme)}
               <div className={`grid gap-4 mt-8 ${isMobilePreview ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
-                {content.events.map((ev) => {
+                {content.events.map((ev, idx) => {
                   const evStyle = getEventStyle(ev.name);
                   return (
-                    <article key={ev.id} className="p-5 rounded-xl text-center hover:shadow-md transition-shadow duration-200 relative" style={{ backgroundColor: '#FFFFFF', borderTop: `3px solid ${evStyle.accent}` }}>
+                    <article key={ev.id} className="rv-event-card rv-reveal p-5 rounded-xl text-center transition-shadow duration-200 relative overflow-hidden" style={{ backgroundColor: '#FFFFFF', borderTop: `3px solid ${evStyle.accent}`, '--rv-delay': `${idx * 120}ms` } as React.CSSProperties}>
+                      {content.enableCardVeil !== false && (
+                        <div
+                          className="rv-card-veil absolute inset-0 z-20 flex items-center justify-center cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.currentTarget.classList.add('rv-card-veil--lifted');
+                          }}
+                          title="Tap to reveal"
+                        >
+                          <div className="text-center p-4">
+                            <span className="text-[10px] uppercase tracking-[0.22em] text-[#FBF7F0] font-semibold bg-gradient-to-r from-[#0F4C5C] via-[#146073] to-[#0A3540] px-4 py-2 rounded-full border border-[#C5A059]/50 shadow-lg">
+                              Tap to unveil
+                            </span>
+                          </div>
+                        </div>
+                      )}
                       {ev.imageUrl ? (
                         <div className="w-full h-32 rounded-lg overflow-hidden mb-3"><img src={ev.imageUrl} alt={ev.name} className="w-full h-full object-cover" /></div>
                       ) : (
@@ -222,7 +242,7 @@ function CountdownBars({ theme, headingStyle }: { theme: WebsiteThemeConfig; hea
       {[{ label: 'Days', val: countdown.d }, { label: 'Hours', val: countdown.h }, { label: 'Minutes', val: countdown.m }, { label: 'Seconds', val: countdown.s }].map((box) => (
         <div key={box.label} className="flex flex-col items-center min-w-[70px]">
           <div className="w-full h-16 flex items-center justify-center rounded-lg" style={{ backgroundColor: theme.primaryColor }}>
-            <span className="text-xl font-bold" style={{ ...headingStyle, color: theme.accentColor }}>{box.val}</span>
+            <span key={box.val} className="rv-cd-flip text-xl font-bold" style={{ ...headingStyle, color: theme.accentColor }}>{box.val}</span>
           </div>
           <span className="block text-[10px] uppercase tracking-widest mt-2" style={{ color: theme.secondaryColor }}>{box.label}</span>
         </div>

@@ -54,6 +54,11 @@ export function RoyalBurgundyWebsite({
       return;
     }
 
+    // Reset card veils when cardRevealStyle or veilReplayKey changes so user can preview the selected animation
+    root.querySelectorAll('.rv-card-veil--lifted').forEach((el) => {
+      el.classList.remove('rv-card-veil--lifted');
+    });
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -71,7 +76,15 @@ export function RoyalBurgundyWebsite({
 
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [theme.layoutVariant, content.sections, content.events, content.enableCardVeil, content.animations?.scrollEntrance]);
+  }, [
+    theme.layoutVariant,
+    content.sections,
+    content.events,
+    content.enableCardVeil,
+    content.animations?.scrollEntrance,
+    content.animations?.cardRevealStyle,
+    veilReplayKey,
+  ]);
 
   // Smooth cinematic auto-scroll (~52 px/sec) for Udaipur Blue City
   useEffect(() => {

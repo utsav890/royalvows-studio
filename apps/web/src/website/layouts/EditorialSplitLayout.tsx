@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { MapPin, Calendar, ArrowDown } from 'lucide-react';
-import { SaveTheDateCalendarCard } from '@/website/CinematicElements';
+import { SaveTheDateCalendarCard, FloatingPetals } from '@/website/CinematicElements';
 
 interface LayoutProps {
   project: Project;
@@ -145,8 +145,12 @@ export function EditorialSplitLayout({
 
       case 'events': {
         return (
-          <section key="events" {...clickProps} className={`${secPad} ${secBorder} ${clickProps.className || ''} px-6`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
-            <div className="max-w-3xl mx-auto">
+          <section key="events" data-rv-section="events" {...clickProps} className={`rv-reveal relative overflow-hidden ${secPad} ${secBorder} ${clickProps.className || ''} px-6`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
+            <FloatingPetals
+              enabled={content.enableFloatingPetals !== false}
+              variant={content.animations?.ambientParticles || 'gold-sparkles'}
+            />
+            <div className="relative z-10 max-w-3xl mx-auto">
               <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>Wedding Festivities</p>
               <h2 className="text-3xl font-semibold mb-2" style={{ ...headingStyle, color: theme.primaryColor }}>Celebration Schedule</h2>
               {renderDivider(theme)}
@@ -154,7 +158,7 @@ export function EditorialSplitLayout({
                 {content.events.map((ev, idx) => {
                   const isLast = idx === content.events.length - 1;
                   return (
-                    <article key={ev.id} className="relative pl-8 pb-8" style={{ borderLeft: isLast ? 'none' : `2px solid ${theme.secondaryColor}` }}>
+                    <article key={ev.id} className="rv-event-card rv-reveal relative pl-8 pb-8 rounded-xl" style={{ borderLeft: isLast ? 'none' : `2px solid ${theme.secondaryColor}`, '--rv-delay': `${idx * 120}ms` } as React.CSSProperties}>
                       <div className="absolute left-0 top-1 w-3 h-3 rounded-full" style={{ backgroundColor: theme.secondaryColor, border: `3px solid ${theme.backgroundColor}` }} />
                       <h3 className="text-xl font-semibold mb-1" style={{ ...headingStyle, color: theme.primaryColor }}>{ev.name}</h3>
                       <div className="flex flex-wrap items-center gap-4 text-sm" style={{ color: theme.textColor }}>
@@ -242,7 +246,7 @@ function CountdownCircles({ theme, headingStyle }: { theme: WebsiteThemeConfig; 
       {[{ label: 'Days', val: countdown.d }, { label: 'Hours', val: countdown.h }, { label: 'Minutes', val: countdown.m }, { label: 'Seconds', val: countdown.s }].map((box) => (
         <div key={box.label} className="flex flex-col items-center">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center border-2" style={{ borderColor: theme.secondaryColor, backgroundColor: theme.backgroundColor }}>
-            <span className="text-2xl sm:text-3xl font-bold" style={{ ...headingStyle, color: theme.primaryColor }}>{box.val}</span>
+            <span key={box.val} className="rv-cd-flip text-2xl sm:text-3xl font-bold" style={{ ...headingStyle, color: theme.primaryColor }}>{box.val}</span>
           </div>
           <span className="block text-[10px] uppercase tracking-widest mt-2" style={{ color: theme.secondaryColor }}>{box.label}</span>
         </div>
