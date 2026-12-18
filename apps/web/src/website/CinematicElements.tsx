@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Music, VolumeX, Menu, X, CalendarPlus, Sparkles } from 'lucide-react';
-import type { Project, WebsiteContentConfig, WebsiteThemeConfig, WebsiteSectionId } from '@/types';
+import type { Project, WebsiteContentConfig, WebsiteThemeConfig, WebsiteSectionId, WebsiteSectionMeta } from '@/types';
 
 interface VeilIntroProps {
   project: Project;
@@ -652,5 +652,89 @@ export function FloatingCornerControls({
         </button>
       </div>
     </div>
+  );
+}
+
+export function CustomThemeSection({
+  section,
+  theme,
+  padClass,
+  isSelected,
+  onSelect,
+}: {
+  section: WebsiteSectionMeta;
+  theme: WebsiteThemeConfig;
+  padClass: string;
+  isSelected?: boolean;
+  onSelect?: () => void;
+}) {
+  const secPad =
+    section.padding === 'compact' ? 'py-8' : section.padding === 'spacious' ? 'py-20' : padClass;
+  const secBorder =
+    section.borderStyle === 'gold-double'
+      ? 'border-y-4 border-double'
+      : section.borderStyle === 'subtle'
+        ? 'border-y'
+        : '';
+  const headingStyle = { fontFamily: `'${theme.headingFont || 'Cormorant Garamond'}', Georgia, serif` };
+
+  return (
+    <section
+      data-rv-section={section.id}
+      onClick={(e) => {
+        if (!onSelect) return;
+        e.stopPropagation();
+        onSelect();
+      }}
+      className={`rv-reveal ${secPad} ${secBorder} px-6 text-center ${
+        onSelect
+          ? `cursor-pointer transition-all ${
+              isSelected
+                ? 'ring-2 ring-inset ring-antique-gold-950 shadow-inner'
+                : 'hover:ring-1 hover:ring-inset hover:ring-antique-gold-950/40'
+            }`
+          : ''
+      }`}
+      style={{
+        background: section.background || theme.backgroundColor,
+        color: section.textColor || theme.textColor || '#291711',
+        borderColor: theme.secondaryColor,
+      }}
+    >
+      <div
+        className="max-w-2xl mx-auto p-8 rounded-2xl border shadow-sm bg-white/90"
+        style={{ borderColor: theme.secondaryColor }}
+      >
+        {section.subtitle && (
+          <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>
+            {section.subtitle}
+          </p>
+        )}
+        <h2 className="text-3xl font-semibold mb-4" style={{ ...headingStyle, color: theme.primaryColor }}>
+          {section.label}
+        </h2>
+        {section.imageUrl && (
+          <img
+            src={section.imageUrl}
+            alt={section.label}
+            className="w-full max-w-md mx-auto h-56 object-cover rounded-xl mb-5 border"
+            style={{ borderColor: theme.secondaryColor }}
+          />
+        )}
+        {section.body && <p className="text-sm leading-relaxed opacity-85 mb-4">{section.body}</p>}
+        {section.ctaLabel && section.ctaUrl && (
+          <a
+            href={section.ctaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full text-sm font-semibold text-white"
+            style={{ backgroundColor: theme.primaryColor }}
+          >
+            {section.ctaLabel}
+          </a>
+        )}
+      </div>
+    </section>
   );
 }

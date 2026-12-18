@@ -61,6 +61,8 @@ export interface WebsiteSectionMeta {
   subtitle?: string;
   body?: string;
   imageUrl?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
   background?: string;
   overlayOpacity?: number;
   textColor?: string;

@@ -2317,7 +2317,44 @@ export function WebsiteStudioPage() {
                           />
                         </div>
                         <div className="pt-1 space-y-1">
-                          <label className="block text-[11px] text-dark-brown-700">Page Image (Optional)</label>
+                          <div className="flex items-center justify-between">
+                            <label className="block text-[11px] text-dark-brown-700">Page Image (Optional)</label>
+                            {activeSectionMeta.imageUrl && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  commitChange((s) => ({
+                                    ...s,
+                                    content: {
+                                      ...s.content,
+                                      sections: s.content.sections.map((sec) =>
+                                        sec.id === selectedSection ? { ...sec, imageUrl: '' } : sec
+                                      ),
+                                    },
+                                  }))
+                                }
+                                className="text-[10px] text-red-600 hover:underline"
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="Image URL or upload"
+                            value={activeSectionMeta.imageUrl || ''}
+                            onChange={(e) =>
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  sections: s.content.sections.map((sec) =>
+                                    sec.id === selectedSection ? { ...sec, imageUrl: e.target.value } : sec
+                                  ),
+                                },
+                              }))
+                            }
+                          />
                           <input
                             type="file"
                             accept="image/*"
@@ -2337,6 +2374,46 @@ export function WebsiteStudioPage() {
                               }));
                             }}
                           />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          <div>
+                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Button Label</label>
+                            <input
+                              className="input-field py-1.5 text-xs"
+                              placeholder="e.g., View Guide"
+                              value={activeSectionMeta.ctaLabel || ''}
+                              onChange={(e) =>
+                                commitChange((s) => ({
+                                  ...s,
+                                  content: {
+                                    ...s.content,
+                                    sections: s.content.sections.map((sec) =>
+                                      sec.id === selectedSection ? { ...sec, ctaLabel: e.target.value } : sec
+                                    ),
+                                  },
+                                }))
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Button URL</label>
+                            <input
+                              className="input-field py-1.5 text-xs"
+                              placeholder="https://..."
+                              value={activeSectionMeta.ctaUrl || ''}
+                              onChange={(e) =>
+                                commitChange((s) => ({
+                                  ...s,
+                                  content: {
+                                    ...s.content,
+                                    sections: s.content.sections.map((sec) =>
+                                      sec.id === selectedSection ? { ...sec, ctaUrl: e.target.value } : sec
+                                    ),
+                                  },
+                                }))
+                              }
+                            />
+                          </div>
                         </div>
                       </>
                     )}

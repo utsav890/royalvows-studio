@@ -915,6 +915,18 @@ export function UdaipurBlueCityLayout({
                   />
                 )}
                 {sec.body && <p className="text-sm text-[#0f1c30]/80 leading-relaxed">{sec.body}</p>}
+                {sec.ctaLabel && sec.ctaUrl && (
+                  <a
+                    href={sec.ctaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-5 inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full text-sm font-semibold text-white shadow-md"
+                    style={{ backgroundColor: '#286fd1' }}
+                  >
+                    {sec.ctaLabel}
+                  </a>
+                )}
               </div>
             </section>
           );

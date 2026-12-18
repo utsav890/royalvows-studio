@@ -1,7 +1,7 @@
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { MapPin, Calendar, Sparkles, ArrowDown } from 'lucide-react';
 import { EventIllustration, getEventStyle } from '@/website/EventIllustration';
-import { FloatingPetals, RibbonDivider, SaveTheDateCalendarCard } from '@/website/CinematicElements';
+import { FloatingPetals, RibbonDivider, SaveTheDateCalendarCard, CustomThemeSection } from '@/website/CinematicElements';
 import { useEffect, useState } from 'react';
 
 interface LayoutProps {
@@ -293,8 +293,22 @@ export function ClassicArchLayout({
           </footer>
         );
 
-      default:
+      default: {
+        const secMeta = content.sections.find((s) => s.id === id);
+        if (String(id).startsWith('custom-') && secMeta) {
+          return (
+            <CustomThemeSection
+              key={id}
+              section={secMeta}
+              theme={theme}
+              padClass={padClass}
+              isSelected={selectedSection === id}
+              onSelect={onSelectSection ? () => onSelectSection(id) : undefined}
+            />
+          );
+        }
         return null;
+      }
     }
   };
 

@@ -141,6 +141,7 @@ export function generateUdaipurStandaloneHtml(
       <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;margin-bottom:14px">${escapeHtml(s.label)}</h2>
       ${resolveAsset(`custom-${idx}`, s.imageUrl) ? `<img src="${escapeHtml(resolveAsset(`custom-${idx}`, s.imageUrl))}" alt="${escapeHtml(s.label)}" style="width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;border:2px solid var(--gold);margin:0 auto 14px;display:block" />` : ''}
       ${s.body ? `<p style="font-size:0.92rem;opacity:0.82">${escapeHtml(s.body)}</p>` : ''}
+      ${s.ctaLabel && s.ctaUrl ? `<a href="${escapeHtml(s.ctaUrl)}" target="_blank" rel="noopener noreferrer" class="ud-pill ud-pill--fill" style="margin-top:16px">${escapeHtml(s.ctaLabel)}</a>` : ''}
     </div>
   </section>`
     )

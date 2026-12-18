@@ -309,6 +309,7 @@ export function generateStandaloneHtml(
               <div class="rv-divider"><span></span><i>✦</i><span></span></div>
               ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(s.label)}" style="width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--secondary);margin:0 auto 14px;display:block" />` : ''}
               ${s.body ? `<p class="rv-muted">${escapeHtml(s.body)}</p>` : ''}
+              ${s.ctaLabel && s.ctaUrl ? `<a class="rv-btn" href="${escapeHtml(s.ctaUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.ctaLabel)}</a>` : ''}
             </div>
           </div>
         </section>`;

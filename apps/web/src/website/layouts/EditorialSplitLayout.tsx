@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { MapPin, Calendar, ArrowDown } from 'lucide-react';
-import { SaveTheDateCalendarCard, FloatingPetals } from '@/website/CinematicElements';
+import { SaveTheDateCalendarCard, FloatingPetals, CustomThemeSection } from '@/website/CinematicElements';
 
 interface LayoutProps {
   project: Project;
@@ -221,8 +221,22 @@ export function EditorialSplitLayout({
           </footer>
         );
 
-      default:
+      default: {
+        const secMeta = content.sections.find((s) => s.id === id);
+        if (String(id).startsWith('custom-') && secMeta) {
+          return (
+            <CustomThemeSection
+              key={id}
+              section={secMeta}
+              theme={theme}
+              padClass={padClass}
+              isSelected={selectedSection === id}
+              onSelect={onSelectSection ? () => onSelectSection(id) : undefined}
+            />
+          );
+        }
         return null;
+      }
     }
   };
 
