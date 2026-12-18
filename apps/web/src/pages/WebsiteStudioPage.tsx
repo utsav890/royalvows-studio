@@ -1791,6 +1791,152 @@ export function WebsiteStudioPage() {
                     </div>
                   </div>
 
+                  {/* Contextual Editable Text for Selected Section */}
+                  <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900">
+                      Section Text
+                    </p>
+                    {selectedSection === 'hero' && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.hindiBlessing}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Location / Subtitle</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="Udaipur · City of Lakes"
+                            value={content.heroLocationLabel ?? 'Udaipur · City of Lakes'}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, heroLocationLabel: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Announcement</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.announcement}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, announcement: e.target.value } }))}
+                          />
+                        </div>
+                      </>
+                    )}
+                    {selectedSection === 'couple' && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={project.groom_name}
+                            onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Name</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={project.bride_name}
+                            onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Blessing Subtitle</label>
+                          <textarea
+                            rows={2}
+                            className="input-field py-1.5 text-xs"
+                            value={content.blessingSubtitle}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
+                          />
+                        </div>
+                      </>
+                    )}
+                    {selectedSection === 'moments' && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Moments Subtitle</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.momentsSubtitle ?? 'Captured Forever'}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsSubtitle: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Moments Title</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.momentsTitle ?? 'Our Moments'}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsTitle: e.target.value } }))}
+                          />
+                        </div>
+                      </>
+                    )}
+                    {(selectedSection === 'venue' || selectedSection === 'countdown') && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Name</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={project.venue_name}
+                            onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_name: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Address</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={project.venue_address}
+                            onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_address: e.target.value } }))}
+                          />
+                        </div>
+                      </>
+                    )}
+                    {(selectedSection === 'footer' || selectedSection === 'family') && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">RSVP Heading</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.rsvpHeading ?? 'Kindly RSVP'}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, rsvpHeading: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Thank You Message</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.thankYouMessage}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, thankYouMessage: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Family</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.brideFamily}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, brideFamily: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Family</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.groomFamily}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomFamily: e.target.value } }))}
+                          />
+                        </div>
+                      </>
+                    )}
+                    {selectedSection === 'events' && (
+                      <p className="text-[11px] text-champagne-600">
+                        Edit event titles, dates, times, venues, and photos in the <strong>Wedding events</strong> tab on the left.
+                      </p>
+                    )}
+                  </div>
+
                   <div>
                     <label className="label-field text-xs">Heading Font</label>
                     <select

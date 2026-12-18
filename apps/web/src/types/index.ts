@@ -226,6 +226,10 @@ export interface WebsiteContentConfig {
   whatsappNumber?: string;
   musicUrl?: string;
   musicTitle?: string;
+  heroLocationLabel?: string;
+  momentsTitle?: string;
+  momentsSubtitle?: string;
+  rsvpHeading?: string;
   enableVeilIntro?: boolean;
   enableCardVeil?: boolean;
   enableFloatingPetals?: boolean;

@@ -571,7 +571,7 @@ export function generateUdaipurStandaloneHtml(
 
   <section class="ud-hero" id="rv-sec-hero">
     <p class="ud-hindi">${escapeHtml(content.hindiBlessing || 'ॐ श्री गणेशाय नमः')}</p>
-    <p class="ud-eyebrow">Udaipur · City of Lakes</p>
+    <p class="ud-eyebrow">${escapeHtml(content.heroLocationLabel || 'Udaipur · City of Lakes')}</p>
     <svg viewBox="0 0 520 74" class="ud-garland" aria-hidden="true">
       <path d="M12,8 Q130,66 260,16 Q390,66 508,8" fill="none" stroke="#2f6f3e" stroke-width="3" stroke-linecap="round" />
       <circle cx="40" cy="24" r="9" fill="#f58220" /><circle cx="68" cy="36" r="10" fill="#fbbf24" />
@@ -639,8 +639,8 @@ export function generateUdaipurStandaloneHtml(
   </section>` : ''}
 
   <section class="ud-moments rv-reveal" id="rv-sec-moments">
-    <p class="ud-eyebrow" style="color:var(--periwinkle)">Captured Forever</p>
-    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.4rem">Our Moments</h2>
+    <p class="ud-eyebrow" style="color:var(--periwinkle)">${escapeHtml(content.momentsSubtitle || 'Captured Forever')}</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.4rem">${escapeHtml(content.momentsTitle || 'Our Moments')}</h2>
     <div class="ud-stage" id="ud-stage">
       <button type="button" class="ud-peek ud-peek--left" id="ud-peek-prev" aria-label="Previous moment"><img id="ud-peek-prev-img" src="" alt="" /></button>
       <div class="ud-polaroid">
@@ -667,7 +667,7 @@ export function generateUdaipurStandaloneHtml(
   </section>
 
   <footer class="ud-rsvp rv-reveal" id="udaipur-rsvp">
-    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">Kindly RSVP</h2>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">${escapeHtml(content.rsvpHeading || 'Kindly RSVP')}</h2>
     <p style="font-size:0.84rem;color:var(--periwinkle);margin-top:4px">${escapeHtml(content.thankYouMessage)}</p>
     <form class="ud-rsvp-card" id="ud-rsvp-form">
       <input type="text" id="ud-rsvp-name" placeholder="Your Full Name" required />

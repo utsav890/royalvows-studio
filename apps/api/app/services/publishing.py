@@ -699,7 +699,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
   {f'<audio id="ud-audio" src="{html.escape(str(music_url))}" loop preload="none"></audio>' if music_url else ''}
   <section class="ud-hero" id="rv-sec-hero">
     <p class="ud-hindi">{html.escape(content.get('hindiBlessing') or 'ॐ श्री गणेशाय नमः')}</p>
-    <p class="ud-eyebrow">Udaipur · City of Lakes</p>
+    <p class="ud-eyebrow">{html.escape(content.get('heroLocationLabel') or 'Udaipur · City of Lakes')}</p>
     <div class="ud-arches">
       {_arch(groom, groom_img, 0, 'g')}
       <div class="ud-lotus-crest" aria-hidden="true">✦</div>
@@ -728,8 +728,8 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
     </div>
   </section>
   <section class="ud-moments rv-reveal" id="rv-sec-moments">
-    <p class="ud-eyebrow" style="color:var(--periwinkle)">Captured Forever</p>
-    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.4rem">Our Moments</h2>
+    <p class="ud-eyebrow" style="color:var(--periwinkle)">{html.escape(content.get('momentsSubtitle') or 'Captured Forever')}</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.4rem">{html.escape(content.get('momentsTitle') or 'Our Moments')}</h2>
     <div class="ud-stage">
       <button type="button" class="ud-peek ud-peek--left" id="ud-peek-prev"><img id="ud-peek-prev-img" src="" alt="" /></button>
       <div class="ud-polaroid">
@@ -743,7 +743,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
     <p class="ud-counter" id="ud-counter">1/{len(moments)}</p>
   </section>
   <footer class="ud-rsvp rv-reveal" id="udaipur-rsvp">
-    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">Kindly RSVP</h2>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">{html.escape(content.get('rsvpHeading') or 'Kindly RSVP')}</h2>
     <p style="margin-top:8px;color:var(--periwinkle)">{html.escape(groom)} &amp; {html.escape(bride)} · {html.escape(project.venue_name or '')}</p>
   </footer>
   <button type="button" class="ud-float-left" id="ud-play-btn" aria-label="Play auto-scroll and music">&#9654;</button>

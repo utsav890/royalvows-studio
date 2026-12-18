@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { DEFAULT_MOMENTS } from '@/website/defaults';
+import { FloatingPetals } from '@/website/CinematicElements';
 import { ChevronLeft, ChevronRight, MapPin, Calendar, Clock, Heart, CheckCircle2 } from 'lucide-react';
 
 interface LayoutProps {
@@ -299,6 +300,10 @@ export function UdaipurBlueCityLayout({
               'linear-gradient(180deg, rgba(184,206,245,0.34) 0%, rgba(155,183,232,0.16) 52%, rgba(15,28,48,0.28) 100%)',
           }}
         />
+        <FloatingPetals
+          enabled={content.enableFloatingPetals !== false}
+          variant={content.animations?.ambientParticles || 'gold-sparkles'}
+        />
 
         <div className="rv-hero-card relative z-10 max-w-4xl mx-auto w-full">
           {/* Hindi Blessing Header */}
@@ -306,7 +311,7 @@ export function UdaipurBlueCityLayout({
             {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
           </p>
           <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-2 text-[#0f1c30]/85 drop-shadow-[0_1px_2px_rgba(250,246,239,0.8)]">
-            Udaipur · City of Lakes
+            {content.heroLocationLabel || 'Udaipur · City of Lakes'}
           </p>
 
           {/* Marigold Garland across top of both arches */}
@@ -507,7 +512,7 @@ export function UdaipurBlueCityLayout({
               {extraEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  className="p-5 rounded-xl border text-left shadow-sm"
+                  className="rv-event-card relative overflow-hidden p-5 rounded-xl border text-left shadow-sm"
                   style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
                 >
                   <h3 className="text-xl font-semibold italic mb-1" style={{ ...headingFont, color: '#0f1c30' }}>
@@ -533,10 +538,10 @@ export function UdaipurBlueCityLayout({
       >
         <div className="max-w-5xl mx-auto">
           <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#9bb7e8' }}>
-            Captured Forever
+            {content.momentsSubtitle || 'Captured Forever'}
           </p>
           <h2 className="text-3xl sm:text-4xl font-semibold italic mb-10" style={{ ...headingFont, color: '#faf6ef' }}>
-            Our Moments
+            {content.momentsTitle || 'Our Moments'}
           </h2>
 
           {/* Polaroid Stage with peeking left/right cards */}
@@ -691,7 +696,7 @@ export function UdaipurBlueCityLayout({
         <div className="max-w-md mx-auto">
           <Heart className="w-5 h-5 mx-auto mb-2" style={{ color: '#f58220' }} />
           <h2 className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#d4af37' }}>
-            Kindly RSVP
+            {content.rsvpHeading || 'Kindly RSVP'}
           </h2>
           <p className="text-xs text-[#9bb7e8] mb-6">
             {content.thankYouMessage || 'We cannot wait to celebrate with you in Udaipur.'}
