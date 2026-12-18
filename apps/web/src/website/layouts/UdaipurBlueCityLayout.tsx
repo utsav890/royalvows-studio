@@ -314,14 +314,15 @@ export function UdaipurBlueCityLayout({
   const nextIdx = (activeSlide + 1) % moments.length;
 
   const headingFont = { fontFamily: `'${theme.headingFont || 'Cormorant Garamond'}', Georgia, serif` };
-  const blessingFont = { fontFamily: `'${theme.blessingFont || 'Rozha One'}', 'Tiro Devanagari Hindi', serif` };
+  const blessingFont = { fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', 'Tiro Devanagari Hindi', serif` };
   const scriptFont = { fontFamily: `'Great Vibes', 'Dancing Script', cursive` };
+  const doubleBorderClass = theme.borderStyle === 'gold-double' ? 'border-y-4 border-double' : '';
 
   const groom = groomName(project);
   const bride = brideName(project);
 
   return (
-    <div className="w-full overflow-hidden" style={{ backgroundColor: '#faf6ef', color: '#0f1c30' }}>
+    <div className="w-full" style={{ backgroundColor: '#faf6ef', color: '#0f1c30', overflowX: 'clip' }}>
       {/* 1. DUAL GOLDEN JHAROKHA ARCH COUPLE INTRO (STAGGERED REVEAL) */}
       <section
         data-rv-section="hero"
@@ -404,8 +405,8 @@ export function UdaipurBlueCityLayout({
       <section
         data-rv-section="couple"
         {...sectionClick('couple')}
-        className={`relative px-6 py-12 sm:py-16 text-center rv-reveal ${sectionClick('couple').className || ''}`}
-        style={{ backgroundColor: '#faf6ef' }}
+        className={`relative px-6 py-12 sm:py-16 text-center rv-reveal ${doubleBorderClass} ${sectionClick('couple').className || ''}`}
+        style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
       >
         <div className="max-w-xl mx-auto">
           <FloralVineBorder />
@@ -502,7 +503,7 @@ export function UdaipurBlueCityLayout({
 
           {/* ~1/3 Right: Cream Info Panel */}
           <div
-            className={`${isMobilePreview ? '' : 'md:col-span-4'} p-7 sm:p-10 flex flex-col justify-center text-left rv-reveal`}
+            className={`rv-event-panel rv-event-card relative ${isMobilePreview ? '' : 'md:col-span-4'} p-7 sm:p-10 flex flex-col justify-center text-left rv-reveal`}
             style={{ backgroundColor: '#faf6ef' }}
           >
             <span
@@ -567,8 +568,8 @@ export function UdaipurBlueCityLayout({
       <section
         data-rv-section="moments"
         {...sectionClick('moments')}
-        className={`relative px-4 sm:px-8 py-14 sm:py-20 text-center overflow-hidden rv-reveal ${sectionClick('moments').className || ''}`}
-        style={{ backgroundColor: '#0f1c30', color: '#faf6ef' }}
+        className={`relative px-4 sm:px-8 py-14 sm:py-20 text-center rv-reveal ${sectionClick('moments').className || ''}`}
+        style={{ backgroundColor: '#0f1c30', color: '#faf6ef', overflowX: 'clip' }}
       >
         <div className="max-w-4xl mx-auto">
           <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#9bb7e8' }}>
@@ -655,7 +656,7 @@ export function UdaipurBlueCityLayout({
                 prevSlide();
               }}
               aria-label="Previous slide"
-              className="absolute left-1 sm:left-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#faf6ef]/15 hover:bg-[#faf6ef]/25 text-[#faf6ef] border border-[#d4af37]/50 backdrop-blur-sm"
+              className="absolute left-2 sm:left-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#faf6ef]/15 hover:bg-[#faf6ef]/25 text-[#faf6ef] border border-[#d4af37]/50 backdrop-blur-sm touch-manipulation"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -666,7 +667,7 @@ export function UdaipurBlueCityLayout({
                 nextSlide();
               }}
               aria-label="Next slide"
-              className="absolute right-1 sm:right-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#faf6ef]/15 hover:bg-[#faf6ef]/25 text-[#faf6ef] border border-[#d4af37]/50 backdrop-blur-sm"
+              className="absolute right-2 sm:right-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#faf6ef]/15 hover:bg-[#faf6ef]/25 text-[#faf6ef] border border-[#d4af37]/50 backdrop-blur-sm touch-manipulation"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -724,7 +725,7 @@ export function UdaipurBlueCityLayout({
         id="udaipur-rsvp"
         data-rv-section="footer"
         {...sectionClick('footer')}
-        className={`px-6 py-14 text-center rv-reveal ${sectionClick('footer').className || ''}`}
+        className={`px-6 pt-14 pb-[calc(84px+env(safe-area-inset-bottom))] text-center rv-reveal ${sectionClick('footer').className || ''}`}
         style={{ backgroundColor: '#0f1c30', color: '#faf6ef' }}
       >
         <div className="max-w-md mx-auto">

@@ -213,8 +213,9 @@ export const TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
       textColor: '#0f1c30',
       headingFont: 'Cormorant Garamond',
       bodyFont: 'DM Sans',
-      blessingFont: 'Rozha One',
+      blessingFont: 'Tiro Devanagari Hindi',
       sectionSpacing: 'comfortable',
+      borderStyle: 'gold-double',
       decorativeStyle: 'rajasthani-jharokha',
     },
     art: {

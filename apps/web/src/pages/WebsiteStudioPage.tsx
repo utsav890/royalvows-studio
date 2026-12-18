@@ -156,8 +156,18 @@ export function WebsiteStudioPage() {
       .catch(() => [])
       .then((events) => {
         const initial = buildInitialWebsiteState(fetchedProject, events);
+        const syncedProject =
+          fetchedProject.template_id === 'udaipur-blue-city'
+            ? {
+                ...fetchedProject,
+                wedding_date: fetchedProject.wedding_date || '2027-02-14',
+                wedding_time: fetchedProject.wedding_time || '18:30',
+                venue_name: fetchedProject.venue_name || 'Taj Lake Palace, Udaipur',
+                venue_address: fetchedProject.venue_address || 'Lake Pichola, Udaipur, Rajasthan',
+              }
+            : fetchedProject;
         const initialSnapshot: StudioSnapshot = {
-          project: fetchedProject,
+          project: syncedProject,
           theme: initial.theme,
           content: initial.content,
         };
@@ -1263,6 +1273,10 @@ export function WebsiteStudioPage() {
                         <option value="royal-doors">Royal Palace Doors</option>
                         <option value="pull-pearls">Pull the Pearls</option>
                         <option value="wax-envelope">Wax Seal Envelope</option>
+                        <option value="marigold-arch">Marigold Archway</option>
+                        <option value="lotus-bloom">Lotus Blossom Gate</option>
+                        <option value="peacock-feather">Peacock Feather Unfurl</option>
+                        <option value="elephant-procession">Elephant Procession</option>
                         <option value="skip">Skip Opening Gate</option>
                       </select>
                     </div>
@@ -1292,6 +1306,12 @@ export function WebsiteStudioPage() {
                         <option value="majestic-bloom">Majestic Bloom</option>
                         <option value="arch-rise">Arch Rise</option>
                         <option value="royal-glide">Royal Glide</option>
+                        <option value="mandala-unfold">Mandala Unfold</option>
+                        <option value="peacock-tail">Peacock Tail Fan</option>
+                        <option value="lotus-rise">Lotus Rising</option>
+                        <option value="elephant-march">Elephant March</option>
+                        <option value="diya-flicker">Sacred Diya Flicker</option>
+                        <option value="banner-unfurl">Royal Banner Unfurl</option>
                       </select>
                     </div>
 
@@ -1322,6 +1342,15 @@ export function WebsiteStudioPage() {
                         <option value="wax-seal-pop">Wax Seal Pop</option>
                         <option value="royal-scroll-unroll">Royal Scroll Unroll</option>
                         <option value="velvet-slide-left">Velvet Slide Left</option>
+                        <option value="marigold-burst">Marigold Burst</option>
+                        <option value="peacock-feather-reveal">Peacock Feather Reveal</option>
+                        <option value="lotus-bloom-reveal">Lotus Bloom</option>
+                        <option value="mandala-spin">Mandala Spin</option>
+                        <option value="elephant-stampede">Elephant Stampede</option>
+                        <option value="diya-glow-reveal">Sacred Diya Glow</option>
+                        <option value="rangoli-draw">Rangoli Draw</option>
+                        <option value="henna-trace">Henna Trace</option>
+                        <option value="silk-unfold">Silk Unfold</option>
                       </select>
                     </div>
 
@@ -1352,6 +1381,14 @@ export function WebsiteStudioPage() {
                         <option value="alternating-slide">Alternating Slide</option>
                         <option value="stagger-rise">Stagger Rise</option>
                         <option value="blur-reveal">Cinematic Blur Reveal</option>
+                        <option value="marigold-trail">Marigold Trail</option>
+                        <option value="peacock-feather-fall">Peacock Feather Fall</option>
+                        <option value="lotus-rise">Lotus Rise</option>
+                        <option value="diya-float">Floating Diyas</option>
+                        <option value="rangoli-draw-scroll">Rangoli Draw</option>
+                        <option value="elephant-parade">Elephant Parade</option>
+                        <option value="palace-door-swing">Palace Door Swing</option>
+                        <option value="silk-ripple">Silk Ripple</option>
                       </select>
                     </div>
 
@@ -1381,6 +1418,15 @@ export function WebsiteStudioPage() {
                         <option value="lift-glow">Subtle Lift &amp; Glow</option>
                         <option value="royal-border-pulse">Royal Border Pulse</option>
                         <option value="velvet-tilt">Velvet 3D Tilt</option>
+                        <option value="marigold-glow">Marigold Glow</option>
+                        <option value="peacock-sheen">Peacock Sheen</option>
+                        <option value="lotus-radiance">Lotus Radiance</option>
+                        <option value="diya-flicker-accent">Diya Flicker</option>
+                        <option value="henna-trace">Henna Trace</option>
+                        <option value="mandala-rotate">Mandala Rotate</option>
+                        <option value="elephant-trumpet">Elephant Trumpet</option>
+                        <option value="silk-sheen">Silk Sheen</option>
+                        <option value="gold-dust">Gold Dust Particles</option>
                       </select>
                     </div>
 
@@ -1413,6 +1459,15 @@ export function WebsiteStudioPage() {
                         <option value="rose-petals">Rose Petals</option>
                         <option value="jasmine-blossoms">Jasmine Blossoms</option>
                         <option value="royal-confetti">Royal Celebration Confetti</option>
+                        <option value="lotus-petals">Lotus Petals</option>
+                        <option value="peacock-feathers">Peacock Feathers</option>
+                        <option value="diya-lights">Floating Diyas</option>
+                        <option value="henna-dots">Henna Dots</option>
+                        <option value="mandala-sparkles">Mandala Sparkles</option>
+                        <option value="elephant-dust">Elephant Dust</option>
+                        <option value="rangoli-dust">Rangoli Dust</option>
+                        <option value="silk-threads">Silk Threads</option>
+                        <option value="monsoon-drops">Monsoon Drops</option>
                       </select>
                     </div>
 

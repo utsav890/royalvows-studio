@@ -462,6 +462,12 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
         groom = project.groom_name or "Aarav"
         bride_img = _extract_image("bride", content.get("bridePhotoUrl"))
         groom_img = _extract_image("groom", content.get("groomPhotoUrl"))
+        anim = content.get("animations") or {}
+        hero_entrance = str(anim.get("heroEntrance") or "majestic-bloom")
+        card_reveal = str(anim.get("cardRevealStyle") or "3d-flip")
+        scroll_entrance = str(anim.get("scrollEntrance") or "fade-up")
+        card_accent = str(anim.get("cardAccentEffect") or "gold-shimmer")
+        countdown_tick = str(anim.get("countdownTick") or "flip-digit")
 
         raw_moments = content.get("moments") or [
             {"imageUrl": "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=700&q=80", "caption": "The First Yes"},
@@ -500,10 +506,10 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
         css = """
 :root { --periwinkle: #9bb7e8; --royal-blue: #286fd1; --cream: #faf6ef; --gold: #d4af37; --navy: #0f1c30; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); color: var(--navy); line-height: 1.6; overflow-x: hidden; }
-.ud-hero { background: linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%); padding: 28px 16px 56px; text-align: center; position: relative; }
-.ud-hindi { font-family: 'Rozha One', 'Tiro Devanagari Hindi', serif; font-size: clamp(1.25rem, 3vw, 1.65rem); }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); color: var(--navy); line-height: 1.6; overflow-x: clip; }
+.ud-hero { min-height: 100vh; min-height: 100svh; background: linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%); padding: 28px 16px 56px; text-align: center; position: relative; }
+.ud-hindi { font-family: 'Tiro Devanagari Hindi', 'Rozha One', serif; font-size: clamp(1.25rem, 3vw, 1.65rem); }
 .ud-eyebrow { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; font-weight: 600; opacity: 0.75; margin: 4px 0 8px; }
 .ud-garland { width: min(640px, 100%); margin: 0 auto; display: block; }
 .ud-arches { position: relative; max-width: 720px; margin: 6px auto 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: end; }
@@ -516,7 +522,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
 .ud-arch-mono { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--gold); background: radial-gradient(circle at 30% 30%, #286fd1, #0f1c30); color: var(--cream); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-style: italic; font-weight: 600; }
 .ud-nameplate { position: relative; z-index: 3; margin-top: -12px; padding: 6px 20px; border-radius: 999px; background: linear-gradient(135deg, #f3d879 0%, #d4af37 55%, #b89122 100%); border: 1.5px solid var(--cream); font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; }
 .ud-lotus-crest { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f7e49c, #d4af37 65%, #9c7a1c 100%); border: 2px solid var(--cream); display: flex; align-items: center; justify-content: center; }
-.ud-intro { padding: 52px 20px; text-align: center; background: var(--cream); }
+.ud-intro { padding: 52px 20px; text-align: center; background: var(--cream); border-top: 4px double var(--gold); border-bottom: 4px double var(--gold); }
 .ud-names { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 600; margin: 10px 0 8px; }
 .ud-names span { color: var(--gold); }
 .ud-pill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 360px; margin: 26px auto; }
@@ -527,7 +533,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
 @media (max-width: 768px) { .ud-split { grid-template-columns: 1fr; } }
 .ud-mandap-art { position: relative; min-height: 320px; background: linear-gradient(180deg, #1a3561 0%, #286fd1 46%, #9bb7e8 82%, #faf6ef 100%); display: flex; align-items: flex-end; overflow: hidden; }
 .ud-event-panel { padding: 40px 32px; display: flex; flex-direction: column; justify-content: center; background: var(--cream); }
-.ud-moments { background: var(--navy); color: var(--cream); padding: 64px 16px; text-align: center; }
+.ud-moments { background: var(--navy); color: var(--cream); padding: 64px 16px; text-align: center; overflow-x: clip; }
 .ud-stage { position: relative; max-width: 780px; margin: 28px auto 0; min-height: 360px; display: flex; align-items: center; justify-content: center; }
 .ud-polaroid { width: 270px; background: #fff; padding: 14px 14px 22px; border-radius: 3px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45); position: relative; z-index: 5; }
 .ud-polaroid img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; display: block; }
@@ -538,12 +544,13 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
 .ud-peek--right { right: 24px; transform: scale(0.9) rotate(6deg); }
 @media (max-width: 640px) { .ud-peek { display: none; } }
 .ud-nav-btn { position: absolute; z-index: 10; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(212, 175, 55, 0.6); background: rgba(250, 246, 239, 0.16); color: var(--cream); cursor: pointer; }
-.ud-nav-btn--prev { left: 6px; }
-.ud-nav-btn--next { right: 6px; }
+.ud-nav-btn--prev { left: 10px; }
+.ud-nav-btn--next { right: 10px; }
 .ud-counter { margin-top: 22px; font-size: 0.78rem; letter-spacing: 0.22em; color: var(--gold); font-weight: 600; }
-.ud-rsvp { background: var(--navy); color: var(--cream); padding: 56px 20px 90px; text-align: center; }
-.ud-float-left { position: fixed; bottom: 20px; left: 20px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; background: var(--navy); color: var(--cream); border: 2px solid var(--gold); cursor: pointer; }
-.ud-float-rsvp { position: fixed; bottom: 20px; right: 20px; z-index: 60; padding: 11px 22px; border-radius: 999px; background: var(--royal-blue); color: #fff; border: 1.5px solid var(--gold); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+.ud-rsvp { background: var(--navy); color: var(--cream); padding: 56px 20px calc(84px + env(safe-area-inset-bottom)); text-align: center; }
+.ud-float-left { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 20px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; background: var(--navy); color: var(--cream); border: 2px solid var(--gold); cursor: pointer; }
+.ud-float-rsvp { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); right: 20px; z-index: 60; min-height: 44px; display: inline-flex; align-items: center; padding: 11px 22px; border-radius: 999px; background: var(--royal-blue); color: #fff; border: 1.5px solid var(--gold); text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: opacity 0.25s ease, transform 0.25s ease; }
+.ud-float-rsvp.is-hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
 .rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
 .rv-reveal.is-visible { opacity: 1; transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) { .ud-arch-wrap { animation: none !important; opacity: 1 !important; transform: none !important; } .rv-reveal { transition: none !important; opacity: 1 !important; transform: none !important; } }

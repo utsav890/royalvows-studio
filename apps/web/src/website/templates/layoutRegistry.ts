@@ -181,13 +181,13 @@ export const LAYOUT_VARIANTS: Record<LayoutVariant, LayoutVariantDefinition> = {
       style: 'framed-banner',
     },
     sections: {
-      defaultBorder: 'none',
+      defaultBorder: 'double-gold',
       defaultSpacing: 'comfortable',
       pageFrame: false,
     },
     defaults: {
       sectionSpacing: 'comfortable',
-      borderStyle: 'none',
+      borderStyle: 'gold-double',
     },
   },
 };

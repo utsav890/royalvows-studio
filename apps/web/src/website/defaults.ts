@@ -17,6 +17,16 @@ export const DEFAULT_ANIMATIONS: AnimationSettings = {
   countdownTick: 'static',
 };
 
+export const UDAIPUR_DEFAULT_ANIMATIONS: AnimationSettings = {
+  openingGate: 'skip',
+  heroEntrance: 'majestic-bloom',
+  cardRevealStyle: '3d-flip',
+  scrollEntrance: 'fade-up',
+  cardAccentEffect: 'gold-shimmer',
+  ambientParticles: 'gold-sparkles',
+  countdownTick: 'flip-digit',
+};
+
 export const THEME_PRESETS: Record<string, WebsiteThemeConfig> = {
   'royal-burgundy': {
     templateId: 'royal-burgundy',
@@ -176,8 +186,9 @@ export const THEME_PRESETS: Record<string, WebsiteThemeConfig> = {
     textColor: '#0f1c30',
     headingFont: 'Cormorant Garamond',
     bodyFont: 'DM Sans',
-    blessingFont: 'Rozha One',
+    blessingFont: 'Tiro Devanagari Hindi',
     sectionSpacing: 'comfortable',
+    borderStyle: 'gold-double',
     decorativeStyle: 'rajasthani-jharokha',
   },
 };
@@ -281,6 +292,9 @@ export function buildInitialWebsiteState(
         },
       ];
 
+  const baseAnimations =
+    project.template_id === 'udaipur-blue-city' ? UDAIPUR_DEFAULT_ANIMATIONS : DEFAULT_ANIMATIONS;
+
   const defaultContent: WebsiteContentConfig = {
     announcement: 'Together with their families, joyfully invite you to their wedding celebration',
     hindiBlessing: 'श्री गणेशाय नमः',
@@ -300,7 +314,7 @@ export function buildInitialWebsiteState(
     enableVeilIntro: true,
     enableCardVeil: true,
     enableFloatingPetals: true,
-    animations: { ...DEFAULT_ANIMATIONS },
+    animations: { ...baseAnimations },
     sections: DEFAULT_SECTIONS,
   };
 
@@ -308,7 +322,7 @@ export function buildInitialWebsiteState(
     ...defaultContent,
     ...(project.content_config || {}),
     animations: {
-      ...DEFAULT_ANIMATIONS,
+      ...baseAnimations,
       ...(project.content_config?.animations || {}),
     },
     sections: project.content_config?.sections?.length

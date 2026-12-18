@@ -18,9 +18,11 @@ export function generateUdaipurStandaloneHtml(
   const bride = project.bride_name || 'Ananya';
   const groom = project.groom_name || 'Aarav';
   const anim = {
+    heroEntrance: content.animations?.heroEntrance || 'majestic-bloom',
+    cardRevealStyle: content.animations?.cardRevealStyle || '3d-flip',
     scrollEntrance: content.animations?.scrollEntrance || 'fade-up',
-    cardAccentEffect: content.animations?.cardAccentEffect || 'none',
-    countdownTick: content.animations?.countdownTick || 'static',
+    cardAccentEffect: content.animations?.cardAccentEffect || 'gold-shimmer',
+    countdownTick: content.animations?.countdownTick || 'flip-digit',
   };
   const title = `${groom} & ${bride} — Wedding Invitation`;
   const desc = `${content.announcement} · ${project.wedding_date || ''} · ${project.venue_name || ''}`;
@@ -171,7 +173,7 @@ export function generateUdaipurStandaloneHtml(
       overflow: hidden;
     }
     .ud-hindi {
-      font-family: 'Rozha One', 'Tiro Devanagari Hindi', serif;
+      font-family: 'Tiro Devanagari Hindi', 'Rozha One', serif;
       font-size: clamp(1.25rem, 3vw, 1.65rem);
       color: var(--navy);
     }
@@ -292,6 +294,8 @@ export function generateUdaipurStandaloneHtml(
       padding: 52px 20px;
       text-align: center;
       background: var(--cream);
+      border-top: 4px double var(--gold);
+      border-bottom: 4px double var(--gold);
     }
     .ud-vine { width: min(560px, 100%); height: 28px; display: block; margin: 0 auto; }
     .ud-vine--flip { transform: rotate(180deg); }
@@ -388,6 +392,7 @@ export function generateUdaipurStandaloneHtml(
       color: var(--cream);
       padding: 64px 16px;
       text-align: center;
+      overflow-x: clip;
     }
     .ud-stage {
       position: relative;
@@ -443,8 +448,8 @@ export function generateUdaipurStandaloneHtml(
       cursor: pointer;
       font-size: 1.1rem;
     }
-    .ud-nav-btn--prev { left: 6px; }
-    .ud-nav-btn--next { right: 6px; }
+    .ud-nav-btn--prev { left: 10px; }
+    .ud-nav-btn--next { right: 10px; }
     .ud-counter { margin-top: 22px; font-size: 0.78rem; letter-spacing: 0.22em; color: var(--gold); font-weight: 600; }
     .ud-countdown-sec { padding: 52px 20px; text-align: center; background: var(--cream); }
     .ud-cd-grid {
@@ -472,7 +477,7 @@ export function generateUdaipurStandaloneHtml(
     .ud-rsvp {
       background: var(--navy);
       color: var(--cream);
-      padding: 56px 20px 90px;
+      padding: 56px 20px calc(84px + env(safe-area-inset-bottom));
       text-align: center;
     }
     .ud-rsvp-card {
@@ -530,6 +535,12 @@ export function generateUdaipurStandaloneHtml(
       font-size: 0.85rem;
       font-weight: 600;
       touch-action: manipulation;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .ud-float-rsvp.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
     }
     .rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
     [data-rv-scroll="none"] .rv-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -546,7 +557,7 @@ export function generateUdaipurStandaloneHtml(
     }
   </style>
 </head>
-<body data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}">
+<body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}">
   ${content.musicUrl ? `<audio id="ud-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
 
   <section class="ud-hero" id="rv-sec-hero">
@@ -763,6 +774,16 @@ export function generateUdaipurStandaloneHtml(
         var name = document.getElementById('ud-rsvp-name').value || 'Guest';
         f.innerHTML = '<p style="font-weight:600;color:#286fd1">Thank you, ' + name.replace(/</g,'&lt;') + '! Your RSVP has been noted.</p>';
       });
+    })();
+    (function(){
+      var rsvpSec = document.getElementById('udaipur-rsvp');
+      var floatBtn = document.querySelector('.ud-float-rsvp');
+      if (!rsvpSec || !floatBtn || !('IntersectionObserver' in window)) return;
+      var ro = new IntersectionObserver(function(entries){
+        if (entries[0] && entries[0].isIntersecting) floatBtn.classList.add('is-hidden');
+        else floatBtn.classList.remove('is-hidden');
+      }, { threshold: 0.15 });
+      ro.observe(rsvpSec);
     })();
   </script>
 </body>

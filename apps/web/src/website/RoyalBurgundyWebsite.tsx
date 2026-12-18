@@ -30,6 +30,7 @@ export function RoyalBurgundyWebsite({
   const [veilLifted, setVeilLifted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const [isRsvpVisible, setIsRsvpVisible] = useState(false);
   const isUdaipur = theme.layoutVariant === 'udaipur-blue-city';
 
   const veilEnabled = Boolean(content.enableVeilIntro) && !isUdaipur;
@@ -85,6 +86,21 @@ export function RoyalBurgundyWebsite({
     content.animations?.cardRevealStyle,
     veilReplayKey,
   ]);
+
+  // Hide floating RSVP pill when #udaipur-rsvp footer is in view
+  useEffect(() => {
+    if (!isUdaipur || typeof IntersectionObserver === 'undefined') return;
+    const footerEl = containerRef.current?.querySelector('#udaipur-rsvp');
+    if (!footerEl) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        setIsRsvpVisible(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.15 }
+    );
+    obs.observe(footerEl);
+    return () => obs.disconnect();
+  }, [isUdaipur, theme.layoutVariant]);
 
   // Smooth cinematic auto-scroll (~52 px/sec) for Udaipur Blue City
   useEffect(() => {
@@ -279,7 +295,9 @@ export function RoyalBurgundyWebsite({
               e.stopPropagation();
               handleJumpToSection('footer');
             }}
-            className="pointer-events-auto px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-lg border transition-transform hover:scale-105"
+            className={`min-h-[44px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-lg border transition-all duration-300 hover:scale-105 ${
+              isRsvpVisible ? 'opacity-0 pointer-events-none translate-y-2' : 'pointer-events-auto opacity-100 translate-y-0'
+            }`}
             style={{
               backgroundColor: '#286fd1',
               borderColor: '#d4af37',
