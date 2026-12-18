@@ -31,7 +31,7 @@ interface BrandKitPanelProps {
   onUpdateBrandKit: (kit: BrandKitConfig) => void;
   onApplyPalette: (palette: ColorPalette) => void;
   onApplyFontPair: (fontPair: FontPair) => void;
-  onApplyTextStyle: (style: TextStylePreset, target: 'heading' | 'body' | 'accent' | 'caption') => void;
+  onApplyTextStyle?: (style: TextStylePreset, target: 'heading' | 'body' | 'accent' | 'caption') => void;
   onAddDecoration: (decoration: BrandDecoration) => void;
 }
 

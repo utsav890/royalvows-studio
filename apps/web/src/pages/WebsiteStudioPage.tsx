@@ -51,7 +51,7 @@ import {
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
 import { useToast } from '@/components/Toast';
-import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, DEFAULT_SECTIONS, DEFAULT_ANIMATION_STUDIO_CONFIG } from '@/website/defaults';
+import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, DEFAULT_SECTIONS, DEFAULT_ANIMATION_STUDIO_CONFIG, createDefaultBrandKit } from '@/website/defaults';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import { getAllLayoutVariants } from '@/website/templates/layoutRegistry';
@@ -63,6 +63,7 @@ import { CinematicReelModal } from '@/components/studio/CinematicReelModal';
 import { AnimationStudioModal } from '@/components/studio/AnimationStudioModal';
 import { StudioLayersDrawer } from '@/components/studio/StudioLayersDrawer';
 import { ElementInspectorPanel } from '@/components/studio/ElementInspectorPanel';
+import { BrandKitPanel } from '@/components/studio/BrandKitPanel';
 import {
   validateProjectForExport,
   generateStandaloneHtml,
@@ -81,7 +82,7 @@ import type {
   ElementStyleConfig,
 } from '@/types';
 
-type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'layers' | 'elements' | 'backgrounds' | 'theme' | 'animations' | 'music' | 'templates';
+type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'layers' | 'elements' | 'backgrounds' | 'theme' | 'animations' | 'music' | 'templates' | 'brandkit';
 type MobilePane = 'editor' | 'preview' | 'properties';
 
 interface StudioSnapshot {
@@ -482,6 +483,7 @@ export function WebsiteStudioPage() {
     { id: 'animations', label: 'Animations', icon: Sparkles },
     { id: 'music', label: 'Music & media', icon: Music },
     { id: 'templates', label: 'Template Manager', icon: FolderPlus },
+    { id: 'brandkit', label: 'Brand Kit', icon: Sparkles },
   ];
 
   return (
@@ -2187,6 +2189,66 @@ export function WebsiteStudioPage() {
                       Templates contain <code className="font-mono">theme</code> (colors, fonts, spacing) and <code className="font-mono">content</code> (text, images, events). Upload a JSON file with both properties to load a complete template.
                     </p>
                   </div>
+                </div>
+              )}
+
+              {activeTab === 'brandkit' && (
+                <div className="space-y-4">
+                  <BrandKitPanel
+                    brandKit={content.brandKit}
+                    project={project}
+                    onUpdateBrandKit={(kit) => commitChange((s) => ({ ...s, content: { ...s.content, brandKit: kit } }))}
+                    onApplyPalette={(palette) => {
+                      const activePalette = content.brandKit?.colorPalettes.find(p => p.id === palette.id);
+                      if (activePalette) {
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            brandKit: s.content.brandKit
+                              ? { ...s.content.brandKit, activePaletteId: palette.id }
+                              : createDefaultBrandKit(s.project.bride_name, s.project.groom_name),
+                          },
+                        }));
+                      }
+                    }}
+                    onApplyFontPair={(fontPair) => {
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          brandKit: s.content.brandKit
+                            ? { ...s.content.brandKit, activeFontPairId: fontPair.id }
+                            : createDefaultBrandKit(s.project.bride_name, s.project.groom_name),
+                        },
+                      }));
+                    }}
+                    onAddDecoration={(decoration) => {
+                      // Add decoration to canvas as SVG element
+                      const newEl: CanvasOverlayElement = {
+                        id: `el-deco-${decoration.id}-${Date.now()}`,
+                        sectionId: selectedSection || 'hero',
+                        kind: 'svg',
+                        label: decoration.name,
+                        content: decoration.svg,
+                        x: 100,
+                        y: 100,
+                        width: 96,
+                        height: 96,
+                      };
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          canvasElements: [...(s.content.canvasElements || []), newEl],
+                          elementPositions: {
+                            ...(s.content.elementPositions || {}),
+                            [newEl.id]: { x: 100, y: 100 },
+                          },
+                        },
+                      }));
+                    }}
+                  />
                 </div>
               )}
             </div>
