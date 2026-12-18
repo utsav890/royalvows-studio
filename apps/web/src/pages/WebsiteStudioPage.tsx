@@ -63,7 +63,7 @@ import type {
   WebsiteSectionMeta,
 } from '@/types';
 
-type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'theme' | 'animations' | 'music' | 'templates';
+type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'elements' | 'theme' | 'animations' | 'music' | 'templates';
 type MobilePane = 'editor' | 'preview' | 'properties';
 
 interface StudioSnapshot {
@@ -367,6 +367,7 @@ export function WebsiteStudioPage() {
     { id: 'photos', label: 'Couple photos', icon: ImageIcon },
     { id: 'events', label: 'Wedding events', icon: Sparkles },
     { id: 'sections', label: 'Sections', icon: Layers },
+    { id: 'elements', label: 'Elements', icon: Plus },
     { id: 'theme', label: 'Theme & templates', icon: Palette },
     { id: 'animations', label: 'Animations', icon: Sparkles },
     { id: 'music', label: 'Music & media', icon: Music },
@@ -1140,6 +1141,82 @@ export function WebsiteStudioPage() {
                 </div>
               )}
 
+              {activeTab === 'elements' && (
+                <div className="space-y-3">
+                  <p className="text-xs text-champagne-600">
+                    Click any Canva-style block below to add it to your invitation canvas, then drag, resize, rotate, or edit it live.
+                  </p>
+                  <div className="grid grid-cols-1 gap-2">
+                    {[
+                      {
+                        title: 'Text & Blessing Block',
+                        subtitle: 'With Love & Blessings',
+                        body: 'Your presence at our wedding is the greatest gift of all.',
+                        imageUrl: '',
+                      },
+                      {
+                        title: 'Photo Story Card',
+                        subtitle: 'Our Journey Together',
+                        body: 'From our very first meeting to forever in the City of Lakes.',
+                        imageUrl:
+                          theme.templateId === 'udaipur-blue-city'
+                            ? '/assets/templates/udaipur-mandap-bg.jpg'
+                            : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+                      },
+                      {
+                        title: 'Dress Code & Attire',
+                        subtitle: 'Royal Festive Elegance',
+                        body: 'Haldi: Shades of Marigold & Yellow · Wedding: Traditional Indian Attire',
+                        imageUrl: '',
+                      },
+                      {
+                        title: 'Travel & Hospitality',
+                        subtitle: 'Arrivals & Stay',
+                        body: 'Airport transfers and hotel check-in details will be shared with confirmed guests.',
+                        imageUrl: '',
+                        ctaLabel: 'View Map',
+                        ctaUrl: content.mapUrl || 'https://maps.google.com',
+                      },
+                    ].map((preset) => (
+                      <button
+                        key={preset.title}
+                        type="button"
+                        onClick={() => {
+                          const newId = `custom-${Date.now()}`;
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              sections: [
+                                ...s.content.sections,
+                                {
+                                  id: newId,
+                                  label: preset.title,
+                                  enabled: true,
+                                  subtitle: preset.subtitle,
+                                  body: preset.body,
+                                  imageUrl: preset.imageUrl || undefined,
+                                  ctaLabel: preset.ctaLabel,
+                                  ctaUrl: preset.ctaUrl,
+                                },
+                              ],
+                            },
+                          }));
+                          setSelectedSection(newId);
+                        }}
+                        className="p-3 rounded-xl border border-champagne-200 bg-white hover:border-burgundy-950 hover:bg-burgundy-50/40 text-left transition-all"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-burgundy-950">{preset.title}</span>
+                          <Plus className="w-3.5 h-3.5 text-antique-gold-950" />
+                        </div>
+                        <p className="text-[11px] text-champagne-600 mt-0.5 truncate">{preset.subtitle}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {activeTab === 'theme' && (
                 <div className="space-y-4">
                   <div>
@@ -1856,60 +1933,211 @@ export function WebsiteStudioPage() {
           className={`${mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
             } flex-1 flex-col bg-champagne-100/70 overflow-y-auto p-4 lg:p-6 items-center`}
         >
-          {activeSectionMeta && (
+          {(activeSectionMeta || selectedElementId) && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="sticky top-2 z-30 mb-3 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-white/95 backdrop-blur border border-champagne-300 shadow-lg text-xs max-w-full"
+              className="sticky top-2 z-30 mb-3 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur border border-champagne-300 shadow-lg text-xs max-w-full"
             >
-              <span className="font-semibold text-burgundy-950 truncate max-w-[180px]">
-                Page: {activeSectionMeta.label}
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const newId = `custom-${Date.now()}`;
-                    commitChange((s) => {
-                      const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
-                      const arr = [...s.content.sections];
-                      arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
-                        id: newId,
-                        label: 'New Royal Page',
-                        enabled: true,
-                        subtitle: 'Wedding Details',
-                        body: 'Add your custom invitation message, dress code, or travel notes here.',
-                        imageUrl:
-                          s.theme.templateId === 'udaipur-blue-city'
-                            ? '/assets/templates/udaipur-mandap-bg.jpg'
-                            : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
-                      });
-                      return { ...s, content: { ...s.content, sections: arr } };
-                    });
-                    setSelectedSection(newId);
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-burgundy-950 text-ivory-50 hover:opacity-90"
-                >
-                  <Plus className="w-3 h-3" />
-                  Add Page Below
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    commitChange((s) => ({
-                      ...s,
-                      content: {
-                        ...s.content,
-                        sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
-                      },
-                    }));
-                    setSelectedSection(null);
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
-                >
-                  <Trash2 className="w-3 h-3" />
-                  Remove Page
-                </button>
-              </div>
+              {selectedElementId ? (
+                <>
+                  <span className="font-semibold text-blue-950 truncate max-w-[140px]">
+                    {selectedElementId}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="flex items-center gap-1 text-[11px]">
+                      <span>Scale</span>
+                      <input
+                        type="range"
+                        min="0.6"
+                        max="1.6"
+                        step="0.05"
+                        value={content.elementStyles?.[selectedElementId]?.scale ?? 1}
+                        onChange={(e) => {
+                          const scale = Number(e.target.value);
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              elementStyles: {
+                                ...(s.content.elementStyles || {}),
+                                [selectedElementId]: {
+                                  ...(s.content.elementStyles?.[selectedElementId] || {}),
+                                  scale,
+                                },
+                              },
+                            },
+                          }));
+                        }}
+                        className="w-16 accent-blue-600"
+                      />
+                    </label>
+                    <label className="flex items-center gap-1 text-[11px]">
+                      <span>Rotate</span>
+                      <input
+                        type="range"
+                        min="-45"
+                        max="45"
+                        step="1"
+                        value={content.elementStyles?.[selectedElementId]?.rotate ?? 0}
+                        onChange={(e) => {
+                          const rotate = Number(e.target.value);
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              elementStyles: {
+                                ...(s.content.elementStyles || {}),
+                                [selectedElementId]: {
+                                  ...(s.content.elementStyles?.[selectedElementId] || {}),
+                                  rotate,
+                                },
+                              },
+                            },
+                          }));
+                        }}
+                        className="w-16 accent-blue-600"
+                      />
+                    </label>
+                    <label className="flex items-center gap-1 text-[11px]">
+                      <span>Opacity</span>
+                      <input
+                        type="range"
+                        min="0.2"
+                        max="1"
+                        step="0.05"
+                        value={content.elementStyles?.[selectedElementId]?.opacity ?? 1}
+                        onChange={(e) => {
+                          const opacity = Number(e.target.value);
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              elementStyles: {
+                                ...(s.content.elementStyles || {}),
+                                [selectedElementId]: {
+                                  ...(s.content.elementStyles?.[selectedElementId] || {}),
+                                  opacity,
+                                },
+                              },
+                            },
+                          }));
+                        }}
+                        className="w-14 accent-blue-600"
+                      />
+                    </label>
+                    <input
+                      type="color"
+                      title="Element text color"
+                      value={content.elementStyles?.[selectedElementId]?.color || '#0f1c30'}
+                      onChange={(e) => {
+                        const color = e.target.value;
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            elementStyles: {
+                              ...(s.content.elementStyles || {}),
+                              [selectedElementId]: {
+                                ...(s.content.elementStyles?.[selectedElementId] || {}),
+                                color,
+                              },
+                            },
+                          },
+                        }));
+                      }}
+                      className="w-6 h-6 rounded border cursor-pointer"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        commitChange((s) => {
+                          const nextPos = { ...(s.content.elementPositions || {}) };
+                          const nextSty = { ...(s.content.elementStyles || {}) };
+                          delete nextPos[selectedElementId];
+                          delete nextSty[selectedElementId];
+                          return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
+                        })
+                      }
+                      className="px-2 py-1 rounded-full font-semibold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </>
+              ) : activeSectionMeta ? (
+                <>
+                  <span className="font-semibold text-burgundy-950 truncate max-w-[160px]">
+                    Page: {activeSectionMeta.label}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newId = `custom-${Date.now()}`;
+                        commitChange((s) => {
+                          const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+                          const arr = [...s.content.sections];
+                          arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
+                            ...activeSectionMeta,
+                            id: newId,
+                            label: `${activeSectionMeta.label} (Copy)`,
+                            enabled: true,
+                          });
+                          return { ...s, content: { ...s.content, sections: arr } };
+                        });
+                        setSelectedSection(newId);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-champagne-100 text-burgundy-950 hover:bg-champagne-200"
+                    >
+                      Duplicate
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newId = `custom-${Date.now()}`;
+                        commitChange((s) => {
+                          const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+                          const arr = [...s.content.sections];
+                          arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
+                            id: newId,
+                            label: 'New Royal Page',
+                            enabled: true,
+                            subtitle: 'Wedding Details',
+                            body: 'Add your custom invitation message, dress code, or travel notes here.',
+                            imageUrl:
+                              s.theme.templateId === 'udaipur-blue-city'
+                                ? '/assets/templates/udaipur-mandap-bg.jpg'
+                                : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+                          });
+                          return { ...s, content: { ...s.content, sections: arr } };
+                        });
+                        setSelectedSection(newId);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-burgundy-950 text-ivory-50 hover:opacity-90"
+                    >
+                      <Plus className="w-3 h-3" />
+                      Add Page Below
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
+                          },
+                        }));
+                        setSelectedSection(null);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Remove Page
+                    </button>
+                  </div>
+                </>
+              ) : null}
             </div>
           )}
           <div

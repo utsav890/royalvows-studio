@@ -242,6 +242,10 @@ export interface WebsiteContentConfig {
   enableFloatingPetals?: boolean;
   animations?: AnimationSettings;
   elementPositions?: Record<string, { x: number; y: number }>;
+  elementStyles?: Record<
+    string,
+    { scale?: number; rotate?: number; opacity?: number; color?: string; hidden?: boolean }
+  >;
   sections: WebsiteSectionMeta[];
 }
 

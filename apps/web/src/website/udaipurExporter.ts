@@ -821,9 +821,19 @@ export function generateUdaipurStandaloneHtml(
     })();
     (function(){
       var pos = ${positionsJson};
+      var sty = ${JSON.stringify(content.elementStyles || {}).replace(/</g, '\\u003c')};
       document.querySelectorAll('[data-rv-drag]').forEach(function(el){
-        var p = pos[el.getAttribute('data-rv-drag')];
-        if (p && (p.x || p.y)) el.style.transform = 'translate(' + (p.x || 0) + 'px,' + (p.y || 0) + 'px)';
+        var id = el.getAttribute('data-rv-drag');
+        var p = pos[id] || { x: 0, y: 0 };
+        var s = sty[id] || {};
+        var t = [];
+        if (p.x || p.y) t.push('translate(' + (p.x || 0) + 'px,' + (p.y || 0) + 'px)');
+        if (s.scale && s.scale !== 1) t.push('scale(' + s.scale + ')');
+        if (s.rotate) t.push('rotate(' + s.rotate + 'deg)');
+        if (t.length) el.style.transform = t.join(' ');
+        if (s.opacity !== undefined) el.style.opacity = String(s.opacity);
+        if (s.color) el.style.color = s.color;
+        if (s.hidden) el.style.display = 'none';
       });
     })();
   </script>

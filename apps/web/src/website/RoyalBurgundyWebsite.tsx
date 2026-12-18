@@ -188,27 +188,35 @@ export function RoyalBurgundyWebsite({
     }
   }, [animFocus?.nonce, animFocus?.kind, animFocus?.section, isUdaipur]);
 
-  // Apply saved elementPositions and selection highlight to [data-rv-drag] elements
+  // Apply saved elementPositions, elementStyles, and selection highlight to [data-rv-drag] elements
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
     const positions = content.elementPositions || {};
+    const styles = content.elementStyles || {};
     root.querySelectorAll<HTMLElement>('[data-rv-drag]').forEach((el) => {
       const id = el.getAttribute('data-rv-drag');
       if (!id) return;
-      const pos = positions[id];
-      if (pos && (pos.x !== 0 || pos.y !== 0)) {
-        el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-      } else {
-        el.style.transform = '';
-      }
+      const pos = positions[id] || { x: 0, y: 0 };
+      const st = styles[id] || {};
+      const parts: string[] = [];
+      if (pos.x !== 0 || pos.y !== 0) parts.push(`translate(${pos.x}px, ${pos.y}px)`);
+      if (st.scale !== undefined && st.scale !== 1) parts.push(`scale(${st.scale})`);
+      if (st.rotate !== undefined && st.rotate !== 0) parts.push(`rotate(${st.rotate}deg)`);
+      el.style.transform = parts.join(' ');
+      el.style.opacity = st.hidden ? '0.15' : st.opacity !== undefined ? String(st.opacity) : '';
+      if (!isEditMode && st.hidden) el.style.display = 'none';
+      else el.style.display = '';
+      if (st.color) el.style.color = st.color;
+      else el.style.color = '';
+
       if (isEditMode && selectedElementId === id) {
         el.setAttribute('data-rv-selected', '1');
       } else {
         el.removeAttribute('data-rv-selected');
       }
     });
-  }, [content.elementPositions, selectedElementId, isEditMode, theme.layoutVariant, content.sections]);
+  }, [content.elementPositions, content.elementStyles, selectedElementId, isEditMode, theme.layoutVariant, content.sections]);
 
   // Keyboard arrow-key nudging (1px or 10px with Shift) in Studio edit mode
   useEffect(() => {
