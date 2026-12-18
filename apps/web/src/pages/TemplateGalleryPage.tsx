@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
-import { Crown, Eye, ArrowRight, Search, Sparkles, Monitor, Smartphone, X } from 'lucide-react';
+import { Crown, Eye, Search, Sparkles, Monitor, Smartphone, X, Globe, Clapperboard } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { buildInitialWebsiteState, THEME_PRESETS } from '@/website/defaults';
@@ -219,13 +219,22 @@ export function TemplateGalleryPage() {
                   <Smartphone className="w-4 h-4" />
                 </button>
               </div>
-              <button
-                onClick={() => navigate(`/projects/new?template=${previewTemplate.id}`)}
-                className="btn-primary py-2 px-4 text-xs"
-              >
-                Use This Template
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => navigate(`/projects/new?template=${previewTemplate.id}&type=website`)}
+                  className="btn-primary py-2 px-4 text-xs flex items-center gap-1"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  Website
+                </button>
+                <button
+                  onClick={() => navigate(`/projects/new?template=${previewTemplate.id}&type=video`)}
+                  className="btn-secondary py-2 px-4 text-xs flex items-center gap-1"
+                >
+                  <Clapperboard className="w-3.5 h-3.5" />
+                  Video
+                </button>
+              </div>
               <button
                 onClick={() => setPreviewTemplate(null)}
                 className="p-2 rounded-lg hover:bg-champagne-100"
@@ -306,11 +315,24 @@ function TemplateCard({
             Preview
           </button>
           <NavLink
-            to={`/projects/new?template=${template.id}`}
+            to={`/projects/new?template=${template.id}&type=website`}
             className="btn-primary py-2 px-3 text-xs text-center"
           >
-            Use Template
+            <Globe className="w-3.5 h-3.5 mr-1" />
+            Website
           </NavLink>
+        </div>
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <NavLink
+            to={`/projects/new?template=${template.id}&type=video`}
+            className="btn-secondary py-2 px-3 text-xs text-center"
+          >
+            <Clapperboard className="w-3.5 h-3.5 mr-1" />
+            Video
+          </NavLink>
+          <button onClick={() => onPreview()} className="btn-ghost py-2 px-3 text-xs text-center">
+            Preview
+          </button>
         </div>
       </div>
     </article>
