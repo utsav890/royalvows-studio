@@ -273,8 +273,110 @@ export function UdaipurBlueCityLayout({
 
   const groom = groomName(project);
   const bride = brideName(project);
-  const enabledSectionIds = content.sections.filter((s) => s.enabled).map((s) => s.id);
+  const enabledSections = content.sections.filter((s) => s.enabled);
   const sectionMap: Partial<Record<WebsiteSectionId, JSX.Element>> = {};
+
+  sectionMap.blessings = (
+    <section
+      key="blessings"
+      data-rv-section="blessings"
+      {...sectionClick('blessings')}
+      className={`px-6 py-14 sm:py-20 text-center rv-reveal ${doubleBorderClass} ${sectionClick('blessings').className || ''}`}
+      style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
+    >
+      <div className="max-w-2xl mx-auto">
+        {content.blessingImageUrl ? (
+          <img
+            src={content.blessingImageUrl}
+            alt="Blessings"
+            className="w-24 h-24 rounded-full object-cover mx-auto mb-4 border-4 border-double"
+            style={{ borderColor: '#d4af37' }}
+          />
+        ) : (
+          <div
+            className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl border-2"
+            style={{ ...blessingFont, borderColor: '#d4af37', color: '#286fd1', backgroundColor: '#ffffff' }}
+          >
+            ॐ
+          </div>
+        )}
+        <h2 className="text-2xl sm:text-3xl font-semibold mb-2" style={{ ...blessingFont, color: '#0f1c30' }}>
+          {content.hindiBlessing || 'श्री गणेशाय नमः'}
+        </h2>
+        <FloralVineBorder />
+        <p className="text-sm text-[#0f1c30]/75 mt-3 max-w-md mx-auto">
+          {content.blessingSubtitle || 'With the divine blessings of Lord Ganesha and our elders.'}
+        </p>
+      </div>
+    </section>
+  );
+
+  sectionMap.countdown = (
+    <section
+      key="countdown"
+      data-rv-section="countdown"
+      {...sectionClick('countdown')}
+      className={`px-6 py-16 sm:py-20 text-center rv-reveal ${doubleBorderClass} ${sectionClick('countdown').className || ''}`}
+      style={{
+        background: 'linear-gradient(180deg, #b8cef5 0%, #9bb7e8 100%)',
+        borderColor: '#d4af37',
+      }}
+    >
+      <div className="max-w-xl mx-auto">
+        <p className="text-[11px] uppercase tracking-[0.24em] font-semibold mb-1 text-[#0f1c30]/80">
+          Counting Down
+        </p>
+        <h2 className="text-3xl sm:text-4xl font-semibold italic mb-6" style={{ ...headingFont, color: '#0f1c30' }}>
+          Until We Say I Do
+        </h2>
+        <div className="grid grid-cols-4 gap-2.5 max-w-sm mx-auto">
+          {[
+            { v: timeLeft.days, l: 'Days' },
+            { v: timeLeft.hours, l: 'Hours' },
+            { v: timeLeft.mins, l: 'Mins' },
+            { v: timeLeft.secs, l: 'Secs' },
+          ].map((item) => (
+            <div
+              key={item.l}
+              className="py-3.5 rounded-xl border-2 shadow-sm"
+              style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
+            >
+              <span key={item.v} className="rv-cd-flip block text-2xl font-semibold italic" style={{ ...headingFont, color: '#286fd1' }}>
+                {item.v}
+              </span>
+              <span className="text-[10px] uppercase tracking-widest text-[#0f1c30]/65">{item.l}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  sectionMap.family = (
+    <section
+      key="family"
+      data-rv-section="family"
+      {...sectionClick('family')}
+      className={`px-6 py-16 sm:py-20 text-center rv-reveal ${doubleBorderClass} ${sectionClick('family').className || ''}`}
+      style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
+    >
+      <div className="max-w-xl mx-auto p-8 rounded-2xl border-2 bg-white shadow-sm" style={{ borderColor: '#d4af37' }}>
+        <p className="text-[11px] uppercase tracking-[0.24em] font-semibold mb-1" style={{ color: '#286fd1' }}>
+          With Warmth
+        </p>
+        <h2 className="text-3xl font-semibold italic mb-3" style={{ ...headingFont, color: '#0f1c30' }}>
+          Family Invitation
+        </h2>
+        <p className="text-sm text-[#0f1c30]/80 mb-4">
+          {project.invitation_message || content.closingBlessing}
+        </p>
+        <p className="text-xl font-semibold italic" style={{ ...headingFont, color: '#286fd1' }}>
+          {content.brideFamily} &amp; {content.groomFamily}
+        </p>
+        <p className="text-xs text-[#0f1c30]/65 mt-2">{content.closingBlessing}</p>
+      </div>
+    </section>
+  );
 
   sectionMap.hero = (
       <section
@@ -784,7 +886,41 @@ export function UdaipurBlueCityLayout({
 
   return (
     <div className="w-full" style={{ backgroundColor: '#faf6ef', color: '#0f1c30', overflowX: 'clip' }}>
-      {enabledSectionIds.map((secId) => sectionMap[secId] || null)}
+      {enabledSections.map((sec) => {
+        if (sectionMap[sec.id]) return sectionMap[sec.id];
+        if (String(sec.id).startsWith('custom-')) {
+          return (
+            <section
+              key={sec.id}
+              data-rv-section={sec.id}
+              {...sectionClick(sec.id)}
+              className={`px-6 py-16 sm:py-20 text-center rv-reveal ${doubleBorderClass} ${sectionClick(sec.id).className || ''}`}
+              style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
+            >
+              <div className="max-w-2xl mx-auto p-8 rounded-2xl border-2 bg-white shadow-sm" style={{ borderColor: '#d4af37' }}>
+                {sec.subtitle && (
+                  <p className="text-[11px] uppercase tracking-[0.24em] font-semibold mb-1" style={{ color: '#286fd1' }}>
+                    {sec.subtitle}
+                  </p>
+                )}
+                <h2 className="text-3xl sm:text-4xl font-semibold italic mb-4" style={{ ...headingFont, color: '#0f1c30' }}>
+                  {sec.label}
+                </h2>
+                {sec.imageUrl && (
+                  <img
+                    src={sec.imageUrl}
+                    alt={sec.label}
+                    className="w-full max-w-md mx-auto h-56 object-cover rounded-xl mb-5 border-2"
+                    style={{ borderColor: '#d4af37' }}
+                  />
+                )}
+                {sec.body && <p className="text-sm text-[#0f1c30]/80 leading-relaxed">{sec.body}</p>}
+              </div>
+            </section>
+          );
+        }
+        return null;
+      })}
     </div>
   );
 }

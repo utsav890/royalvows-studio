@@ -131,6 +131,26 @@ export function generateUdaipurStandaloneHtml(
 
   const momentsJson = JSON.stringify(moments).replace(/</g, '\\u003c');
 
+  const customPagesHtml = content.sections
+    .filter((s) => s.enabled && String(s.id).startsWith('custom-'))
+    .map(
+      (s, idx) => `
+  <section class="ud-intro rv-reveal" id="rv-sec-${escapeHtml(s.id)}">
+    <div style="max-width:680px;margin:0 auto;padding:32px;border:2px solid var(--gold);border-radius:18px;background:#fff">
+      ${s.subtitle ? `<p class="ud-eyebrow" style="color:var(--royal-blue)">${escapeHtml(s.subtitle)}</p>` : ''}
+      <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;margin-bottom:14px">${escapeHtml(s.label)}</h2>
+      ${resolveAsset(`custom-${idx}`, s.imageUrl) ? `<img src="${escapeHtml(resolveAsset(`custom-${idx}`, s.imageUrl))}" alt="${escapeHtml(s.label)}" style="width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;border:2px solid var(--gold);margin:0 auto 14px;display:block" />` : ''}
+      ${s.body ? `<p style="font-size:0.92rem;opacity:0.82">${escapeHtml(s.body)}</p>` : ''}
+    </div>
+  </section>`
+    )
+    .join('\n');
+
+  const isSecOn = (id: string) => {
+    const found = content.sections.find((s) => s.id === id);
+    return found ? found.enabled : true;
+  };
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -655,7 +675,7 @@ export function generateUdaipurStandaloneHtml(
     <p class="ud-counter" id="ud-counter">1/${moments.length}</p>
   </section>
 
-  <section class="ud-countdown-sec rv-reveal" id="rv-sec-venue">
+  ${isSecOn('venue') ? `<section class="ud-countdown-sec rv-reveal" id="rv-sec-venue">
     <p class="ud-eyebrow" style="color:var(--royal-blue)">Venue &amp; Countdown</p>
     <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2rem">${escapeHtml(project.venue_name || 'Taj Lake Palace, Udaipur')}</h2>
     <p style="font-size:0.86rem;opacity:0.75;margin-top:4px">${escapeHtml(project.venue_address || '')}</p>
@@ -665,9 +685,11 @@ export function generateUdaipurStandaloneHtml(
       <div class="ud-cd-box"><span id="ud-m">00</span><small>Mins</small></div>
       <div class="ud-cd-box"><span id="ud-s">00</span><small>Secs</small></div>
     </div>
-  </section>
+  </section>` : ''}
 
-  <footer class="ud-rsvp rv-reveal" id="udaipur-rsvp">
+  ${customPagesHtml}
+
+  ${isSecOn('footer') ? `<footer class="ud-rsvp rv-reveal" id="udaipur-rsvp">
     <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">${escapeHtml(content.rsvpHeading || 'Kindly RSVP')}</h2>
     <p style="font-size:0.84rem;color:var(--periwinkle);margin-top:4px">${escapeHtml(content.thankYouMessage)}</p>
     <form class="ud-rsvp-card" id="ud-rsvp-form">
@@ -676,7 +698,7 @@ export function generateUdaipurStandaloneHtml(
     </form>
     <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:var(--gold);margin-top:26px">${escapeHtml(groom)} &amp; ${escapeHtml(bride)}</p>
     <p style="font-size:0.75rem;color:var(--periwinkle);opacity:0.8">${escapeHtml(content.brideFamily)} &amp; ${escapeHtml(content.groomFamily)}</p>
-  </footer>
+  </footer>` : ''}
 
   <button type="button" class="ud-float-left" id="ud-play-btn" aria-label="Play auto-scroll and music">&#9654;</button>
   <a href="#udaipur-rsvp" class="ud-float-rsvp">RSVP</a>

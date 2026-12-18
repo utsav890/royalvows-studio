@@ -294,7 +294,27 @@ export function generateStandaloneHtml(
   const dividerAfter = new Set(['hero', 'couple', 'venue', 'family']);
   const enabledSections = content.sections.filter((s) => s.enabled && s.id !== 'moments');
   const renderedSections = enabledSections
-    .map((s) => (sectionHtmlMap[s.id] || '') + (dividerAfter.has(s.id) ? ribbonDividerHtml : ''))
+    .map((s) => {
+      if (sectionHtmlMap[s.id]) {
+        return sectionHtmlMap[s.id] + (dividerAfter.has(s.id) ? ribbonDividerHtml : '');
+      }
+      if (String(s.id).startsWith('custom-')) {
+        const img = resolveAsset(`custom-${s.id}`, s.imageUrl);
+        return `
+        <section class="rv-section rv-reveal" id="rv-sec-${escapeHtml(s.id)}">
+          <div class="rv-container">
+            <div class="rv-card-box">
+              ${s.subtitle ? `<span class="rv-eyebrow">${escapeHtml(s.subtitle)}</span>` : ''}
+              <h2 class="rv-heading">${escapeHtml(s.label)}</h2>
+              <div class="rv-divider"><span></span><i>✦</i><span></span></div>
+              ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(s.label)}" style="width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--secondary);margin:0 auto 14px;display:block" />` : ''}
+              ${s.body ? `<p class="rv-muted">${escapeHtml(s.body)}</p>` : ''}
+            </div>
+          </div>
+        </section>`;
+      }
+      return '';
+    })
     .join('\n');
 
   const veilIntroHtml =
