@@ -836,9 +836,9 @@ export function RoyalBurgundyWebsite({
           ))}
         </div>
       )}
-      {showCenterGuide && (
+      {showCenterGuide && isEditMode && (
         <div
-          className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px border-l border-dashed border-[#286fd1] z-50 pointer-events-none"
+          className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px border-l border-dashed border-[#C8A45D]/70 z-50 pointer-events-none"
           aria-hidden="true"
         />
       )}

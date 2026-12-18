@@ -175,6 +175,7 @@ export function WebsiteStudioPage() {
   const [hostedUrl, setHostedUrl] = useState('');
   const [useRootUrl, setUseRootUrl] = useState(true);
   const previewRootRef = useRef<HTMLDivElement>(null);
+  const centerPaneRef = useRef<HTMLElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isTestingAudio, setIsTestingAudio] = useState(false);
   const [veilReplayKey, setVeilReplayKey] = useState(0);
@@ -595,21 +596,34 @@ export function WebsiteStudioPage() {
 
           <div className="hidden md:flex items-center gap-1 bg-champagne-100 rounded-lg px-2 py-1 text-xs">
             <button
-              onClick={() => setZoom((z) => Math.max(70, z - 10))}
+              onClick={() => setZoom((z) => Math.max(25, z - 10))}
               className="hover:text-burgundy-950"
-              title="Zoom out"
+              title="Zoom out (min 25%)"
               aria-label="Zoom out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="w-9 text-center font-mono">{zoom}%</span>
+            <span className="w-10 text-center font-mono">{zoom}%</span>
             <button
-              onClick={() => setZoom((z) => Math.min(120, z + 10))}
+              onClick={() => setZoom((z) => Math.min(200, z + 10))}
               className="hover:text-burgundy-950"
-              title="Zoom in"
+              title="Zoom in (max 200%)"
               aria-label="Zoom in"
             >
               <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const avail = (centerPaneRef.current?.clientWidth || 720) - 48;
+                const target = previewMode === 'mobile' ? 390 : 860;
+                const fit = Math.max(25, Math.min(100, Math.floor((avail / target) * 100)));
+                setZoom(fit);
+              }}
+              className="ml-0.5 px-1.5 py-0.5 rounded bg-white text-[10px] font-semibold text-burgundy-950 border border-champagne-300 hover:bg-champagne-50"
+              title="Fit canvas to screen"
+            >
+              Fit
             </button>
           </div>
 
@@ -633,9 +647,8 @@ export function WebsiteStudioPage() {
           </button>
           <button
             onClick={() => setShowRulers((r) => !r)}
-            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${
-              showRulers ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
-            }`}
+            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${showRulers ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
+              }`}
             title="Toggle rulers"
             aria-label="Toggle rulers"
           >
@@ -643,9 +656,8 @@ export function WebsiteStudioPage() {
           </button>
           <button
             onClick={() => setShowSafeArea((a) => !a)}
-            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${
-              showSafeArea ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
-            }`}
+            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${showSafeArea ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
+              }`}
             title="Toggle safe-area guides"
             aria-label="Toggle safe-area guides"
           >
@@ -2183,620 +2195,484 @@ export function WebsiteStudioPage() {
 
         {/* Center Panel: Live Website Preview */}
         <section
+          ref={centerPaneRef}
           onClick={() => setSelectedSection(null)}
           className={`${mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
-            } flex-1 flex-col bg-champagne-100/70 overflow-y-auto p-4 lg:p-6 items-center`}
+            } flex-1 min-w-0 flex-col bg-champagne-100/70 overflow-y-auto overflow-x-hidden p-4 lg:p-6 items-center`}
         >
-          <CanvaFloatingToolbar
+        <CanvaFloatingToolbar
+          selectedElementId={selectedElementId}
+          elementStyle={selectedElementId ? content.elementStyles?.[selectedElementId] : undefined}
+          activeSectionMeta={activeSectionMeta}
+          canMoveUp={Boolean(
+            activeSectionMeta && content.sections.findIndex((s) => s.id === activeSectionMeta.id) > 0
+          )}
+          canMoveDown={Boolean(
+            activeSectionMeta &&
+            content.sections.findIndex((s) => s.id === activeSectionMeta.id) < content.sections.length - 1
+          )}
+          onUpdateElementStyle={(patch) => {
+            if (!selectedElementId) return;
+            commitChange((s) => ({
+              ...s,
+              content: {
+                ...s.content,
+                elementStyles: {
+                  ...(s.content.elementStyles || {}),
+                  [selectedElementId]: {
+                    ...(s.content.elementStyles?.[selectedElementId] || {}),
+                    ...patch,
+                  },
+                },
+              },
+            }));
+          }}
+          onResetElement={() => {
+            if (!selectedElementId) return;
+            commitChange((s) => {
+              const nextPos = { ...(s.content.elementPositions || {}) };
+              const nextSty = { ...(s.content.elementStyles || {}) };
+              delete nextPos[selectedElementId];
+              delete nextSty[selectedElementId];
+              return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
+            });
+          }}
+          onMoveSection={(dir) => {
+            if (!activeSectionMeta) return;
+            commitChange((s) => {
+              const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+              const targetIdx = idx + dir;
+              if (idx < 0 || targetIdx < 0 || targetIdx >= s.content.sections.length) return s;
+              const arr = [...s.content.sections];
+              const [item] = arr.splice(idx, 1);
+              arr.splice(targetIdx, 0, item);
+              return { ...s, content: { ...s.content, sections: arr } };
+            });
+          }}
+          onDuplicateSection={() => {
+            if (!activeSectionMeta) return;
+            const newId = `custom-${Date.now()}`;
+            commitChange((s) => {
+              const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+              const arr = [...s.content.sections];
+              arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
+                ...activeSectionMeta,
+                id: newId,
+                label: `${activeSectionMeta.label} (Copy)`,
+                enabled: true,
+              });
+              return { ...s, content: { ...s.content, sections: arr } };
+            });
+            setSelectedSection(newId);
+          }}
+          onAddPageBelow={() => {
+            if (!activeSectionMeta) return;
+            const newId = `custom-${Date.now()}`;
+            commitChange((s) => {
+              const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+              const arr = [...s.content.sections];
+              arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
+                id: newId,
+                label: 'New Royal Page',
+                enabled: true,
+                subtitle: 'Wedding Details',
+                body: 'Add your custom invitation message, dress code, or travel notes here.',
+                imageUrl:
+                  s.theme.templateId === 'udaipur-blue-city'
+                    ? '/assets/templates/udaipur-mandap-bg.jpg'
+                    : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+              });
+              return { ...s, content: { ...s.content, sections: arr } };
+            });
+            setSelectedSection(newId);
+          }}
+          onRemoveSection={() => {
+            if (!activeSectionMeta) return;
+            commitChange((s) => ({
+              ...s,
+              content: {
+                ...s.content,
+                sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
+              },
+            }));
+            setSelectedSection(null);
+          }}
+        />
+        <div
+          style={{
+            transform: `scale(${zoom / 100})`,
+            transformOrigin: 'top center',
+            zoom: zoom / 100,
+          }}
+          className={`shrink-0 transition-all duration-300 ${previewMode === 'mobile'
+            className={`shrink-0 transition-all duration-300 mx-auto ${previewMode === 'mobile'
+            ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
+            : 'w-full max-w-4xl'
+            }`}
+        >
+          <RoyalBurgundyWebsite
+            project={project}
+            theme={theme}
+            content={content}
+            isMobilePreview={previewMode === 'mobile'}
+            isPreview={true}
+            veilReplayKey={veilReplayKey}
+            animFocus={animFocus}
+            selectedSection={selectedSection}
+            onSelectSection={(secId) => setSelectedSection(secId)}
             selectedElementId={selectedElementId}
-            elementStyle={selectedElementId ? content.elementStyles?.[selectedElementId] : undefined}
-            activeSectionMeta={activeSectionMeta}
-            canMoveUp={Boolean(
-              activeSectionMeta && content.sections.findIndex((s) => s.id === activeSectionMeta.id) > 0
-            )}
-            canMoveDown={Boolean(
-              activeSectionMeta &&
-              content.sections.findIndex((s) => s.id === activeSectionMeta.id) < content.sections.length - 1
-            )}
-            onUpdateElementStyle={(patch) => {
-              if (!selectedElementId) return;
+            multiSelectedIds={multiSelectedIds}
+            showGrid={showGrid}
+            snapToGrid={snapToGrid}
+            showRulers={showRulers}
+            showSafeArea={showSafeArea}
+            onDropAsset={(asset, x, y) => {
+              const newEl: CanvasOverlayElement = {
+                id: `el-svg-${asset.id}-${Date.now()}`,
+                sectionId: selectedSection || 'hero',
+                kind: 'svg',
+                label: asset.label,
+                content: asset.svg,
+                x,
+                y,
+                width: 96,
+                height: 96,
+              };
+              commitChange((s) => ({
+                ...s,
+                content: {
+                  ...s.content,
+                  canvasElements: [...(s.content.canvasElements || []), newEl],
+                  elementPositions: {
+                    ...(s.content.elementPositions || {}),
+                    [newEl.id]: { x, y },
+                  },
+                },
+              }));
+              setSelectedElementId(newEl.id);
+            }}
+            onSelectElement={(elId, additive) => {
+              setSelectedElementId(elId);
+              if (!elId) {
+                setMultiSelectedIds([]);
+              } else if (additive) {
+                setMultiSelectedIds((prev) =>
+                  prev.includes(elId) ? prev.filter((x) => x !== elId) : [...prev, elId]
+                );
+              } else {
+                setMultiSelectedIds([elId]);
+              }
+            }}
+            onUpdateElementPosition={(elId, pos) =>
+              commitChange((s) => ({
+                ...s,
+                content: {
+                  ...s.content,
+                  elementPositions: {
+                    ...(s.content.elementPositions || {}),
+                    [elId]: pos,
+                  },
+                },
+              }))
+            }
+            onUpdateElementStyle={(elId, patch) =>
               commitChange((s) => ({
                 ...s,
                 content: {
                   ...s.content,
                   elementStyles: {
                     ...(s.content.elementStyles || {}),
-                    [selectedElementId]: {
-                      ...(s.content.elementStyles?.[selectedElementId] || {}),
+                    [elId]: {
+                      ...(s.content.elementStyles?.[elId] || {}),
                       ...patch,
                     },
                   },
                 },
-              }));
+              }))
+            }
+            onReportElementIds={(ids) => {
+              setCanvasElementIds((prev) =>
+                prev.length === ids.length && prev.every((v, i) => v === ids[i]) ? prev : ids
+              );
             }}
-            onResetElement={() => {
-              if (!selectedElementId) return;
-              commitChange((s) => {
-                const nextPos = { ...(s.content.elementPositions || {}) };
-                const nextSty = { ...(s.content.elementStyles || {}) };
-                delete nextPos[selectedElementId];
-                delete nextSty[selectedElementId];
-                return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
-              });
-            }}
-            onMoveSection={(dir) => {
-              if (!activeSectionMeta) return;
-              commitChange((s) => {
-                const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
-                const targetIdx = idx + dir;
-                if (idx < 0 || targetIdx < 0 || targetIdx >= s.content.sections.length) return s;
-                const arr = [...s.content.sections];
-                const [item] = arr.splice(idx, 1);
-                arr.splice(targetIdx, 0, item);
-                return { ...s, content: { ...s.content, sections: arr } };
-              });
-            }}
-            onDuplicateSection={() => {
-              if (!activeSectionMeta) return;
+          />
+        </div>
+
+        {/* Bottom Multi-Page Navigator Strip */}
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="sticky bottom-0 z-20 mt-4 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur border border-champagne-300 shadow-md max-w-full overflow-x-auto"
+        >
+          {content.sections.filter((s) => s.enabled).map((sec, idx) => (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => {
+                setSelectedSection(sec.id);
+                const el = document.querySelector(`[data-rv-section="${sec.id}"]`);
+                el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${selectedSection === sec.id
+                ? 'bg-burgundy-950 text-white shadow-sm'
+                : 'bg-champagne-100 text-dark-brown-700 hover:bg-champagne-200'
+                }`}
+            >
+              {idx + 1}. {sec.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
               const newId = `custom-${Date.now()}`;
-              commitChange((s) => {
-                const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
-                const arr = [...s.content.sections];
-                arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
-                  ...activeSectionMeta,
-                  id: newId,
-                  label: `${activeSectionMeta.label} (Copy)`,
-                  enabled: true,
-                });
-                return { ...s, content: { ...s.content, sections: arr } };
-              });
-              setSelectedSection(newId);
-            }}
-            onAddPageBelow={() => {
-              if (!activeSectionMeta) return;
-              const newId = `custom-${Date.now()}`;
-              commitChange((s) => {
-                const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
-                const arr = [...s.content.sections];
-                arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
-                  id: newId,
-                  label: 'New Royal Page',
-                  enabled: true,
-                  subtitle: 'Wedding Details',
-                  body: 'Add your custom invitation message, dress code, or travel notes here.',
-                  imageUrl:
-                    s.theme.templateId === 'udaipur-blue-city'
-                      ? '/assets/templates/udaipur-mandap-bg.jpg'
-                      : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
-                });
-                return { ...s, content: { ...s.content, sections: arr } };
-              });
-              setSelectedSection(newId);
-            }}
-            onRemoveSection={() => {
-              if (!activeSectionMeta) return;
               commitChange((s) => ({
                 ...s,
                 content: {
                   ...s.content,
-                  sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
+                  sections: [
+                    ...s.content.sections,
+                    {
+                      id: newId,
+                      label: 'New Page',
+                      enabled: true,
+                      subtitle: 'Wedding Details',
+                      body: 'Add your custom invitation message here.',
+                    },
+                  ],
                 },
               }));
-              setSelectedSection(null);
+              setSelectedSection(newId);
             }}
-          />
-          <div
-            style={{
-              transform: `scale(${zoom / 100})`,
-              transformOrigin: 'top center',
-            }}
-            className={`shrink-0 transition-all duration-300 ${previewMode === 'mobile'
-              ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
-              : 'w-full max-w-4xl'
-              }`}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-antique-gold-100 text-burgundy-950 hover:bg-antique-gold-200 whitespace-nowrap"
           >
-            <RoyalBurgundyWebsite
-              project={project}
-              theme={theme}
-              content={content}
-              isMobilePreview={previewMode === 'mobile'}
-              isPreview={true}
-              veilReplayKey={veilReplayKey}
-              animFocus={animFocus}
-              selectedSection={selectedSection}
-              onSelectSection={(secId) => setSelectedSection(secId)}
-              selectedElementId={selectedElementId}
-              multiSelectedIds={multiSelectedIds}
-              showGrid={showGrid}
-              snapToGrid={snapToGrid}
-              showRulers={showRulers}
-              showSafeArea={showSafeArea}
-              onDropAsset={(asset, x, y) => {
-                const newEl: CanvasOverlayElement = {
-                  id: `el-svg-${asset.id}-${Date.now()}`,
-                  sectionId: selectedSection || 'hero',
-                  kind: 'svg',
-                  label: asset.label,
-                  content: asset.svg,
-                  x,
-                  y,
-                  width: 96,
-                  height: 96,
-                };
-                commitChange((s) => ({
-                  ...s,
-                  content: {
-                    ...s.content,
-                    canvasElements: [...(s.content.canvasElements || []), newEl],
-                    elementPositions: {
-                      ...(s.content.elementPositions || {}),
-                      [newEl.id]: { x, y },
-                    },
-                  },
-                }));
-                setSelectedElementId(newEl.id);
-              }}
-              onSelectElement={(elId, additive) => {
-                setSelectedElementId(elId);
-                if (!elId) {
-                  setMultiSelectedIds([]);
-                } else if (additive) {
-                  setMultiSelectedIds((prev) =>
-                    prev.includes(elId) ? prev.filter((x) => x !== elId) : [...prev, elId]
-                  );
-                } else {
-                  setMultiSelectedIds([elId]);
-                }
-              }}
-              onUpdateElementPosition={(elId, pos) =>
-                commitChange((s) => ({
-                  ...s,
-                  content: {
-                    ...s.content,
-                    elementPositions: {
-                      ...(s.content.elementPositions || {}),
-                      [elId]: pos,
-                    },
-                  },
-                }))
-              }
-              onUpdateElementStyle={(elId, patch) =>
-                commitChange((s) => ({
-                  ...s,
-                  content: {
-                    ...s.content,
-                    elementStyles: {
-                      ...(s.content.elementStyles || {}),
-                      [elId]: {
-                        ...(s.content.elementStyles?.[elId] || {}),
-                        ...patch,
-                      },
-                    },
-                  },
-                }))
-              }
-              onReportElementIds={(ids) => {
-                setCanvasElementIds((prev) =>
-                  prev.length === ids.length && prev.every((v, i) => v === ids[i]) ? prev : ids
-                );
-              }}
-            />
-          </div>
+            <Plus className="w-3 h-3" />
+            Page
+          </button>
+        </div>
+      </section>
 
-          {/* Bottom Multi-Page Navigator Strip */}
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="sticky bottom-0 z-20 mt-4 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur border border-champagne-300 shadow-md max-w-full overflow-x-auto"
-          >
-            {content.sections.filter((s) => s.enabled).map((sec, idx) => (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => {
-                  setSelectedSection(sec.id);
-                  const el = document.querySelector(`[data-rv-section="${sec.id}"]`);
-                  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${selectedSection === sec.id
-                  ? 'bg-burgundy-950 text-white shadow-sm'
-                  : 'bg-champagne-100 text-dark-brown-700 hover:bg-champagne-200'
-                  }`}
-              >
-                {idx + 1}. {sec.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                const newId = `custom-${Date.now()}`;
-                commitChange((s) => ({
-                  ...s,
-                  content: {
-                    ...s.content,
-                    sections: [
-                      ...s.content.sections,
-                      {
-                        id: newId,
-                        label: 'New Page',
-                        enabled: true,
-                        subtitle: 'Wedding Details',
-                        body: 'Add your custom invitation message here.',
-                      },
-                    ],
-                  },
-                }));
-                setSelectedSection(newId);
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-antique-gold-100 text-burgundy-950 hover:bg-antique-gold-200 whitespace-nowrap"
-            >
-              <Plus className="w-3 h-3" />
-              Page
-            </button>
-          </div>
-        </section>
-
-        {/* Right Panel: Contextual Design Properties */}
-        <aside
-          className={`${mobilePane === 'properties' ? 'flex' : 'hidden lg:flex'
-            } ${rightCollapsed ? 'lg:w-12' : 'w-full lg:w-[290px]'
-            } bg-white border-l border-champagne-200 flex-col flex-shrink-0 min-h-0 transition-all duration-200`}
-        >
-          <div className="flex items-center justify-between px-3 py-3 border-b border-champagne-100">
-            {!rightCollapsed && (
-              <h2 className="font-heading text-base font-semibold text-burgundy-950">
-                Properties
-              </h2>
-            )}
-            <button
-              onClick={() => setRightCollapsed((c) => !c)}
-              className="hidden lg:flex p-1.5 rounded-lg text-dark-brown-600 hover:bg-champagne-100"
-              title={rightCollapsed ? 'Expand properties' : 'Collapse properties'}
-            >
-              {rightCollapsed ? <PanelRightOpen className="w-4 h-4" /> : <PanelRightClose className="w-4 h-4" />}
-            </button>
-          </div>
-
+      {/* Right Panel: Contextual Design Properties */}
+      <aside
+        className={`${mobilePane === 'properties' ? 'flex' : 'hidden lg:flex'
+          } ${rightCollapsed ? 'lg:w-12' : 'w-full lg:w-[290px]'
+          } bg-white border-l border-champagne-200 flex-col flex-shrink-0 min-h-0 transition-all duration-200`}
+      >
+        <div className="flex items-center justify-between px-3 py-3 border-b border-champagne-100">
           {!rightCollapsed && (
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {!activeSectionMeta ? (
-                <div className="text-center py-12 px-3 space-y-2">
-                  <Sparkles className="w-8 h-8 text-antique-gold-950/60 mx-auto" />
-                  <p className="text-xs font-medium text-burgundy-950">No section selected</p>
-                  <p className="text-xs text-champagne-600">
-                    Click any section in the live preview or Sections list to edit its typography, spacing, borders, and background.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="p-2.5 rounded-xl bg-burgundy-50 border border-burgundy-100 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-burgundy-950 truncate">{activeSectionMeta.label}</span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const preset = THEME_PRESETS[theme.templateId] || THEME_PRESETS['royal-burgundy'];
-                          commitChange((s) => ({
-                            ...s,
-                            theme: {
-                              ...s.theme,
-                              headingFont: preset.headingFont,
-                              bodyFont: preset.bodyFont,
-                            },
-                            content: {
-                              ...s.content,
-                              sections: s.content.sections.map((sec) =>
-                                sec.id === selectedSection
-                                  ? (() => {
-                                    const {
-                                      padding: _p,
-                                      borderStyle: _b,
-                                      textColor: _t,
-                                      background: _bg,
-                                      ...rest
-                                    } = sec;
-                                    return rest;
-                                  })()
-                                  : sec
-                              ),
-                            },
-                          }));
-                          success('Styles reset', `${activeSectionMeta.label} restored to template defaults.`);
-                        }}
-                        title="Reset section & typography overrides to template defaults"
-                        className="text-xs font-medium text-burgundy-700 hover:underline"
-                      >
-                        Reset Styles
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedSection(null)}
-                        aria-label="Deselect section"
-                        title="Deselect section"
-                        className="p-0.5 rounded text-burgundy-700/70 hover:text-burgundy-950 hover:bg-burgundy-100"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
+            <h2 className="font-heading text-base font-semibold text-burgundy-950">
+              Properties
+            </h2>
+          )}
+          <button
+            onClick={() => setRightCollapsed((c) => !c)}
+            className="hidden lg:flex p-1.5 rounded-lg text-dark-brown-600 hover:bg-champagne-100"
+            title={rightCollapsed ? 'Expand properties' : 'Collapse properties'}
+          >
+            {rightCollapsed ? <PanelRightOpen className="w-4 h-4" /> : <PanelRightClose className="w-4 h-4" />}
+          </button>
+        </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+        {!rightCollapsed && (
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {!activeSectionMeta ? (
+              <div className="text-center py-12 px-3 space-y-2">
+                <Sparkles className="w-8 h-8 text-antique-gold-950/60 mx-auto" />
+                <p className="text-xs font-medium text-burgundy-950">No section selected</p>
+                <p className="text-xs text-champagne-600">
+                  Click any section in the live preview or Sections list to edit its typography, spacing, borders, and background.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="p-2.5 rounded-xl bg-burgundy-50 border border-burgundy-100 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-burgundy-950 truncate">{activeSectionMeta.label}</span>
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
-                        const newId = `custom-${Date.now()}`;
-                        commitChange((s) => {
-                          const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
-                          const arr = [...s.content.sections];
-                          arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
-                            id: newId,
-                            label: 'New Royal Page',
-                            enabled: true,
-                            subtitle: 'Wedding Details',
-                            body: 'Add your custom invitation message, dress code, or travel notes here.',
-                            imageUrl:
-                              s.theme.templateId === 'udaipur-blue-city'
-                                ? '/assets/templates/udaipur-mandap-bg.jpg'
-                                : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
-                          });
-                          return { ...s, content: { ...s.content, sections: arr } };
-                        });
-                        setSelectedSection(newId);
-                      }}
-                      className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-burgundy-50 text-burgundy-950 border border-burgundy-200 hover:bg-burgundy-100"
-                    >
-                      <Plus className="w-3 h-3" />
-                      Add Page Below
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
+                        const preset = THEME_PRESETS[theme.templateId] || THEME_PRESETS['royal-burgundy'];
                         commitChange((s) => ({
                           ...s,
-                          content: {
-                            ...s.content,
-                            sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
+                          theme: {
+                            ...s.theme,
+                            headingFont: preset.headingFont,
+                            bodyFont: preset.bodyFont,
                           },
-                        }));
-                        setSelectedSection(null);
-                      }}
-                      className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      Remove Page
-                    </button>
-                  </div>
-
-                  {/* Contextual Element Studio (Typography, Photo Filters, Frame, Layer, Position) */}
-                  {selectedElementId && (
-                    <ElementInspectorPanel
-                      selectedElementId={selectedElementId}
-                      position={content.elementPositions?.[selectedElementId] || { x: 0, y: 0 }}
-                      style={content.elementStyles?.[selectedElementId] || {}}
-                      customElement={(content.canvasElements || []).find((c) => c.id === selectedElementId)}
-                      onUpdatePosition={(pos) =>
-                        commitChange((s) => ({
-                          ...s,
                           content: {
                             ...s.content,
-                            elementPositions: {
-                              ...(s.content.elementPositions || {}),
-                              [selectedElementId]: pos,
-                            },
-                          },
-                        }))
-                      }
-                      onUpdateStyle={(patch: Partial<ElementStyleConfig>) =>
-                        commitChange((s) => ({
-                          ...s,
-                          content: {
-                            ...s.content,
-                            elementStyles: {
-                              ...(s.content.elementStyles || {}),
-                              [selectedElementId]: {
-                                ...(s.content.elementStyles?.[selectedElementId] || {}),
-                                ...patch,
-                              },
-                            },
-                          },
-                        }))
-                      }
-                      onUpdateCustomContent={(nextContent) =>
-                        commitChange((s) => ({
-                          ...s,
-                          content: {
-                            ...s.content,
-                            canvasElements: (s.content.canvasElements || []).map((c) =>
-                              c.id === selectedElementId ? { ...c, content: nextContent } : c
+                            sections: s.content.sections.map((sec) =>
+                              sec.id === selectedSection
+                                ? (() => {
+                                  const {
+                                    padding: _p,
+                                    borderStyle: _b,
+                                    textColor: _t,
+                                    background: _bg,
+                                    ...rest
+                                  } = sec;
+                                  return rest;
+                                })()
+                                : sec
                             ),
                           },
-                        }))
-                      }
-                      onDuplicateCustom={() => {
-                        const found = (content.canvasElements || []).find((c) => c.id === selectedElementId);
-                        if (!found) return;
-                        const copy: CanvasOverlayElement = {
-                          ...found,
-                          id: `${found.id}-copy-${Date.now()}`,
-                          label: `${found.label} (Copy)`,
-                        };
-                        commitChange((s) => ({
-                          ...s,
-                          content: {
-                            ...s.content,
-                            canvasElements: [...(s.content.canvasElements || []), copy],
-                          },
                         }));
-                        setSelectedElementId(copy.id);
+                        success('Styles reset', `${activeSectionMeta.label} restored to template defaults.`);
                       }}
-                      onDeleteCustom={() => {
-                        commitChange((s) => ({
-                          ...s,
-                          content: {
-                            ...s.content,
-                            canvasElements: (s.content.canvasElements || []).filter((c) => c.id !== selectedElementId),
-                          },
-                        }));
-                        setSelectedElementId(null);
-                      }}
-                      onResetElement={() =>
-                        commitChange((s) => {
-                          const nextPos = { ...(s.content.elementPositions || {}) };
-                          const nextSty = { ...(s.content.elementStyles || {}) };
-                          delete nextPos[selectedElementId];
-                          delete nextSty[selectedElementId];
-                          return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
-                        })
-                      }
-                    />
-                  )}
+                      title="Reset section & typography overrides to template defaults"
+                      className="text-xs font-medium text-burgundy-700 hover:underline"
+                    >
+                      Reset Styles
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSection(null)}
+                      aria-label="Deselect section"
+                      title="Deselect section"
+                      className="p-0.5 rounded text-burgundy-700/70 hover:text-burgundy-950 hover:bg-burgundy-100"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
 
-                  {/* Contextual Editable Text for Selected Section */}
-                  <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900">
-                      Section Text
-                    </p>
-                    {selectedSection === 'hero' && (
-                      <>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
-                            <input
-                              className="input-field py-1.5 text-xs"
-                              value={project.groom_name}
-                              onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Name</label>
-                            <input
-                              className="input-field py-1.5 text-xs"
-                              value={project.bride_name}
-                              onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
-                            />
-                          </div>
-                        </div>
-                        <div className="pt-1 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <label className="block text-[11px] text-dark-brown-700">Groom Photo</label>
-                            {content.groomPhotoUrl && (
-                              <button
-                                type="button"
-                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: '' } }))}
-                                className="text-[10px] text-red-600 hover:underline"
-                              >
-                                Reset
-                              </button>
-                            )}
-                          </div>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            placeholder="Groom photo URL or upload"
-                            value={content.groomPhotoUrl || ''}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: e.target.value } }))}
-                          />
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="block w-full text-[11px] text-champagne-700"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              const dataUrl = await optimizeImageToDataUrl(file, 900);
-                              commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: dataUrl } }));
-                            }}
-                          />
-                        </div>
-                        <div className="pt-1 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <label className="block text-[11px] text-dark-brown-700">Bride Photo</label>
-                            {content.bridePhotoUrl && (
-                              <button
-                                type="button"
-                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: '' } }))}
-                                className="text-[10px] text-red-600 hover:underline"
-                              >
-                                Reset
-                              </button>
-                            )}
-                          </div>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            placeholder="Bride photo URL or upload"
-                            value={content.bridePhotoUrl || ''}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: e.target.value } }))}
-                          />
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="block w-full text-[11px] text-champagne-700"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              const dataUrl = await optimizeImageToDataUrl(file, 900);
-                              commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: dataUrl } }));
-                            }}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.hindiBlessing}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Location / Subtitle</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            placeholder="Udaipur · City of Lakes"
-                            value={content.heroLocationLabel ?? 'Udaipur · City of Lakes'}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, heroLocationLabel: e.target.value } }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Announcement</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.announcement}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, announcement: e.target.value } }))}
-                          />
-                        </div>
-                        <div className="pt-1 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <label className="block text-[11px] text-dark-brown-700">Hero Background Image</label>
-                            {content.heroBgUrl && (
-                              <button
-                                type="button"
-                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: '' } }))}
-                                className="text-[10px] text-red-600 hover:underline"
-                              >
-                                Reset
-                              </button>
-                            )}
-                          </div>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            placeholder="Image URL or upload below"
-                            value={content.heroBgUrl || ''}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: e.target.value } }))}
-                          />
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="block w-full text-[11px] text-champagne-700"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              const dataUrl = await optimizeImageToDataUrl(file, 1400);
-                              commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: dataUrl } }));
-                            }}
-                          />
-                        </div>
-                      </>
-                    )}
-                    {selectedSection === 'couple' && (
-                      <>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newId = `custom-${Date.now()}`;
+                      commitChange((s) => {
+                        const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+                        const arr = [...s.content.sections];
+                        arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
+                          id: newId,
+                          label: 'New Royal Page',
+                          enabled: true,
+                          subtitle: 'Wedding Details',
+                          body: 'Add your custom invitation message, dress code, or travel notes here.',
+                          imageUrl:
+                            s.theme.templateId === 'udaipur-blue-city'
+                              ? '/assets/templates/udaipur-mandap-bg.jpg'
+                              : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+                        });
+                        return { ...s, content: { ...s.content, sections: arr } };
+                      });
+                      setSelectedSection(newId);
+                    }}
+                    className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-burgundy-50 text-burgundy-950 border border-burgundy-200 hover:bg-burgundy-100"
+                  >
+                    <Plus className="w-3 h-3" />
+                    Add Page Below
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
+                        },
+                      }));
+                      setSelectedSection(null);
+                    }}
+                    className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    Remove Page
+                  </button>
+                </div>
+
+                {/* Contextual Element Studio (Typography, Photo Filters, Frame, Layer, Position) */}
+                {selectedElementId && (
+                  <ElementInspectorPanel
+                    selectedElementId={selectedElementId}
+                    position={content.elementPositions?.[selectedElementId] || { x: 0, y: 0 }}
+                    style={content.elementStyles?.[selectedElementId] || {}}
+                    customElement={(content.canvasElements || []).find((c) => c.id === selectedElementId)}
+                    onUpdatePosition={(pos) =>
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          elementPositions: {
+                            ...(s.content.elementPositions || {}),
+                            [selectedElementId]: pos,
+                          },
+                        },
+                      }))
+                    }
+                    onUpdateStyle={(patch: Partial<ElementStyleConfig>) =>
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          elementStyles: {
+                            ...(s.content.elementStyles || {}),
+                            [selectedElementId]: {
+                              ...(s.content.elementStyles?.[selectedElementId] || {}),
+                              ...patch,
+                            },
+                          },
+                        },
+                      }))
+                    }
+                    onUpdateCustomContent={(nextContent) =>
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          canvasElements: (s.content.canvasElements || []).map((c) =>
+                            c.id === selectedElementId ? { ...c, content: nextContent } : c
+                          ),
+                        },
+                      }))
+                    }
+                    onDuplicateCustom={() => {
+                      const found = (content.canvasElements || []).find((c) => c.id === selectedElementId);
+                      if (!found) return;
+                      const copy: CanvasOverlayElement = {
+                        ...found,
+                        id: `${found.id}-copy-${Date.now()}`,
+                        label: `${found.label} (Copy)`,
+                      };
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          canvasElements: [...(s.content.canvasElements || []), copy],
+                        },
+                      }));
+                      setSelectedElementId(copy.id);
+                    }}
+                    onDeleteCustom={() => {
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          canvasElements: (s.content.canvasElements || []).filter((c) => c.id !== selectedElementId),
+                        },
+                      }));
+                      setSelectedElementId(null);
+                    }}
+                    onResetElement={() =>
+                      commitChange((s) => {
+                        const nextPos = { ...(s.content.elementPositions || {}) };
+                        const nextSty = { ...(s.content.elementStyles || {}) };
+                        delete nextPos[selectedElementId];
+                        delete nextSty[selectedElementId];
+                        return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
+                      })
+                    }
+                  />
+                )}
+
+                {/* Contextual Editable Text for Selected Section */}
+                <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900">
+                    Section Text
+                  </p>
+                  {selectedSection === 'hero' && (
+                    <>
+                      <div className="grid grid-cols-2 gap-2">
                         <div>
                           <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
                           <input
@@ -2813,288 +2689,543 @@ export function WebsiteStudioPage() {
                             onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
                           />
                         </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Blessing Subtitle</label>
-                          <textarea
-                            rows={2}
-                            className="input-field py-1.5 text-xs"
-                            value={content.blessingSubtitle}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
-                          />
+                      </div>
+                      <div className="pt-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] text-dark-brown-700">Groom Photo</label>
+                          {content.groomPhotoUrl && (
+                            <button
+                              type="button"
+                              onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: '' } }))}
+                              className="text-[10px] text-red-600 hover:underline"
+                            >
+                              Reset
+                            </button>
+                          )}
                         </div>
-                        <div className="pt-1 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <label className="block text-[11px] text-dark-brown-700">Groom Portrait</label>
-                            {content.groomPhotoUrl && (
-                              <button
-                                type="button"
-                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: '' } }))}
-                                className="text-[10px] text-red-600 hover:underline"
-                              >
-                                Reset
-                              </button>
-                            )}
-                          </div>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="block w-full text-[11px] text-champagne-700"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              const dataUrl = await optimizeImageToDataUrl(file, 900);
-                              commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: dataUrl } }));
-                            }}
-                          />
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="Groom photo URL or upload"
+                          value={content.groomPhotoUrl || ''}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: e.target.value } }))}
+                        />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="block w-full text-[11px] text-champagne-700"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const dataUrl = await optimizeImageToDataUrl(file, 900);
+                            commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: dataUrl } }));
+                          }}
+                        />
+                      </div>
+                      <div className="pt-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] text-dark-brown-700">Bride Photo</label>
+                          {content.bridePhotoUrl && (
+                            <button
+                              type="button"
+                              onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: '' } }))}
+                              className="text-[10px] text-red-600 hover:underline"
+                            >
+                              Reset
+                            </button>
+                          )}
                         </div>
-                        <div className="pt-1 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <label className="block text-[11px] text-dark-brown-700">Bride Portrait</label>
-                            {content.bridePhotoUrl && (
-                              <button
-                                type="button"
-                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: '' } }))}
-                                className="text-[10px] text-red-600 hover:underline"
-                              >
-                                Reset
-                              </button>
-                            )}
-                          </div>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="block w-full text-[11px] text-champagne-700"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              const dataUrl = await optimizeImageToDataUrl(file, 900);
-                              commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: dataUrl } }));
-                            }}
-                          />
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="Bride photo URL or upload"
+                          value={content.bridePhotoUrl || ''}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: e.target.value } }))}
+                        />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="block w-full text-[11px] text-champagne-700"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const dataUrl = await optimizeImageToDataUrl(file, 900);
+                            commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: dataUrl } }));
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.hindiBlessing}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Location / Subtitle</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="Udaipur · City of Lakes"
+                          value={content.heroLocationLabel ?? 'Udaipur · City of Lakes'}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, heroLocationLabel: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Announcement</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.announcement}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, announcement: e.target.value } }))}
+                        />
+                      </div>
+                      <div className="pt-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] text-dark-brown-700">Hero Background Image</label>
+                          {content.heroBgUrl && (
+                            <button
+                              type="button"
+                              onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: '' } }))}
+                              className="text-[10px] text-red-600 hover:underline"
+                            >
+                              Reset
+                            </button>
+                          )}
                         </div>
-                      </>
-                    )}
-                    {selectedSection === 'blessings' && (
-                      <>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.hindiBlessing}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))}
-                          />
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="Image URL or upload below"
+                          value={content.heroBgUrl || ''}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: e.target.value } }))}
+                        />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="block w-full text-[11px] text-champagne-700"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const dataUrl = await optimizeImageToDataUrl(file, 1400);
+                            commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: dataUrl } }));
+                          }}
+                        />
+                      </div>
+                    </>
+                  )}
+                  {selectedSection === 'couple' && (
+                    <>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={project.groom_name}
+                          onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Name</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={project.bride_name}
+                          onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Blessing Subtitle</label>
+                        <textarea
+                          rows={2}
+                          className="input-field py-1.5 text-xs"
+                          value={content.blessingSubtitle}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
+                        />
+                      </div>
+                      <div className="pt-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] text-dark-brown-700">Groom Portrait</label>
+                          {content.groomPhotoUrl && (
+                            <button
+                              type="button"
+                              onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: '' } }))}
+                              className="text-[10px] text-red-600 hover:underline"
+                            >
+                              Reset
+                            </button>
+                          )}
                         </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Blessing Subtitle</label>
-                          <textarea
-                            rows={2}
-                            className="input-field py-1.5 text-xs"
-                            value={content.blessingSubtitle}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
-                          />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="block w-full text-[11px] text-champagne-700"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const dataUrl = await optimizeImageToDataUrl(file, 900);
+                            commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: dataUrl } }));
+                          }}
+                        />
+                      </div>
+                      <div className="pt-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] text-dark-brown-700">Bride Portrait</label>
+                          {content.bridePhotoUrl && (
+                            <button
+                              type="button"
+                              onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: '' } }))}
+                              className="text-[10px] text-red-600 hover:underline"
+                            >
+                              Reset
+                            </button>
+                          )}
                         </div>
-                        <div className="pt-1 space-y-1">
-                          <label className="block text-[11px] text-dark-brown-700">Blessing Crest / Photo</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            placeholder="Image URL or upload below"
-                            value={content.blessingImageUrl || ''}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingImageUrl: e.target.value } }))}
-                          />
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="block w-full text-[11px] text-champagne-700"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              const dataUrl = await optimizeImageToDataUrl(file, 900);
-                              commitChange((s) => ({ ...s, content: { ...s.content, blessingImageUrl: dataUrl } }));
-                            }}
-                          />
-                        </div>
-                      </>
-                    )}
-                    {selectedSection === 'moments' && (
-                      <>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Moments Subtitle</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.momentsSubtitle ?? 'Captured Forever'}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsSubtitle: e.target.value } }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Moments Title</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.momentsTitle ?? 'Our Moments'}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsTitle: e.target.value } }))}
-                          />
-                        </div>
-                        <div className="pt-1 space-y-1">
-                          <label className="block text-[11px] text-dark-brown-700">Featured Couple Photo</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            placeholder="Couple photo URL or upload below"
-                            value={content.couplePhotoUrl || ''}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, couplePhotoUrl: e.target.value } }))}
-                          />
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="block w-full text-[11px] text-champagne-700"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              const dataUrl = await optimizeImageToDataUrl(file, 1100);
-                              commitChange((s) => ({ ...s, content: { ...s.content, couplePhotoUrl: dataUrl } }));
-                            }}
-                          />
-                        </div>
-                        {content.moments.length > 0 && (
-                          <div className="pt-1 space-y-1.5">
-                            <label className="block text-[11px] text-dark-brown-700">Polaroid Captions</label>
-                            {content.moments.slice(0, 4).map((m, idx) => (
-                              <input
-                                key={m.id}
-                                className="input-field py-1 text-xs"
-                                placeholder={`Moment ${idx + 1} caption`}
-                                value={m.caption}
-                                onChange={(e) =>
-                                  commitChange((s) => ({
-                                    ...s,
-                                    content: {
-                                      ...s.content,
-                                      moments: s.content.moments.map((item) =>
-                                        item.id === m.id ? { ...item, caption: e.target.value } : item
-                                      ),
-                                    },
-                                  }))
-                                }
-                              />
-                            ))}
-                          </div>
-                        )}
-                      </>
-                    )}
-                    {(selectedSection === 'venue' || selectedSection === 'countdown') && (
-                      <>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Wedding Date</label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="block w-full text-[11px] text-champagne-700"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const dataUrl = await optimizeImageToDataUrl(file, 900);
+                            commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: dataUrl } }));
+                          }}
+                        />
+                      </div>
+                    </>
+                  )}
+                  {selectedSection === 'blessings' && (
+                    <>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.hindiBlessing}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Blessing Subtitle</label>
+                        <textarea
+                          rows={2}
+                          className="input-field py-1.5 text-xs"
+                          value={content.blessingSubtitle}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
+                        />
+                      </div>
+                      <div className="pt-1 space-y-1">
+                        <label className="block text-[11px] text-dark-brown-700">Blessing Crest / Photo</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="Image URL or upload below"
+                          value={content.blessingImageUrl || ''}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingImageUrl: e.target.value } }))}
+                        />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="block w-full text-[11px] text-champagne-700"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const dataUrl = await optimizeImageToDataUrl(file, 900);
+                            commitChange((s) => ({ ...s, content: { ...s.content, blessingImageUrl: dataUrl } }));
+                          }}
+                        />
+                      </div>
+                    </>
+                  )}
+                  {selectedSection === 'moments' && (
+                    <>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Moments Subtitle</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.momentsSubtitle ?? 'Captured Forever'}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsSubtitle: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Moments Title</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.momentsTitle ?? 'Our Moments'}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsTitle: e.target.value } }))}
+                        />
+                      </div>
+                      <div className="pt-1 space-y-1">
+                        <label className="block text-[11px] text-dark-brown-700">Featured Couple Photo</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="Couple photo URL or upload below"
+                          value={content.couplePhotoUrl || ''}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, couplePhotoUrl: e.target.value } }))}
+                        />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="block w-full text-[11px] text-champagne-700"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const dataUrl = await optimizeImageToDataUrl(file, 1100);
+                            commitChange((s) => ({ ...s, content: { ...s.content, couplePhotoUrl: dataUrl } }));
+                          }}
+                        />
+                      </div>
+                      {content.moments.length > 0 && (
+                        <div className="pt-1 space-y-1.5">
+                          <label className="block text-[11px] text-dark-brown-700">Polaroid Captions</label>
+                          {content.moments.slice(0, 4).map((m, idx) => (
                             <input
-                              type="date"
-                              className="input-field py-1.5 text-xs"
-                              value={project.wedding_date || ''}
-                              onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, wedding_date: e.target.value } }))}
+                              key={m.id}
+                              className="input-field py-1 text-xs"
+                              placeholder={`Moment ${idx + 1} caption`}
+                              value={m.caption}
+                              onChange={(e) =>
+                                commitChange((s) => ({
+                                  ...s,
+                                  content: {
+                                    ...s.content,
+                                    moments: s.content.moments.map((item) =>
+                                      item.id === m.id ? { ...item, caption: e.target.value } : item
+                                    ),
+                                  },
+                                }))
+                              }
                             />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Wedding Time</label>
-                            <input
-                              className="input-field py-1.5 text-xs"
-                              value={project.wedding_time || ''}
-                              onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, wedding_time: e.target.value } }))}
-                            />
-                          </div>
+                          ))}
                         </div>
+                      )}
+                    </>
+                  )}
+                  {(selectedSection === 'venue' || selectedSection === 'countdown') && (
+                    <>
+                      <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Name</label>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Wedding Date</label>
                           <input
+                            type="date"
                             className="input-field py-1.5 text-xs"
-                            value={project.venue_name}
-                            onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_name: e.target.value } }))}
+                            value={project.wedding_date || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, wedding_date: e.target.value } }))}
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Address</label>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Wedding Time</label>
                           <input
                             className="input-field py-1.5 text-xs"
-                            value={project.venue_address}
-                            onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_address: e.target.value } }))}
+                            value={project.wedding_time || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, wedding_time: e.target.value } }))}
                           />
                         </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Name</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={project.venue_name}
+                          onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_name: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Address</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={project.venue_address}
+                          onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_address: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Google Maps URL</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="https://maps.google.com/..."
+                          value={content.mapUrl || ''}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, mapUrl: e.target.value } }))}
+                        />
+                      </div>
+                    </>
+                  )}
+                  {(selectedSection === 'footer' || selectedSection === 'family') && (
+                    <>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">RSVP Heading</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.rsvpHeading ?? 'Kindly RSVP'}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, rsvpHeading: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Closing Blessing</label>
+                        <textarea
+                          rows={2}
+                          className="input-field py-1.5 text-xs"
+                          value={content.closingBlessing}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, closingBlessing: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Thank You Message</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.thankYouMessage}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, thankYouMessage: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Family</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.brideFamily}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, brideFamily: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Family</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={content.groomFamily}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomFamily: e.target.value } }))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">WhatsApp Number</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="+91 98..."
+                          value={content.whatsappNumber || ''}
+                          onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, whatsappNumber: e.target.value } }))}
+                        />
+                      </div>
+                    </>
+                  )}
+                  {String(selectedSection).startsWith('custom-') && (
+                    <>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Page Title</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={activeSectionMeta.label}
+                          onChange={(e) =>
+                            commitChange((s) => ({
+                              ...s,
+                              content: {
+                                ...s.content,
+                                sections: s.content.sections.map((sec) =>
+                                  sec.id === selectedSection ? { ...sec, label: e.target.value } : sec
+                                ),
+                              },
+                            }))
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Subtitle</label>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          value={activeSectionMeta.subtitle || ''}
+                          onChange={(e) =>
+                            commitChange((s) => ({
+                              ...s,
+                              content: {
+                                ...s.content,
+                                sections: s.content.sections.map((sec) =>
+                                  sec.id === selectedSection ? { ...sec, subtitle: e.target.value } : sec
+                                ),
+                              },
+                            }))
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Page Content</label>
+                        <textarea
+                          rows={3}
+                          className="input-field py-1.5 text-xs"
+                          value={activeSectionMeta.body || ''}
+                          onChange={(e) =>
+                            commitChange((s) => ({
+                              ...s,
+                              content: {
+                                ...s.content,
+                                sections: s.content.sections.map((sec) =>
+                                  sec.id === selectedSection ? { ...sec, body: e.target.value } : sec
+                                ),
+                              },
+                            }))
+                          }
+                        />
+                      </div>
+                      <div className="pt-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-[11px] text-dark-brown-700">Page Image (Optional)</label>
+                          {activeSectionMeta.imageUrl && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                commitChange((s) => ({
+                                  ...s,
+                                  content: {
+                                    ...s.content,
+                                    sections: s.content.sections.map((sec) =>
+                                      sec.id === selectedSection ? { ...sec, imageUrl: '' } : sec
+                                    ),
+                                  },
+                                }))
+                              }
+                              className="text-[10px] text-red-600 hover:underline"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                        <input
+                          className="input-field py-1.5 text-xs"
+                          placeholder="Image URL or upload"
+                          value={activeSectionMeta.imageUrl || ''}
+                          onChange={(e) =>
+                            commitChange((s) => ({
+                              ...s,
+                              content: {
+                                ...s.content,
+                                sections: s.content.sections.map((sec) =>
+                                  sec.id === selectedSection ? { ...sec, imageUrl: e.target.value } : sec
+                                ),
+                              },
+                            }))
+                          }
+                        />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="block w-full text-[11px] text-champagne-700"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const dataUrl = await optimizeImageToDataUrl(file, 1000);
+                            commitChange((s) => ({
+                              ...s,
+                              content: {
+                                ...s.content,
+                                sections: s.content.sections.map((sec) =>
+                                  sec.id === selectedSection ? { ...sec, imageUrl: dataUrl } : sec
+                                ),
+                              },
+                            }));
+                          }}
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 pt-1">
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Google Maps URL</label>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Button Label</label>
                           <input
                             className="input-field py-1.5 text-xs"
-                            placeholder="https://maps.google.com/..."
-                            value={content.mapUrl || ''}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, mapUrl: e.target.value } }))}
-                          />
-                        </div>
-                      </>
-                    )}
-                    {(selectedSection === 'footer' || selectedSection === 'family') && (
-                      <>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">RSVP Heading</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.rsvpHeading ?? 'Kindly RSVP'}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, rsvpHeading: e.target.value } }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Closing Blessing</label>
-                          <textarea
-                            rows={2}
-                            className="input-field py-1.5 text-xs"
-                            value={content.closingBlessing}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, closingBlessing: e.target.value } }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Thank You Message</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.thankYouMessage}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, thankYouMessage: e.target.value } }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Family</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.brideFamily}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, brideFamily: e.target.value } }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Family</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={content.groomFamily}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomFamily: e.target.value } }))}
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">WhatsApp Number</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            placeholder="+91 98..."
-                            value={content.whatsappNumber || ''}
-                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, whatsappNumber: e.target.value } }))}
-                          />
-                        </div>
-                      </>
-                    )}
-                    {String(selectedSection).startsWith('custom-') && (
-                      <>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Page Title</label>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            value={activeSectionMeta.label}
+                            placeholder="e.g., View Guide"
+                            value={activeSectionMeta.ctaLabel || ''}
                             onChange={(e) =>
                               commitChange((s) => ({
                                 ...s,
                                 content: {
                                   ...s.content,
                                   sections: s.content.sections.map((sec) =>
-                                    sec.id === selectedSection ? { ...sec, label: e.target.value } : sec
+                                    sec.id === selectedSection ? { ...sec, ctaLabel: e.target.value } : sec
                                   ),
                                 },
                               }))
@@ -3102,46 +3233,37 @@ export function WebsiteStudioPage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Subtitle</label>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Button URL</label>
                           <input
                             className="input-field py-1.5 text-xs"
-                            value={activeSectionMeta.subtitle || ''}
+                            placeholder="https://..."
+                            value={activeSectionMeta.ctaUrl || ''}
                             onChange={(e) =>
                               commitChange((s) => ({
                                 ...s,
                                 content: {
                                   ...s.content,
                                   sections: s.content.sections.map((sec) =>
-                                    sec.id === selectedSection ? { ...sec, subtitle: e.target.value } : sec
+                                    sec.id === selectedSection ? { ...sec, ctaUrl: e.target.value } : sec
                                   ),
                                 },
                               }))
                             }
                           />
                         </div>
-                        <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Page Content</label>
-                          <textarea
-                            rows={3}
-                            className="input-field py-1.5 text-xs"
-                            value={activeSectionMeta.body || ''}
-                            onChange={(e) =>
-                              commitChange((s) => ({
-                                ...s,
-                                content: {
-                                  ...s.content,
-                                  sections: s.content.sections.map((sec) =>
-                                    sec.id === selectedSection ? { ...sec, body: e.target.value } : sec
-                                  ),
-                                },
-                              }))
-                            }
-                          />
-                        </div>
-                        <div className="pt-1 space-y-1">
+                      </div>
+                    </>
+                  )}
+                  {selectedSection === 'events' && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] text-champagne-600">
+                        Edit all events in the <strong>Wedding events</strong> tab on the left, or upload a featured ceremony photo below:
+                      </p>
+                      {content.events[0] && (
+                        <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <label className="block text-[11px] text-dark-brown-700">Page Image (Optional)</label>
-                            {activeSectionMeta.imageUrl && (
+                            <label className="block text-[11px] text-dark-brown-700">Featured Event Photo</label>
+                            {content.events[0].imageUrl && (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -3149,34 +3271,16 @@ export function WebsiteStudioPage() {
                                     ...s,
                                     content: {
                                       ...s.content,
-                                      sections: s.content.sections.map((sec) =>
-                                        sec.id === selectedSection ? { ...sec, imageUrl: '' } : sec
-                                      ),
+                                      events: s.content.events.map((ev, i) => (i === 0 ? { ...ev, imageUrl: '' } : ev)),
                                     },
                                   }))
                                 }
                                 className="text-[10px] text-red-600 hover:underline"
                               >
-                                Remove
+                                Reset
                               </button>
                             )}
                           </div>
-                          <input
-                            className="input-field py-1.5 text-xs"
-                            placeholder="Image URL or upload"
-                            value={activeSectionMeta.imageUrl || ''}
-                            onChange={(e) =>
-                              commitChange((s) => ({
-                                ...s,
-                                content: {
-                                  ...s.content,
-                                  sections: s.content.sections.map((sec) =>
-                                    sec.id === selectedSection ? { ...sec, imageUrl: e.target.value } : sec
-                                  ),
-                                },
-                              }))
-                            }
-                          />
                           <input
                             type="file"
                             accept="image/*"
@@ -3184,382 +3288,295 @@ export function WebsiteStudioPage() {
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
-                              const dataUrl = await optimizeImageToDataUrl(file, 1000);
+                              const dataUrl = await optimizeImageToDataUrl(file, 1200);
                               commitChange((s) => ({
                                 ...s,
                                 content: {
                                   ...s.content,
-                                  sections: s.content.sections.map((sec) =>
-                                    sec.id === selectedSection ? { ...sec, imageUrl: dataUrl } : sec
-                                  ),
+                                  events: s.content.events.map((ev, i) => (i === 0 ? { ...ev, imageUrl: dataUrl } : ev)),
                                 },
                               }));
                             }}
                           />
                         </div>
-                        <div className="grid grid-cols-2 gap-2 pt-1">
-                          <div>
-                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Button Label</label>
-                            <input
-                              className="input-field py-1.5 text-xs"
-                              placeholder="e.g., View Guide"
-                              value={activeSectionMeta.ctaLabel || ''}
-                              onChange={(e) =>
-                                commitChange((s) => ({
-                                  ...s,
-                                  content: {
-                                    ...s.content,
-                                    sections: s.content.sections.map((sec) =>
-                                      sec.id === selectedSection ? { ...sec, ctaLabel: e.target.value } : sec
-                                    ),
-                                  },
-                                }))
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Button URL</label>
-                            <input
-                              className="input-field py-1.5 text-xs"
-                              placeholder="https://..."
-                              value={activeSectionMeta.ctaUrl || ''}
-                              onChange={(e) =>
-                                commitChange((s) => ({
-                                  ...s,
-                                  content: {
-                                    ...s.content,
-                                    sections: s.content.sections.map((sec) =>
-                                      sec.id === selectedSection ? { ...sec, ctaUrl: e.target.value } : sec
-                                    ),
-                                  },
-                                }))
-                              }
-                            />
-                          </div>
-                        </div>
-                      </>
-                    )}
-                    {selectedSection === 'events' && (
-                      <div className="space-y-2">
-                        <p className="text-[11px] text-champagne-600">
-                          Edit all events in the <strong>Wedding events</strong> tab on the left, or upload a featured ceremony photo below:
-                        </p>
-                        {content.events[0] && (
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between">
-                              <label className="block text-[11px] text-dark-brown-700">Featured Event Photo</label>
-                              {content.events[0].imageUrl && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    commitChange((s) => ({
-                                      ...s,
-                                      content: {
-                                        ...s.content,
-                                        events: s.content.events.map((ev, i) => (i === 0 ? { ...ev, imageUrl: '' } : ev)),
-                                      },
-                                    }))
-                                  }
-                                  className="text-[10px] text-red-600 hover:underline"
-                                >
-                                  Reset
-                                </button>
-                              )}
-                            </div>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              className="block w-full text-[11px] text-champagne-700"
-                              onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (!file) return;
-                                const dataUrl = await optimizeImageToDataUrl(file, 1200);
-                                commitChange((s) => ({
-                                  ...s,
-                                  content: {
-                                    ...s.content,
-                                    events: s.content.events.map((ev, i) => (i === 0 ? { ...ev, imageUrl: dataUrl } : ev)),
-                                  },
-                                }));
-                              }}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="label-field text-xs">Heading Font</label>
-                    <select
-                      className="input-field py-2 text-xs"
-                      value={theme.headingFont}
-                      onChange={(e) =>
-                        commitChange((s) => ({ ...s, theme: { ...s.theme, headingFont: e.target.value } }))
-                      }
-                    >
-                      <option value="Cormorant Garamond">Cormorant Garamond</option>
-                      <option value="Cinzel">Cinzel</option>
-                      <option value="Playfair Display">Playfair Display</option>
-                      <option value="Tiro Devanagari Hindi">Tiro Devanagari Hindi</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="label-field text-xs">Body Font</label>
-                    <select
-                      className="input-field py-2 text-xs"
-                      value={theme.bodyFont}
-                      onChange={(e) =>
-                        commitChange((s) => ({ ...s, theme: { ...s.theme, bodyFont: e.target.value } }))
-                      }
-                    >
-                      <option value="DM Sans">DM Sans</option>
-                      <option value="Poppins">Poppins</option>
-                    </select>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900 block">
-                      Theme Brand Colors
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
-                        <input
-                          type="color"
-                          className="w-full h-8 rounded border cursor-pointer"
-                          value={theme.primaryColor}
-                          onChange={(e) =>
-                            commitChange((s) => ({ ...s, theme: { ...s.theme, primaryColor: e.target.value } }))
-                          }
-                        />
-                        <span>Primary</span>
-                      </label>
-                      <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
-                        <input
-                          type="color"
-                          className="w-full h-8 rounded border cursor-pointer"
-                          value={theme.secondaryColor}
-                          onChange={(e) =>
-                            commitChange((s) => ({ ...s, theme: { ...s.theme, secondaryColor: e.target.value } }))
-                          }
-                        />
-                        <span>Gold Accent</span>
-                      </label>
-                      <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
-                        <input
-                          type="color"
-                          className="w-full h-8 rounded border cursor-pointer"
-                          value={theme.backgroundColor}
-                          onChange={(e) =>
-                            commitChange((s) => ({ ...s, theme: { ...s.theme, backgroundColor: e.target.value } }))
-                          }
-                        />
-                        <span>Canvas</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="label-field text-xs">Section Spacing</label>
-                    <select
-                      className="input-field py-2 text-xs"
-                      value={activeSectionMeta.padding || theme.sectionSpacing}
-                      onChange={(e) =>
-                        updateSelectedSectionMeta({
-                          padding: e.target.value as WebsiteThemeConfig['sectionSpacing'],
-                        })
-                      }
-                    >
-                      <option value="compact">Compact</option>
-                      <option value="comfortable">Comfortable</option>
-                      <option value="spacious">Spacious</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="label-field text-xs">Section Border</label>
-                    <select
-                      className="input-field py-2 text-xs"
-                      value={activeSectionMeta.borderStyle || 'none'}
-                      onChange={(e) =>
-                        updateSelectedSectionMeta({
-                          borderStyle: e.target.value as WebsiteSectionMeta['borderStyle'],
-                        })
-                      }
-                    >
-                      <option value="none">None</option>
-                      <option value="subtle">Subtle Hairline</option>
-                      <option value="gold-double">Double Antique Gold</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="label-field text-xs">Section Text Color</label>
-                    <input
-                      type="color"
-                      className="w-full h-9 rounded border"
-                      value={activeSectionMeta.textColor || theme.textColor || '#291711'}
-                      onChange={(e) => updateSelectedSectionMeta({ textColor: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900">
-                        Page Background Image
-                      </label>
-                      {(activeSectionMeta.background || (activeSectionMeta.overlayOpacity ?? 0) > 0) && (
-                        <button
-                          type="button"
-                          onClick={() => updateSelectedSectionMeta({ background: '', overlayOpacity: 0 })}
-                          className="text-[10px] font-medium text-red-600 hover:underline"
-                        >
-                          Reset
-                        </button>
                       )}
                     </div>
-                    <input
-                      type="text"
-                      className="input-field py-1.5 text-xs"
-                      placeholder="Image URL, #hex, or linear-gradient(...)"
-                      value={activeSectionMeta.background || ''}
-                      onChange={(e) => updateSelectedSectionMeta({ background: e.target.value })}
-                    />
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="block w-full text-[11px] text-champagne-700"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        const dataUrl = await optimizeImageToDataUrl(file, 1400);
-                        updateSelectedSectionMeta({ background: `url('${dataUrl}')` });
-                      }}
-                    />
-                    <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateSelectedSectionMeta({
-                            background: "url('/assets/templates/udaipur-courtyard-bg.jpg')",
-                          })
-                        }
-                        className="px-2 py-1 rounded-lg border border-champagne-200 bg-white text-[10px] font-medium text-burgundy-950 hover:border-burgundy-950 truncate"
-                      >
-                        Courtyard Art
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateSelectedSectionMeta({
-                            background: "url('/assets/templates/udaipur-mandap-bg.jpg')",
-                          })
-                        }
-                        className="px-2 py-1 rounded-lg border border-champagne-200 bg-white text-[10px] font-medium text-burgundy-950 hover:border-burgundy-950 truncate"
-                      >
-                        Mandap Art
-                      </button>
-                    </div>
-                    <label className="block space-y-1 pt-1">
-                      <div className="flex items-center justify-between text-[11px] text-dark-brown-700">
-                        <span>Background Overlay Dim</span>
-                        <span>{Math.round((activeSectionMeta.overlayOpacity ?? 0) * 100)}%</span>
-                      </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="label-field text-xs">Heading Font</label>
+                  <select
+                    className="input-field py-2 text-xs"
+                    value={theme.headingFont}
+                    onChange={(e) =>
+                      commitChange((s) => ({ ...s, theme: { ...s.theme, headingFont: e.target.value } }))
+                    }
+                  >
+                    <option value="Cormorant Garamond">Cormorant Garamond</option>
+                    <option value="Cinzel">Cinzel</option>
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="Tiro Devanagari Hindi">Tiro Devanagari Hindi</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="label-field text-xs">Body Font</label>
+                  <select
+                    className="input-field py-2 text-xs"
+                    value={theme.bodyFont}
+                    onChange={(e) =>
+                      commitChange((s) => ({ ...s, theme: { ...s.theme, bodyFont: e.target.value } }))
+                    }
+                  >
+                    <option value="DM Sans">DM Sans</option>
+                    <option value="Poppins">Poppins</option>
+                  </select>
+                </div>
+
+                <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900 block">
+                    Theme Brand Colors
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
                       <input
-                        type="range"
-                        min="0"
-                        max="0.75"
-                        step="0.05"
-                        value={activeSectionMeta.overlayOpacity ?? 0}
+                        type="color"
+                        className="w-full h-8 rounded border cursor-pointer"
+                        value={theme.primaryColor}
                         onChange={(e) =>
-                          updateSelectedSectionMeta({ overlayOpacity: Number(e.target.value) })
+                          commitChange((s) => ({ ...s, theme: { ...s.theme, primaryColor: e.target.value } }))
                         }
-                        className="w-full accent-burgundy-950"
                       />
+                      <span>Primary</span>
+                    </label>
+                    <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
+                      <input
+                        type="color"
+                        className="w-full h-8 rounded border cursor-pointer"
+                        value={theme.secondaryColor}
+                        onChange={(e) =>
+                          commitChange((s) => ({ ...s, theme: { ...s.theme, secondaryColor: e.target.value } }))
+                        }
+                      />
+                      <span>Gold Accent</span>
+                    </label>
+                    <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
+                      <input
+                        type="color"
+                        className="w-full h-8 rounded border cursor-pointer"
+                        value={theme.backgroundColor}
+                        onChange={(e) =>
+                          commitChange((s) => ({ ...s, theme: { ...s.theme, backgroundColor: e.target.value } }))
+                        }
+                      />
+                      <span>Canvas</span>
                     </label>
                   </div>
-                </>
-              )}
+                </div>
+
+                <div>
+                  <label className="label-field text-xs">Section Spacing</label>
+                  <select
+                    className="input-field py-2 text-xs"
+                    value={activeSectionMeta.padding || theme.sectionSpacing}
+                    onChange={(e) =>
+                      updateSelectedSectionMeta({
+                        padding: e.target.value as WebsiteThemeConfig['sectionSpacing'],
+                      })
+                    }
+                  >
+                    <option value="compact">Compact</option>
+                    <option value="comfortable">Comfortable</option>
+                    <option value="spacious">Spacious</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="label-field text-xs">Section Border</label>
+                  <select
+                    className="input-field py-2 text-xs"
+                    value={activeSectionMeta.borderStyle || 'none'}
+                    onChange={(e) =>
+                      updateSelectedSectionMeta({
+                        borderStyle: e.target.value as WebsiteSectionMeta['borderStyle'],
+                      })
+                    }
+                  >
+                    <option value="none">None</option>
+                    <option value="subtle">Subtle Hairline</option>
+                    <option value="gold-double">Double Antique Gold</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="label-field text-xs">Section Text Color</label>
+                  <input
+                    type="color"
+                    className="w-full h-9 rounded border"
+                    value={activeSectionMeta.textColor || theme.textColor || '#291711'}
+                    onChange={(e) => updateSelectedSectionMeta({ textColor: e.target.value })}
+                  />
+                </div>
+
+                <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900">
+                      Page Background Image
+                    </label>
+                    {(activeSectionMeta.background || (activeSectionMeta.overlayOpacity ?? 0) > 0) && (
+                      <button
+                        type="button"
+                        onClick={() => updateSelectedSectionMeta({ background: '', overlayOpacity: 0 })}
+                        className="text-[10px] font-medium text-red-600 hover:underline"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    className="input-field py-1.5 text-xs"
+                    placeholder="Image URL, #hex, or linear-gradient(...)"
+                    value={activeSectionMeta.background || ''}
+                    onChange={(e) => updateSelectedSectionMeta({ background: e.target.value })}
+                  />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="block w-full text-[11px] text-champagne-700"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const dataUrl = await optimizeImageToDataUrl(file, 1400);
+                      updateSelectedSectionMeta({ background: `url('${dataUrl}')` });
+                    }}
+                  />
+                  <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSelectedSectionMeta({
+                          background: "url('/assets/templates/udaipur-courtyard-bg.jpg')",
+                        })
+                      }
+                      className="px-2 py-1 rounded-lg border border-champagne-200 bg-white text-[10px] font-medium text-burgundy-950 hover:border-burgundy-950 truncate"
+                    >
+                      Courtyard Art
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSelectedSectionMeta({
+                          background: "url('/assets/templates/udaipur-mandap-bg.jpg')",
+                        })
+                      }
+                      className="px-2 py-1 rounded-lg border border-champagne-200 bg-white text-[10px] font-medium text-burgundy-950 hover:border-burgundy-950 truncate"
+                    >
+                      Mandap Art
+                    </button>
+                  </div>
+                  <label className="block space-y-1 pt-1">
+                    <div className="flex items-center justify-between text-[11px] text-dark-brown-700">
+                      <span>Background Overlay Dim</span>
+                      <span>{Math.round((activeSectionMeta.overlayOpacity ?? 0) * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="0.75"
+                      step="0.05"
+                      value={activeSectionMeta.overlayOpacity ?? 0}
+                      onChange={(e) =>
+                        updateSelectedSectionMeta({ overlayOpacity: Number(e.target.value) })
+                      }
+                      className="w-full accent-burgundy-950"
+                    />
+                  </label>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </aside>
+    </div>
+
+      {/* Export & Sharing Modal */ }
+  {
+    showExportModal && (
+      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div className="bg-white rounded-2xl border border-antique-gold-200 max-w-md w-full p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-heading text-2xl font-semibold text-burgundy-950">Export &amp; Share</h3>
+            <button onClick={() => setShowExportModal(false)} className="p-1 rounded-lg hover:bg-champagne-100">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {publishedLink && (
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+              <span>
+                Published: <code>{publishedLink}</code>
+              </span>
             </div>
           )}
-        </aside>
-      </div>
 
-      {/* Export & Sharing Modal */}
-      {showExportModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="bg-white rounded-2xl border border-antique-gold-200 max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-heading text-2xl font-semibold text-burgundy-950">Export &amp; Share</h3>
-              <button onClick={() => setShowExportModal(false)} className="p-1 rounded-lg hover:bg-champagne-100">
-                <X className="w-5 h-5" />
+          <p className="text-xs text-dark-brown-600">
+            Downloading exports a self-contained guest website that works offline or on Netlify Drop, Vercel, or GitHub Pages.
+          </p>
+
+          <div className="grid grid-cols-2 gap-3">
+            <button onClick={handleExportHtml} className="btn-primary py-2.5 text-xs">
+              <FileCode className="w-4 h-4" />
+              Download HTML
+            </button>
+            <button onClick={handleExportZip} className="btn-secondary py-2.5 text-xs">
+              <FileArchive className="w-4 h-4" />
+              Download ZIP
+            </button>
+          </div>
+
+          <div className="pt-3 border-t border-champagne-200 space-y-2">
+            <label className="label-field text-xs">Hosted URL (once published online)</label>
+            <div className="flex gap-2">
+              <input
+                type="url"
+                className="input-field py-2 text-xs"
+                placeholder="https://your-wedding.netlify.app"
+                value={hostedUrl}
+                onChange={(e) => setHostedUrl(e.target.value)}
+              />
+              <button
+                onClick={() => {
+                  if (!hostedUrl.trim()) return;
+                  navigator.clipboard.writeText(hostedUrl.trim());
+                  success('Copied', 'Hosted invitation link copied.');
+                }}
+                disabled={!hostedUrl.trim()}
+                className="btn-secondary px-3 py-2 text-xs disabled:opacity-40"
+              >
+                <Copy className="w-4 h-4" />
               </button>
             </div>
-
-            {publishedLink && (
-              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                <span>
-                  Published: <code>{publishedLink}</code>
-                </span>
-              </div>
-            )}
-
-            <p className="text-xs text-dark-brown-600">
-              Downloading exports a self-contained guest website that works offline or on Netlify Drop, Vercel, or GitHub Pages.
-            </p>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button onClick={handleExportHtml} className="btn-primary py-2.5 text-xs">
-                <FileCode className="w-4 h-4" />
-                Download HTML
-              </button>
-              <button onClick={handleExportZip} className="btn-secondary py-2.5 text-xs">
-                <FileArchive className="w-4 h-4" />
-                Download ZIP
-              </button>
-            </div>
-
-            <div className="pt-3 border-t border-champagne-200 space-y-2">
-              <label className="label-field text-xs">Hosted URL (once published online)</label>
-              <div className="flex gap-2">
-                <input
-                  type="url"
-                  className="input-field py-2 text-xs"
-                  placeholder="https://your-wedding.netlify.app"
-                  value={hostedUrl}
-                  onChange={(e) => setHostedUrl(e.target.value)}
-                />
-                <button
-                  onClick={() => {
-                    if (!hostedUrl.trim()) return;
-                    navigator.clipboard.writeText(hostedUrl.trim());
-                    success('Copied', 'Hosted invitation link copied.');
-                  }}
-                  disabled={!hostedUrl.trim()}
-                  className="btn-secondary px-3 py-2 text-xs disabled:opacity-40"
-                >
-                  <Copy className="w-4 h-4" />
-                </button>
-              </div>
-              <label className="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 rounded border-champagne-300 text-burgundy-950 focus:ring-burgundy-950"
-                  checked={useRootUrl}
-                  onChange={(e) => setUseRootUrl(e.target.checked)}
-                />
-                <span className="text-dark-brown-600">Use root URL (https://your-site.com) instead of /invite/&lt;slug&gt;</span>
-              </label>
-              <button onClick={handleWhatsAppShare} className="btn-secondary w-full py-2 text-xs">
-                <Share2 className="w-4 h-4" />
-                Share via WhatsApp
-              </button>
-            </div>
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                className="w-4 h-4 rounded border-champagne-300 text-burgundy-950 focus:ring-burgundy-950"
+                checked={useRootUrl}
+                onChange={(e) => setUseRootUrl(e.target.checked)}
+              />
+              <span className="text-dark-brown-600">Use root URL (https://your-site.com) instead of /invite/&lt;slug&gt;</span>
+            </label>
+            <button onClick={handleWhatsAppShare} className="btn-secondary w-full py-2 text-xs">
+              <Share2 className="w-4 h-4" />
+              Share via WhatsApp
+            </button>
           </div>
         </div>
-      )}
+      </div>
+    )
+  }
 
       <CinematicReelModal
         open={showReelModal}
@@ -3596,6 +3613,6 @@ export function WebsiteStudioPage() {
         onResetAnimations={handleAnimationStudioReset}
         previewRootRef={previewRootRef}
       />
-    </div>
+    </div >
   );
 }

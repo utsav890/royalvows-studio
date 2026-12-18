@@ -60,7 +60,7 @@ export function CanvaFloatingToolbar({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="sticky top-2 z-30 mb-3 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur border border-champagne-300 shadow-lg text-xs max-w-full"
+      className="sticky top-1.5 z-30 mb-2.5 flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur border border-champagne-300 shadow-md text-[11px] max-w-full"
     >
       {selectedElementId ? (
         <>
@@ -241,7 +241,8 @@ export function CanvaFloatingToolbar({
             <button
               type="button"
               onClick={onDuplicateSection}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-champagne-100 text-burgundy-950 hover:bg-champagne-200"
+              title="Duplicate this page"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-champagne-100 text-burgundy-950 hover:bg-champagne-200"
             >
               <Copy className="w-3 h-3" />
               Duplicate
@@ -249,15 +250,21 @@ export function CanvaFloatingToolbar({
             <button
               type="button"
               onClick={onAddPageBelow}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-burgundy-950 text-white hover:bg-burgundy-900"
+              title="Insert a new page below"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-burgundy-950 text-white hover:bg-burgundy-900"
             >
               <Plus className="w-3 h-3" />
-              Add Page Below
+              Add Page
             </button>
             <button
               type="button"
-              onClick={onRemoveSection}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+              onClick={() => {
+                if (window.confirm(`Remove "${activeSectionMeta.label}" page?`)) {
+                  onRemoveSection();
+                }
+              }}
+              title="Remove this page"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
             >
               <Trash2 className="w-3 h-3" />
               Remove
