@@ -116,7 +116,7 @@ def publish_or_update_invitation(
 ):
     project = _get_project_or_404(db, project_id)
     try:
-        return publishing_service.publish(
+        res = publishing_service.publish(
             db,
             project,
             requested_slug=payload.slug,
@@ -125,6 +125,18 @@ def publish_or_update_invitation(
             noindex=payload.noindex,
             og_image_url=payload.og_image_url,
         )
+        if "public_base_url" in payload.model_fields_set and payload.public_base_url is None:
+            project.public_base_url = None
+            project.hosting_provider = "manual_export"
+            project.deployment_id = None
+            db.commit()
+            db.refresh(project)
+            status = _to_status_response(project)
+            res["public_base_url"] = status.public_base_url
+            res["public_url"] = status.public_url
+            res["hosting_provider"] = status.hosting_provider
+            res["hosting_configured"] = status.hosting_configured
+        return res
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -155,6 +167,17 @@ def get_public_url(project_id: str, db: Session = Depends(get_db)):
         "local_preview_path": status.local_preview_path,
         "hosting_configured": status.hosting_configured,
     }
+
+
+@router.delete("/projects/{project_id}/public-url", response_model=PublishStatusResponse)
+def remove_public_url(project_id: str, db: Session = Depends(get_db)):
+    project = _get_project_or_404(db, project_id)
+    project.public_base_url = None
+    project.hosting_provider = "manual_export"
+    project.deployment_id = None
+    db.commit()
+    db.refresh(project)
+    return _to_status_response(project)
 
 
 @router.get("/projects/{project_id}/export")

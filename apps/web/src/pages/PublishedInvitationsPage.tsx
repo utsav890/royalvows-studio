@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Loader2,
   AlertTriangle,
+  Trash2,
   X,
 } from 'lucide-react';
 import { api } from '@/services/api';
@@ -97,6 +98,17 @@ export function PublishedInvitationsPage() {
     }
   };
 
+  const handleRemoveUrl = async (item: PublishStatusData) => {
+    if (!confirm(`Remove the hosted public URL from "${item.title}"?`)) return;
+    try {
+      await api.removePublicUrl(item.project_id);
+      success('Public URL removed', `Hosted URL cleared for ${item.title}.`);
+      await loadPublished();
+    } catch (err) {
+      toastError('Failed to remove URL', err instanceof Error ? err.message : '');
+    }
+  };
+
   const openWhatsAppModal = (item: PublishStatusData) => {
     setWaTarget(item);
     const link = item.public_url || '(Deploy your exported HTML/ZIP online and set your Public URL first)';
@@ -156,16 +168,26 @@ export function PublishedInvitationsPage() {
               {item.public_url ? (
                 <div className="p-3 rounded-lg bg-burgundy-50 border border-burgundy-100 text-xs flex items-center justify-between gap-2">
                   <span className="font-mono text-burgundy-950 truncate">{item.public_url}</span>
-                  <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(item.public_url!);
-                      success('Copied', 'Public URL copied to clipboard.');
-                    }}
-                    className="btn-ghost p-1.5"
-                    title="Copy public link"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(item.public_url!);
+                        success('Copied', 'Public URL copied to clipboard.');
+                      }}
+                      className="btn-ghost p-1.5"
+                      title="Copy public link"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleRemoveUrl(item)}
+                      className="btn-ghost p-1.5 text-red-600 hover:text-red-700 hover:bg-red-50"
+                      title="Remove public URL"
+                      aria-label="Remove public URL"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
@@ -256,7 +278,18 @@ export function PublishedInvitationsPage() {
               <input className="input-field py-2 text-sm" value={editSlug} onChange={(e) => setEditSlug(e.target.value)} />
             </div>
             <div>
-              <label className="label-field text-xs">Hosted Public Base URL</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="label-field text-xs mb-0">Hosted Public Base URL</label>
+                {editBaseUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setEditBaseUrl('')}
+                    className="text-[11px] font-medium text-red-600 hover:text-red-700"
+                  >
+                    Remove URL
+                  </button>
+                )}
+              </div>
               <input
                 type="url"
                 className="input-field py-2 text-sm"

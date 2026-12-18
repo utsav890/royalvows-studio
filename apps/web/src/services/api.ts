@@ -306,6 +306,11 @@ class ApiClient {
     return response.data;
   }
 
+  async removePublicUrl(projectId: string): Promise<PublishStatusData> {
+    const response = await this.client.delete<PublishStatusData>(`/projects/${projectId}/public-url`);
+    return response.data;
+  }
+
   async getProjectRsvps(projectId: string): Promise<{ items: RSVPEntry[]; stats: RSVPStats }> {
     const response = await this.client.get<{ items: RSVPEntry[]; stats: RSVPStats }>(
       `/projects/${projectId}/rsvps`
