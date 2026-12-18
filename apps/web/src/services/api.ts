@@ -307,8 +307,16 @@ class ApiClient {
   }
 
   async removePublicUrl(projectId: string): Promise<PublishStatusData> {
-    const response = await this.client.delete<PublishStatusData>(`/projects/${projectId}/public-url`);
-    return response.data;
+    try {
+      const response = await this.client.delete<PublishStatusData>(`/projects/${projectId}/public-url`);
+      return response.data;
+    } catch {
+      await this.client.post(`/projects/${projectId}/publish`, {
+        public_base_url: null,
+      });
+      const status = await this.client.get<PublishStatusData>(`/projects/${projectId}/publish-status`);
+      return status.data;
+    }
   }
 
   async getProjectRsvps(projectId: string): Promise<{ items: RSVPEntry[]; stats: RSVPStats }> {
