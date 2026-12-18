@@ -1097,6 +1097,10 @@ export function WebsiteStudioPage() {
                                   enabled: true,
                                   subtitle: 'Travel, Stay & Dress Code',
                                   body: 'We are delighted to host you in Udaipur. Traditional Indian festive attire is warmly encouraged.',
+                                  imageUrl:
+                                    s.theme.templateId === 'udaipur-blue-city'
+                                      ? '/assets/templates/udaipur-mandap-bg.jpg'
+                                      : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
                                 },
                               ],
                             },
@@ -1874,6 +1878,10 @@ export function WebsiteStudioPage() {
                         enabled: true,
                         subtitle: 'Wedding Details',
                         body: 'Add your custom invitation message, dress code, or travel notes here.',
+                        imageUrl:
+                          s.theme.templateId === 'udaipur-blue-city'
+                            ? '/assets/templates/udaipur-mandap-bg.jpg'
+                            : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
                       });
                       return { ...s, content: { ...s.content, sections: arr } };
                     });
@@ -2040,6 +2048,10 @@ export function WebsiteStudioPage() {
                             enabled: true,
                             subtitle: 'Wedding Details',
                             body: 'Add your custom invitation message, dress code, or travel notes here.',
+                            imageUrl:
+                              s.theme.templateId === 'udaipur-blue-city'
+                                ? '/assets/templates/udaipur-mandap-bg.jpg'
+                                : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
                           });
                           return { ...s, content: { ...s.content, sections: arr } };
                         });

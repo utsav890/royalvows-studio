@@ -917,6 +917,7 @@ export function UdaipurBlueCityLayout({
                 </h2>
                 {sec.imageUrl && (
                   <img
+                    data-rv-drag={`${sec.id}-image`}
                     src={sec.imageUrl}
                     alt={sec.label}
                     className="w-full max-w-md mx-auto h-56 object-cover rounded-xl mb-5 border-2"
