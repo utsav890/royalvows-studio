@@ -87,7 +87,7 @@ export function ClassicArchLayout({
 
     switch (id) {
       case 'hero': {
-        const heroBg = customBg || `radial-gradient(circle at top, ${theme.primaryColor}, #0A3540)`;
+        const heroBg = customBg || `radial-gradient(circle at 50% 32%, rgba(232,207,160,0.22) 0%, transparent 56%), radial-gradient(circle at top, ${theme.primaryColor}, #072730)`;
         const heroSecMeta = content.sections.find((s) => s.id === 'hero');
         const heroBorderStyle = heroSecMeta?.borderStyle || 'none';
         const heroBorderClass = heroBorderStyle === 'gold-double' 
@@ -100,11 +100,43 @@ export function ClassicArchLayout({
         const heroBorderColor = heroBorderStyle !== 'none' ? theme.secondaryColor : undefined;
         return (
           <section key="hero" data-rv-section="hero" {...clickProps} className={`relative rv-hero-vh flex flex-col items-center justify-center px-4 sm:px-6 py-12 sm:py-16 text-center overflow-hidden ${secPad} ${heroBorderClass} ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.accentColor, borderColor: heroBorderColor }}>
+            <div
+              className="absolute inset-0 pointer-events-none opacity-[0.06]"
+              style={{
+                backgroundImage: 'repeating-linear-gradient(45deg, #E8CFA0 0px, #E8CFA0 1px, transparent 1px, transparent 18px)',
+              }}
+              aria-hidden="true"
+            />
+            <svg
+              viewBox="0 0 240 240"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[460px] sm:h-[460px] pointer-events-none opacity-[0.09]"
+              aria-hidden="true"
+            >
+              <circle cx="120" cy="120" r="110" fill="none" stroke="#E8CFA0" strokeWidth="1" strokeDasharray="4 4" />
+              <circle cx="120" cy="120" r="84" fill="none" stroke="#C5A059" strokeWidth="1.2" />
+              <circle cx="120" cy="120" r="56" fill="none" stroke="#E8CFA0" strokeWidth="0.9" />
+              {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+                <ellipse
+                  key={deg}
+                  cx="120"
+                  cy="54"
+                  rx="14"
+                  ry="32"
+                  fill="none"
+                  stroke="#E8CFA0"
+                  strokeWidth="0.9"
+                  transform={`rotate(${deg} 120 120)`}
+                />
+              ))}
+            </svg>
             <FloatingPetals
               enabled={content.enableFloatingPetals !== false}
               variant={content.animations?.ambientParticles || 'gold-sparkles'}
             />
-            <div className="rv-hero-card relative z-10 max-w-lg w-full px-5 sm:px-8 py-10 sm:py-12 rounded-t-[240px] rounded-b-2xl border-2 shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.22)' }}>
+            <div className="rv-hero-card rv-arch-shimmer relative z-10 max-w-lg w-full px-5 sm:px-8 py-10 sm:py-12 rounded-t-[240px] rounded-b-2xl border-2 shadow-2xl overflow-hidden" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(7,39,48,0.48)', boxShadow: `0 24px 60px rgba(0,0,0,0.45), inset 0 0 0 6px rgba(7,39,48,0.4), inset 0 0 0 7px ${theme.secondaryColor}` }}>
+              <div className="w-10 h-10 mx-auto mb-3 rounded-full flex items-center justify-center border" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(197,160,89,0.16)', color: theme.secondaryColor }}>
+                <span className="text-base" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif` }}>ॐ</span>
+              </div>
               <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] mb-3 opacity-90 max-w-[82%] mx-auto">{content.announcement}</p>
               <h1 className="font-semibold leading-tight" style={{ ...headingStyle, color: '#FBF7F0', fontSize: 'clamp(2rem, 8vw, 3.25rem)', overflowWrap: 'anywhere' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
               {renderDivider(theme, 'diamond')}

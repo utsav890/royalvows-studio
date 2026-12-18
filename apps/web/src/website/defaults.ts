@@ -8,6 +8,7 @@ import type {
 } from '@/types';
 
 export const DEFAULT_ANIMATIONS: AnimationSettings = {
+  openingGate: 'royal-doors',
   heroEntrance: 'majestic-bloom',
   cardRevealStyle: 'fade-reveal',
   scrollEntrance: 'fade-up',
@@ -228,57 +229,57 @@ export function buildInitialWebsiteState(
   const mappedEvents =
     apiEvents.length > 0
       ? apiEvents.map((e) => ({
-          id: e.id,
-          name: e.name,
-          date: e.event_date,
-          time: e.event_time,
-          venue: e.venue,
-          description: '',
-          mapUrl: `https://maps.google.com/?q=${encodeURIComponent(e.venue)}`,
-        }))
+        id: e.id,
+        name: e.name,
+        date: e.event_date,
+        time: e.event_time,
+        venue: e.venue,
+        description: '',
+        mapUrl: `https://maps.google.com/?q=${encodeURIComponent(e.venue)}`,
+      }))
       : [
-          {
-            id: 'ev-haldi',
-            name: 'Haldi',
-            date: project.wedding_date || '2027-02-12',
-            time: '10:30 AM',
-            venue: project.venue_name || 'Royal Courtyard',
-            description: 'Auspicious turmeric ceremony filled with marigold blooms and joy.',
-            mapUrl: `https://maps.google.com/?q=${encodeURIComponent(project.venue_name || 'Udaipur')}`,
-          },
-          {
-            id: 'ev-mehendi',
-            name: 'Mehendi',
-            date: project.wedding_date || '2027-02-12',
-            time: '4:00 PM',
-            venue: project.venue_name || 'Lakeside Lawn',
-            description: 'Henna artistry, folk melodies, and afternoon high tea.',
-          },
-          {
-            id: 'ev-sangeet',
-            name: 'Sangeet',
-            date: project.wedding_date || '2027-02-13',
-            time: '7:30 PM',
-            venue: project.venue_name || 'Grand Durbar Hall',
-            description: 'An evening of music, dance, and starlit celebration.',
-          },
-          {
-            id: 'ev-wedding',
-            name: 'Wedding',
-            date: project.wedding_date || '2027-02-14',
-            time: project.wedding_time || '6:30 PM',
-            venue: project.venue_name || 'Taj Lake Palace, Udaipur',
-            description: 'Baraat, Varmala, and sacred Pheras under the evening sky.',
-          },
-          {
-            id: 'ev-reception',
-            name: 'Reception',
-            date: project.wedding_date || '2027-02-15',
-            time: '8:00 PM',
-            venue: project.venue_name || 'Royal Banquet Pavilion',
-            description: 'Candlelit dinner and warm blessings for the newlyweds.',
-          },
-        ];
+        {
+          id: 'ev-haldi',
+          name: 'Haldi',
+          date: project.wedding_date || '2027-02-12',
+          time: '10:30 AM',
+          venue: project.venue_name || 'Royal Courtyard',
+          description: 'Auspicious turmeric ceremony filled with marigold blooms and joy.',
+          mapUrl: `https://maps.google.com/?q=${encodeURIComponent(project.venue_name || 'Udaipur')}`,
+        },
+        {
+          id: 'ev-mehendi',
+          name: 'Mehendi',
+          date: project.wedding_date || '2027-02-12',
+          time: '4:00 PM',
+          venue: project.venue_name || 'Lakeside Lawn',
+          description: 'Henna artistry, folk melodies, and afternoon high tea.',
+        },
+        {
+          id: 'ev-sangeet',
+          name: 'Sangeet',
+          date: project.wedding_date || '2027-02-13',
+          time: '7:30 PM',
+          venue: project.venue_name || 'Grand Durbar Hall',
+          description: 'An evening of music, dance, and starlit celebration.',
+        },
+        {
+          id: 'ev-wedding',
+          name: 'Wedding',
+          date: project.wedding_date || '2027-02-14',
+          time: project.wedding_time || '6:30 PM',
+          venue: project.venue_name || 'Taj Lake Palace, Udaipur',
+          description: 'Baraat, Varmala, and sacred Pheras under the evening sky.',
+        },
+        {
+          id: 'ev-reception',
+          name: 'Reception',
+          date: project.wedding_date || '2027-02-15',
+          time: '8:00 PM',
+          venue: project.venue_name || 'Royal Banquet Pavilion',
+          description: 'Candlelit dinner and warm blessings for the newlyweds.',
+        },
+      ];
 
   const defaultContent: WebsiteContentConfig = {
     announcement: 'Together with their families, joyfully invite you to their wedding celebration',

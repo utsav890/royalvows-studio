@@ -253,8 +253,8 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
 .rv-hindi {{ font-family: var(--font-blessing); font-size: clamp(1.6rem, 5vw, 2.5rem); color: var(--primary); margin-bottom: 8px; }}
 .rv-divider {{ display: flex; align-items: center; gap: 12px; width: min(200px, 60%); margin: 16px auto; }}
 .rv-divider span {{ flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--secondary), transparent); }}
-.rv-hero {{ min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 16px calc(48px + env(safe-area-inset-bottom)); background: radial-gradient(circle at top, var(--primary), #0A3540); color: var(--accent); text-align: center; }}
-.rv-arch {{ width: 100%; max-width: 560px; padding: clamp(36px, 8vw, 54px) clamp(18px, 5vw, 32px) clamp(28px, 6vw, 40px); border: 1.5px solid var(--secondary); border-radius: 260px 260px 20px 20px; background: rgba(0,0,0,0.22); }}
+.rv-hero {{ min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 16px calc(48px + env(safe-area-inset-bottom)); background: radial-gradient(circle at 50% 32%, rgba(232,207,160,0.22) 0%, transparent 56%), radial-gradient(circle at top, var(--primary), #072730); color: var(--accent); text-align: center; position: relative; overflow: hidden; }}
+.rv-arch {{ width: 100%; max-width: 560px; padding: clamp(36px, 8vw, 54px) clamp(18px, 5vw, 32px) clamp(28px, 6vw, 40px); border: 1.5px solid var(--secondary); border-radius: 260px 260px 20px 20px; background: rgba(7,39,48,0.48); box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 0 0 6px rgba(7,39,48,0.4), inset 0 0 0 7px var(--secondary); }}
 .rv-couple {{ font-family: var(--font-head); font-size: clamp(2.15rem, 8.5vw, 4.5rem); color: #FBF7F0; line-height: 1.1; overflow-wrap: anywhere; }}
 .rv-couple span {{ color: var(--secondary); }}
 .rv-couple-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 28px; }}

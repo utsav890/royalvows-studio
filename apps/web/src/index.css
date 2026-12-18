@@ -24,7 +24,12 @@
     @apply font-body text-dark-brown-900 bg-ivory-50 antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-heading font-medium text-burgundy-950;
   }
 
@@ -35,29 +40,19 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-burgundy-950 text-ivory-50 font-body font-medium rounded-lg
-           hover:bg-burgundy-800 active:bg-burgundy-700 transition-colors duration-200
-           focus:outline-none focus:ring-2 focus:ring-burgundy-950 focus:ring-offset-2 focus:ring-offset-ivory-50
-           disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-burgundy-950 text-ivory-50 font-body font-medium rounded-lg hover:bg-burgundy-800 active:bg-burgundy-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-burgundy-950 focus:ring-offset-2 focus:ring-offset-ivory-50 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-transparent border-2 border-antique-gold-950 text-burgundy-950 font-body font-medium rounded-lg
-           hover:bg-antique-gold-950/10 active:bg-antique-gold-950/20 transition-colors duration-200
-           focus:outline-none focus:ring-2 focus:ring-antique-gold-950 focus:ring-offset-2 focus:ring-offset-ivory-50
-           disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-transparent border-2 border-antique-gold-950 text-burgundy-950 font-body font-medium rounded-lg hover:bg-antique-gold-950/10 active:bg-antique-gold-950/20 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-antique-gold-950 focus:ring-offset-2 focus:ring-offset-ivory-50 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-burgundy-700 font-body font-medium rounded-lg
-           hover:bg-burgundy-100 active:bg-burgundy-200 transition-colors duration-200
-           focus:outline-none focus:ring-2 focus:ring-burgundy-950 focus:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-burgundy-700 font-body font-medium rounded-lg hover:bg-burgundy-100 active:bg-burgundy-200 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-burgundy-950 focus:ring-offset-2;
   }
 
   .input-field {
-    @apply w-full px-4 py-3 bg-white border-2 border-champagne-200 rounded-lg text-dark-brown-900 placeholder-champagne-400
-           focus:outline-none focus:border-antique-gold-950 focus:ring-2 focus:ring-antique-gold-950/20
-           transition-colors duration-200;
+    @apply w-full px-4 py-3 bg-white border-2 border-champagne-200 rounded-lg text-dark-brown-900 placeholder-champagne-400 focus:outline-none focus:border-antique-gold-950 focus:ring-2 focus:ring-antique-gold-950/20 transition-colors duration-200;
   }
 
   .label-field {
@@ -69,8 +64,7 @@
   }
 
   .card-premium {
-    @apply relative bg-white rounded-2xl border border-antique-gold-100 shadow-lg
-           before:absolute before:inset-0 before:rounded-2xl before:border before:border-antique-gold-200/50 before:pointer-events-none;
+    @apply relative bg-white rounded-2xl border border-antique-gold-100 shadow-lg before:absolute before:inset-0 before:rounded-2xl before:border before:border-antique-gold-200/50 before:pointer-events-none;
   }
 
   .ornamental-divider {
@@ -112,23 +106,42 @@
       opacity: 0;
       transform: translateY(20px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
 
-  .stagger-1 { animation-delay: 0.1s; }
-  .stagger-2 { animation-delay: 0.2s; }
-  .stagger-3 { animation-delay: 0.3s; }
-  .stagger-4 { animation-delay: 0.4s; }
-  .stagger-5 { animation-delay: 0.5s; }
-  .stagger-6 { animation-delay: 0.6s; }
+  .stagger-1 {
+    animation-delay: 0.1s;
+  }
+
+  .stagger-2 {
+    animation-delay: 0.2s;
+  }
+
+  .stagger-3 {
+    animation-delay: 0.3s;
+  }
+
+  .stagger-4 {
+    animation-delay: 0.4s;
+  }
+
+  .stagger-5 {
+    animation-delay: 0.5s;
+  }
+
+  .stagger-6 {
+    animation-delay: 0.6s;
+  }
 
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
@@ -138,109 +151,192 @@
     transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
     will-change: transform, opacity;
   }
+
   .rv-veil-intro--lifted {
     transform: translateY(-106%);
     opacity: 0;
     pointer-events: none;
   }
+
   .rv-veil-pleats {
-    background-image: repeating-linear-gradient(
-      90deg,
-      rgba(15, 76, 92, 0.72) 0px,
-      rgba(15, 76, 92, 0.72) 18px,
-      rgba(22, 102, 122, 0.56) 36px,
-      rgba(10, 53, 64, 0.78) 54px
-    );
+    background-image: repeating-linear-gradient(90deg,
+        rgba(15, 76, 92, 0.72) 0px,
+        rgba(15, 76, 92, 0.72) 18px,
+        rgba(22, 102, 122, 0.56) 36px,
+        rgba(10, 53, 64, 0.78) 54px);
     backdrop-filter: blur(2px);
   }
+
   .rv-card-veil {
     background: linear-gradient(180deg, rgba(15, 76, 92, 0.65) 0%, rgba(10, 53, 64, 0.74) 100%);
     border-bottom: 2px solid #C5A059;
     transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
     will-change: transform, opacity;
   }
+
   .rv-card-veil {
     touch-action: manipulation;
   }
+
   .rv-event-card {
     touch-action: manipulation;
   }
+
   .rv-event-card:active {
     transform: scale(0.99);
+  }
+
+  @keyframes rvArchShimmer {
+    0% { transform: translateX(-130%) skewX(-18deg); }
+    100% { transform: translateX(230%) skewX(-18deg); }
+  }
+  .rv-arch-shimmer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(232, 207, 160, 0.24), transparent);
+    animation: rvArchShimmer 5.5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .rv-door-left,
+  .rv-door-right {
+    transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+  }
+  .rv-veil-intro--lifted .rv-door-left {
+    transform: translateX(-104%);
+  }
+  .rv-veil-intro--lifted .rv-door-right {
+    transform: translateX(104%);
+  }
+  .rv-env-top,
+  .rv-env-bottom {
+    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+  }
+  .rv-veil-intro--lifted .rv-env-top {
+    transform: translateY(-106%);
+  }
+  .rv-veil-intro--lifted .rv-env-bottom {
+    transform: translateY(106%);
   }
   .rv-hero-vh {
     min-height: 100vh;
     min-height: 100svh;
   }
+
   .rv-safe-bottom {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
+
   .rv-card-veil--lifted {
     transform: translateY(-108%);
     opacity: 0;
     pointer-events: none;
   }
+
   [data-rv-card-reveal="3d-flip"] .rv-card-veil {
     transform-origin: left center;
     backface-visibility: hidden;
     transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
   }
+
   [data-rv-card-reveal="3d-flip"] .rv-card-veil--lifted {
     transform: perspective(900px) rotateY(-95deg);
     opacity: 0;
   }
+
   [data-rv-card-reveal="curtain-split"] .rv-card-veil {
     clip-path: inset(0 0 0 0);
     transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
   }
+
   [data-rv-card-reveal="curtain-split"] .rv-card-veil--lifted {
     transform: none;
     clip-path: inset(0 50% 0 50%);
     opacity: 0;
   }
+
   [data-rv-card-reveal="wax-seal-pop"] .rv-card-veil {
     transition: transform 0.58s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease, filter 0.45s ease;
   }
+
   [data-rv-card-reveal="wax-seal-pop"] .rv-card-veil--lifted {
     transform: scale(1.18);
     filter: blur(4px);
     opacity: 0;
   }
+
   [data-rv-card-reveal="royal-scroll-unroll"] .rv-card-veil {
     transform-origin: top center;
     transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
   }
+
   [data-rv-card-reveal="royal-scroll-unroll"] .rv-card-veil--lifted {
     transform: scaleY(0);
     opacity: 0;
   }
+
   [data-rv-card-reveal="velvet-slide-left"] .rv-card-veil {
     transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
   }
+
   [data-rv-card-reveal="velvet-slide-left"] .rv-card-veil--lifted {
     transform: translateX(-108%);
     opacity: 0;
   }
 
   @keyframes rvHeroBloom {
-    0% { opacity: 0; transform: scale(0.92); filter: blur(4px); }
-    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    0% {
+      opacity: 0;
+      transform: scale(0.92);
+      filter: blur(4px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
   }
+
   @keyframes rvHeroRise {
-    0% { opacity: 0; transform: translateY(30px); }
-    100% { opacity: 1; transform: translateY(0); }
+    0% {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
+
   @keyframes rvHeroGlide {
-    0% { opacity: 0; transform: translateY(16px) scale(0.97); }
-    60% { opacity: 1; transform: translateY(-4px) scale(1.01); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
+    0% {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+
+    60% {
+      opacity: 1;
+      transform: translateY(-4px) scale(1.01);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
+
   [data-rv-hero="majestic-bloom"] .rv-hero-card {
     animation: rvHeroBloom 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
+
   [data-rv-hero="arch-rise"] .rv-hero-card {
     animation: rvHeroRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
+
   [data-rv-hero="royal-glide"] .rv-hero-card {
     animation: rvHeroGlide 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
@@ -251,27 +347,34 @@
     transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
     transition-delay: var(--rv-delay, 0ms);
   }
+
   [data-rv-scroll="none"] .rv-reveal {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
+
   [data-rv-scroll="zoom-soft"] .rv-reveal {
     transform: scale(0.94);
   }
+
   [data-rv-scroll="stagger-rise"] .rv-reveal {
     transform: translateY(34px) scale(0.97);
   }
+
   [data-rv-scroll="blur-reveal"] .rv-reveal {
     transform: translateY(14px);
     filter: blur(8px);
   }
+
   [data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(odd) {
     transform: translateX(-28px);
   }
+
   [data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(even) {
     transform: translateX(28px);
   }
+
   .rv-reveal.is-visible {
     opacity: 1;
     filter: blur(0);
@@ -288,26 +391,40 @@
     transition: transform 0.9s ease;
     z-index: 5;
   }
+
   [data-rv-accent="gold-shimmer"] .rv-event-card:hover::after {
     transform: translateX(120%);
   }
+
   [data-rv-accent="lift-glow"] .rv-event-card {
     transition: transform 0.35s ease, box-shadow 0.35s ease;
   }
+
   [data-rv-accent="lift-glow"] .rv-event-card:hover {
     transform: translateY(-6px);
     box-shadow: 0 18px 36px -10px rgba(212, 175, 55, 0.42), 0 0 0 1px rgba(212, 175, 55, 0.45);
   }
+
   @keyframes rvBorderPulse {
-    0%, 100% { box-shadow: 0 4px 16px rgba(212, 175, 55, 0.16); }
-    50% { box-shadow: 0 8px 28px rgba(212, 175, 55, 0.45), 0 0 0 2px rgba(212, 175, 55, 0.35); }
+
+    0%,
+    100% {
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.16);
+    }
+
+    50% {
+      box-shadow: 0 8px 28px rgba(212, 175, 55, 0.45), 0 0 0 2px rgba(212, 175, 55, 0.35);
+    }
   }
+
   [data-rv-accent="royal-border-pulse"] .rv-event-card {
     animation: rvBorderPulse 3.2s ease-in-out infinite;
   }
+
   [data-rv-accent="velvet-tilt"] .rv-event-card {
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
   }
+
   [data-rv-accent="velvet-tilt"] .rv-event-card:hover {
     transform: perspective(700px) rotateX(3deg) rotateY(-3deg) translateY(-4px);
     box-shadow: 0 20px 34px -12px rgba(15, 28, 48, 0.25);
@@ -318,78 +435,109 @@
       transform: perspective(360px) rotateX(-75deg);
       opacity: 0.45;
     }
+
     100% {
       transform: perspective(360px) rotateX(0deg);
       opacity: 1;
     }
   }
+
   @keyframes rvPulseGlow {
-    0% { transform: scale(1); text-shadow: none; }
-    45% { transform: scale(1.08); text-shadow: 0 0 14px rgba(212, 175, 55, 0.75); }
-    100% { transform: scale(1); text-shadow: none; }
+    0% {
+      transform: scale(1);
+      text-shadow: none;
+    }
+
+    45% {
+      transform: scale(1.08);
+      text-shadow: 0 0 14px rgba(212, 175, 55, 0.75);
+    }
+
+    100% {
+      transform: scale(1);
+      text-shadow: none;
+    }
   }
+
   [data-rv-countdown="flip-digit"] .rv-cd-flip {
     display: inline-block;
     animation: rvFlipDigit 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
+
   [data-rv-countdown="pulse-glow"] .rv-cd-flip {
     display: inline-block;
     animation: rvPulseGlow 0.55s ease;
   }
+
   @keyframes rvPetalFall {
     0% {
       transform: translate3d(0, -12px, 0) rotate(0deg) scale(0.95);
       opacity: 0;
     }
+
     15% {
       opacity: 0.75;
     }
+
     85% {
       opacity: 0.65;
     }
+
     100% {
       transform: translate3d(26px, 140px, 0) rotate(220deg) scale(1.05);
       opacity: 0;
     }
   }
+
   .rv-petal {
     animation: rvPetalFall var(--petal-dur, 7s) ease-in-out var(--petal-delay, 0s) infinite;
     will-change: transform, opacity;
   }
+
   @keyframes udaipurArchReveal {
     0% {
       opacity: 0;
       transform: translateY(20px) scale(0.94);
     }
+
     100% {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
   }
+
   .udaipur-arch-reveal {
     opacity: 0;
     animation: udaipurArchReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     animation-delay: var(--udaipur-delay, 0ms);
   }
+
   @media (prefers-reduced-motion: reduce) {
+
     .rv-veil-intro,
     .rv-card-veil,
     .rv-reveal {
       transition: none !important;
     }
+
     .rv-reveal {
       opacity: 1 !important;
       transform: none !important;
     }
+
     .udaipur-arch-reveal {
       animation: none !important;
       opacity: 1 !important;
       transform: none !important;
     }
+
     .rv-petal,
-    [data-rv-countdown="flip-digit"] .rv-cd-flip {
+    .rv-arch-shimmer::before,
+    [data-rv-countdown="flip-digit"] .rv-cd-flip,
+    [data-rv-countdown="pulse-glow"] .rv-cd-flip {
       animation: none !important;
     }
+
     .rv-petal {
       display: none !important;
     }

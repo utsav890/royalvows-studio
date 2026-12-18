@@ -14,14 +14,14 @@ export interface WebsiteThemeConfig {
   sectionSpacing: 'compact' | 'comfortable' | 'spacious';
   borderStyle?: 'none' | 'subtle' | 'gold-double';
   decorativeStyle:
-    | 'royal-ornate'
-    | 'floral-delicate'
-    | 'minimal-editorial'
-    | 'kanjeevaram-gopuram'
-    | 'kerala-kasavu'
-    | 'punjabi-phulkari'
-    | 'rajasthani-jharokha'
-    | 'bengali-alpona';
+  | 'royal-ornate'
+  | 'floral-delicate'
+  | 'minimal-editorial'
+  | 'kanjeevaram-gopuram'
+  | 'kerala-kasavu'
+  | 'punjabi-phulkari'
+  | 'rajasthani-jharokha'
+  | 'bengali-alpona';
 }
 
 export interface GalleryMoment {
@@ -65,6 +65,7 @@ export interface WebsiteSectionMeta {
   padding?: 'compact' | 'comfortable' | 'spacious';
 }
 
+export type OpeningGateStyle = 'royal-doors' | 'pull-pearls' | 'wax-envelope' | 'skip';
 export type HeroEntranceStyle = 'none' | 'majestic-bloom' | 'arch-rise' | 'royal-glide';
 export type CardRevealStyle =
   | 'fade-reveal'
@@ -96,6 +97,7 @@ export type AmbientParticlesStyle =
 export type CountdownTickStyle = 'static' | 'flip-digit' | 'pulse-glow';
 
 export interface AnimationSettings {
+  openingGate?: OpeningGateStyle;
   heroEntrance?: HeroEntranceStyle;
   cardRevealStyle: CardRevealStyle;
   scrollEntrance: ScrollEntranceStyle;

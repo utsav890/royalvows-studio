@@ -22,11 +22,131 @@ export function VeilIntroOverlay({
   const bride = project.bride_name || 'Bride';
   const groom = project.groom_name || 'Groom';
   const initials = `${bride.charAt(0).toUpperCase()} & ${groom.charAt(0).toUpperCase()}`;
+  const gateStyle = content.animations?.openingGate || 'royal-doors';
+
+  if (gateStyle === 'skip') return null;
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     onLift();
   };
+
+  if (gateStyle === 'royal-doors') {
+    return (
+      <div
+        className={`${isPreview ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50 rv-hero-vh'} rv-veil-intro rv-safe-bottom ${
+          isLifted ? 'rv-veil-intro--lifted' : ''
+        } flex items-center justify-center overflow-hidden select-none`}
+        onClick={handleClick}
+        role="dialog"
+        aria-label="Royal Palace Doors invitation cover"
+      >
+        {/* Left & Right Palace Doors */}
+        <div
+          className="rv-door-left absolute inset-y-0 left-0 w-1/2 border-r-2"
+          style={{
+            background: 'linear-gradient(135deg, #0A3540 0%, #0F4C5C 65%, #146073 100%)',
+            borderColor: '#C5A059',
+            backgroundImage:
+              'repeating-linear-gradient(90deg, rgba(197,160,89,0.06) 0px, rgba(197,160,89,0.06) 1px, transparent 1px, transparent 22px)',
+          }}
+        />
+        <div
+          className="rv-door-right absolute inset-y-0 right-0 w-1/2 border-l-2"
+          style={{
+            background: 'linear-gradient(225deg, #0A3540 0%, #0F4C5C 65%, #146073 100%)',
+            borderColor: '#C5A059',
+            backgroundImage:
+              'repeating-linear-gradient(90deg, rgba(197,160,89,0.06) 0px, rgba(197,160,89,0.06) 1px, transparent 1px, transparent 22px)',
+          }}
+        />
+        <div className="relative z-20 text-center px-6 py-8 max-w-sm">
+          <p className="text-lg mb-1" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif`, color: '#E8CFA0' }}>
+            {content.hindiBlessing || 'श्री गणेशाय नमः'}
+          </p>
+          <p className="text-[10px] uppercase tracking-[0.26em] font-semibold mb-4" style={{ color: '#C5A059' }}>
+            Royal Wedding Invitation
+          </p>
+          <div
+            className="w-24 h-24 mx-auto rounded-full flex items-center justify-center shadow-2xl mb-5 transition-transform duration-300 hover:scale-105"
+            style={{
+              background: 'radial-gradient(circle at 30% 30%, #F7E49C, #C5A059 68%, #8E6B24 100%)',
+              border: '3px solid #FBF7F0',
+              boxShadow: '0 0 36px rgba(197, 160, 89, 0.45)',
+            }}
+          >
+            <span className="text-xl font-bold tracking-wider" style={{ fontFamily: `'${theme.headingFont}', serif`, color: '#0A3540' }}>
+              {initials}
+            </span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-semibold mb-2" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif`, color: '#FBF7F0' }}>
+            {bride} <span style={{ color: '#C5A059' }}>&amp;</span> {groom}
+          </h2>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onLift();
+            }}
+            className="mt-5 px-6 py-3 min-h-[44px] rounded-full text-xs uppercase tracking-[0.2em] font-semibold shadow-lg transition-transform active:scale-95"
+            style={{ backgroundColor: '#FBF7F0', color: '#0F4C5C', border: '1.5px solid #C5A059' }}
+          >
+            Open Palace Doors
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gateStyle === 'wax-envelope') {
+    return (
+      <div
+        className={`${isPreview ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50 rv-hero-vh'} rv-veil-intro rv-safe-bottom ${
+          isLifted ? 'rv-veil-intro--lifted' : ''
+        } flex items-center justify-center overflow-hidden select-none`}
+        onClick={handleClick}
+        role="dialog"
+        aria-label="Wax Seal Envelope invitation cover"
+      >
+        <div
+          className="rv-env-top absolute inset-x-0 top-0 h-1/2 border-b-2"
+          style={{ background: 'linear-gradient(180deg, #FBF7F0 0%, #EFE5D3 100%)', borderColor: '#C5A059' }}
+        />
+        <div
+          className="rv-env-bottom absolute inset-x-0 bottom-0 h-1/2 border-t-2"
+          style={{ background: 'linear-gradient(0deg, #FBF7F0 0%, #EFE5D3 100%)', borderColor: '#C5A059' }}
+        />
+        <div className="relative z-20 text-center px-6">
+          <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-3" style={{ color: '#0F4C5C' }}>
+            You Are Cordially Invited
+          </p>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onLift();
+            }}
+            className="w-24 h-24 mx-auto rounded-full flex items-center justify-center shadow-2xl transition-transform hover:scale-105 active:scale-95"
+            style={{
+              background: 'radial-gradient(circle at 30% 30%, #B91C1C, #7F1D1D 70%, #450A0A 100%)',
+              border: '3px solid #E8CFA0',
+            }}
+            aria-label="Break wax seal to open"
+          >
+            <span className="text-lg font-bold tracking-wider" style={{ fontFamily: `'${theme.headingFont}', serif`, color: '#FBF7F0' }}>
+              {initials}
+            </span>
+          </button>
+          <h2 className="mt-4 text-3xl font-semibold" style={{ fontFamily: `'${theme.headingFont}', serif`, color: '#0F4C5C' }}>
+            {bride} &amp; {groom}
+          </h2>
+          <p className="mt-2 text-xs uppercase tracking-widest opacity-75" style={{ color: '#0F4C5C' }}>
+            Tap wax seal to open
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

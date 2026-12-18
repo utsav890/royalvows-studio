@@ -357,9 +357,8 @@ export function WebsiteStudioPage() {
 
   return (
     <div
-      className={`flex flex-col bg-ivory-50 ${
-        isFullscreen ? 'fixed inset-0 z-50' : 'h-[calc(100vh-5rem)] -m-6 lg:-m-8'
-      }`}
+      className={`flex flex-col bg-ivory-50 ${isFullscreen ? 'fixed inset-0 z-50' : 'h-[calc(100vh-5rem)] -m-6 lg:-m-8'
+        }`}
     >
       {/* Top Toolbar */}
       <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white border-b border-champagne-200 shadow-sm">
@@ -397,13 +396,12 @@ export function WebsiteStudioPage() {
           )}
 
           <span
-            className={`hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-              isSaving
-                ? 'bg-champagne-100 text-dark-brown-700'
-                : hasUnsavedChanges
+            className={`hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${isSaving
+              ? 'bg-champagne-100 text-dark-brown-700'
+              : hasUnsavedChanges
                 ? 'bg-amber-100 text-amber-800'
                 : 'bg-emerald-50 text-emerald-700'
-            }`}
+              }`}
           >
             {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Unsaved changes' : 'Saved'}
           </span>
@@ -432,9 +430,8 @@ export function WebsiteStudioPage() {
           <div className="hidden sm:flex items-center bg-champagne-100 rounded-lg p-0.5">
             <button
               onClick={() => setPreviewMode('desktop')}
-              className={`p-1.5 rounded ${
-                previewMode === 'desktop' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'
-              }`}
+              className={`p-1.5 rounded ${previewMode === 'desktop' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'
+                }`}
               title="Desktop preview"
               aria-label="Desktop preview"
             >
@@ -442,9 +439,8 @@ export function WebsiteStudioPage() {
             </button>
             <button
               onClick={() => setPreviewMode('mobile')}
-              className={`p-1.5 rounded ${
-                previewMode === 'mobile' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'
-              }`}
+              className={`p-1.5 rounded ${previewMode === 'mobile' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'
+                }`}
               title="Mobile preview"
               aria-label="Mobile preview"
             >
@@ -533,11 +529,10 @@ export function WebsiteStudioPage() {
           <button
             key={pane.id}
             onClick={() => setMobilePane(pane.id)}
-            className={`flex-1 py-2.5 text-xs font-semibold border-b-2 ${
-              mobilePane === pane.id
-                ? 'border-burgundy-950 text-burgundy-950 bg-burgundy-50'
-                : 'border-transparent text-dark-brown-600'
-            }`}
+            className={`flex-1 py-2.5 text-xs font-semibold border-b-2 ${mobilePane === pane.id
+              ? 'border-burgundy-950 text-burgundy-950 bg-burgundy-50'
+              : 'border-transparent text-dark-brown-600'
+              }`}
           >
             {pane.label}
           </button>
@@ -548,11 +543,9 @@ export function WebsiteStudioPage() {
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {/* Left Panel */}
         <aside
-          className={`${
-            mobilePane === 'editor' ? 'flex' : 'hidden lg:flex'
-          } ${
-            leftCollapsed ? 'lg:w-14' : 'w-full lg:w-[340px]'
-          } bg-white border-r border-champagne-200 flex-shrink-0 min-h-0 transition-all duration-200`}
+          className={`${mobilePane === 'editor' ? 'flex' : 'hidden lg:flex'
+            } ${leftCollapsed ? 'lg:w-14' : 'w-full lg:w-[340px]'
+            } bg-white border-r border-champagne-200 flex-shrink-0 min-h-0 transition-all duration-200`}
         >
           {/* Compact Icon Rail */}
           <div className="w-14 border-r border-champagne-100 flex flex-col items-center py-3 gap-1.5 bg-champagne-50/40">
@@ -575,11 +568,10 @@ export function WebsiteStudioPage() {
                   }}
                   title={t.label}
                   aria-label={t.label}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
-                    active
-                      ? 'bg-burgundy-950 text-ivory-50 shadow-sm'
-                      : 'text-dark-brown-700 hover:bg-burgundy-50 hover:text-burgundy-950'
-                  }`}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${active
+                    ? 'bg-burgundy-950 text-ivory-50 shadow-sm'
+                    : 'text-dark-brown-700 hover:bg-burgundy-50 hover:text-burgundy-950'
+                    }`}
                 >
                   <Icon className="w-4 h-4" />
                 </button>
@@ -979,11 +971,10 @@ export function WebsiteStudioPage() {
                     <div
                       key={sec.id}
                       onClick={() => setSelectedSection(sec.id)}
-                      className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer ${
-                        selectedSection === sec.id
-                          ? 'border-burgundy-950 bg-burgundy-50'
-                          : 'border-champagne-200'
-                      }`}
+                      className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer ${selectedSection === sec.id
+                        ? 'border-burgundy-950 bg-burgundy-50'
+                        : 'border-champagne-200'
+                        }`}
                     >
                       <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
                         <input
@@ -1226,8 +1217,8 @@ export function WebsiteStudioPage() {
                                 ...(s.content.animations || {}),
                                 ambientParticles: e.target.checked
                                   ? (s.content.animations?.ambientParticles && s.content.animations.ambientParticles !== 'off'
-                                      ? s.content.animations.ambientParticles
-                                      : 'gold-sparkles')
+                                    ? s.content.animations.ambientParticles
+                                    : 'gold-sparkles')
                                   : 'off',
                               },
                             },
@@ -1246,6 +1237,35 @@ export function WebsiteStudioPage() {
                     Customize card reveals, scroll entrances, ambient particles, and countdown ticks. Changes apply live and export to your static ZIP.
                   </p>
                   <div className="space-y-3">
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Opening Gate
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.openingGate || (content.enableVeilIntro === false ? 'skip' : 'royal-doors')}
+                        onChange={(e) => {
+                          const val = e.target.value as any;
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              enableVeilIntro: val !== 'skip',
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                openingGate: val,
+                              },
+                            },
+                          }));
+                        }}
+                      >
+                        <option value="royal-doors">Royal Palace Doors</option>
+                        <option value="pull-pearls">Pull the Pearls</option>
+                        <option value="wax-envelope">Wax Seal Envelope</option>
+                        <option value="skip">Skip Opening Gate</option>
+                      </select>
+                    </div>
 
                     <div>
                       <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
@@ -1468,7 +1488,7 @@ export function WebsiteStudioPage() {
                           setIsTestingAudio(false);
                         } else {
                           audioRef.current.src = content.musicUrl!;
-                          audioRef.current.play().catch(() => {});
+                          audioRef.current.play().catch(() => { });
                           setIsTestingAudio(true);
                         }
                       }}
@@ -1492,20 +1512,18 @@ export function WebsiteStudioPage() {
         {/* Center Panel: Live Website Preview */}
         <section
           onClick={() => setSelectedSection(null)}
-          className={`${
-            mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
-          } flex-1 bg-champagne-100/70 overflow-y-auto p-4 lg:p-6 justify-center items-start`}
+          className={`${mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
+            } flex-1 bg-champagne-100/70 overflow-y-auto p-4 lg:p-6 justify-center items-start`}
         >
           <div
             style={{
               transform: `scale(${zoom / 100})`,
               transformOrigin: 'top center',
             }}
-            className={`transition-all duration-300 ${
-              previewMode === 'mobile'
-                ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
-                : 'w-full max-w-4xl'
-            }`}
+            className={`transition-all duration-300 ${previewMode === 'mobile'
+              ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
+              : 'w-full max-w-4xl'
+              }`}
           >
             <RoyalBurgundyWebsite
               project={project}
@@ -1522,11 +1540,9 @@ export function WebsiteStudioPage() {
 
         {/* Right Panel: Contextual Design Properties */}
         <aside
-          className={`${
-            mobilePane === 'properties' ? 'flex' : 'hidden lg:flex'
-          } ${
-            rightCollapsed ? 'lg:w-12' : 'w-full lg:w-[290px]'
-          } bg-white border-l border-champagne-200 flex-col flex-shrink-0 min-h-0 transition-all duration-200`}
+          className={`${mobilePane === 'properties' ? 'flex' : 'hidden lg:flex'
+            } ${rightCollapsed ? 'lg:w-12' : 'w-full lg:w-[290px]'
+            } bg-white border-l border-champagne-200 flex-col flex-shrink-0 min-h-0 transition-all duration-200`}
         >
           <div className="flex items-center justify-between px-3 py-3 border-b border-champagne-100">
             {!rightCollapsed && (
@@ -1574,15 +1590,15 @@ export function WebsiteStudioPage() {
                               sections: s.content.sections.map((sec) =>
                                 sec.id === selectedSection
                                   ? (() => {
-                                      const {
-                                        padding: _p,
-                                        borderStyle: _b,
-                                        textColor: _t,
-                                        background: _bg,
-                                        ...rest
-                                      } = sec;
-                                      return rest;
-                                    })()
+                                    const {
+                                      padding: _p,
+                                      borderStyle: _b,
+                                      textColor: _t,
+                                      background: _bg,
+                                      ...rest
+                                    } = sec;
+                                    return rest;
+                                  })()
                                   : sec
                               ),
                             },

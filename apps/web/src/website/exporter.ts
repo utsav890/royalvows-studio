@@ -67,6 +67,7 @@ export function generateStandaloneHtml(
 
   const initials = `${bride.charAt(0).toUpperCase()} &amp; ${groom.charAt(0).toUpperCase()}`;
   const anim = {
+    openingGate: content.animations?.openingGate || (content.enableVeilIntro === false ? 'skip' : 'royal-doors'),
     heroEntrance: content.animations?.heroEntrance || 'majestic-bloom',
     cardRevealStyle: content.animations?.cardRevealStyle || 'fade-reveal',
     scrollEntrance: content.animations?.scrollEntrance || 'fade-up',
@@ -134,9 +135,16 @@ export function generateStandaloneHtml(
   const sectionHtmlMap: Record<string, string> = {
     hero: `
       <section class="rv-hero" id="rv-sec-hero">
+        <div class="rv-hero-grain" aria-hidden="true"></div>
+        <svg viewBox="0 0 240 240" class="rv-hero-mandala" aria-hidden="true">
+          <circle cx="120" cy="120" r="110" fill="none" stroke="#E8CFA0" stroke-width="1" stroke-dasharray="4 4"/>
+          <circle cx="120" cy="120" r="84" fill="none" stroke="#C5A059" stroke-width="1.2"/>
+          <circle cx="120" cy="120" r="56" fill="none" stroke="#E8CFA0" stroke-width="0.9"/>
+        </svg>
         ${petalsHtml}
         <div class="rv-particles" aria-hidden="true"></div>
-        <div class="rv-arch" style="position:relative;z-index:2">
+        <div class="rv-arch rv-arch-shimmer" style="position:relative;z-index:2">
+          <div class="rv-arch-crest">ॐ</div>
           <p class="rv-kicker">${escapeHtml(content.announcement)}</p>
           <h1 class="rv-couple">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h1>
           <div class="rv-divider"><span></span><i>✦</i><span></span></div>
@@ -287,30 +295,54 @@ export function generateStandaloneHtml(
     .map((s) => (sectionHtmlMap[s.id] || '') + (dividerAfter.has(s.id) ? ribbonDividerHtml : ''))
     .join('\n');
 
-  const veilIntroHtml = content.enableVeilIntro
-    ? `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
-        <div class="rv-veil-pleats"></div>
-        <div class="rv-veil-frame">
-          <div class="rv-veil-top">
-            <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
-            <p class="rv-veil-kicker">Royal Wedding Invitation</p>
-            <h2 class="rv-veil-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
-            <p class="rv-veil-meta">${escapeHtml(project.wedding_date || 'Date TBD')} · ${escapeHtml(project.venue_name || 'Udaipur, Rajasthan')}</p>
-          </div>
-          <div class="rv-veil-center">
-            <div class="rv-veil-ribbon"><div class="rv-veil-seal">${initials}</div></div>
-            <svg viewBox="0 0 320 64" class="rv-veil-pearls" aria-hidden="true">
-              <path d="M20,6 Q90,52 160,18 Q230,52 300,6" fill="none" stroke="#FBF7F0" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
-              <path d="M44,10 Q160,60 276,10" fill="none" stroke="#E8CFA0" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 10"/>
-            </svg>
-            <button type="button" class="rv-veil-pull" onclick="event.stopPropagation();rvLiftVeil()">Pull the pearls to open</button>
-          </div>
-          <div class="rv-veil-bottom">
-            <button type="button" class="rv-veil-skip" onclick="event.stopPropagation();rvLiftVeil()">Skip opening</button>
-          </div>
-        </div>
-      </div>`
-    : '';
+  const veilIntroHtml =
+    content.enableVeilIntro && anim.openingGate !== 'skip'
+      ? anim.openingGate === 'royal-doors'
+        ? `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
+            <div class="rv-door-left"></div>
+            <div class="rv-door-right"></div>
+            <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px;max-width:360px">
+              <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
+              <p class="rv-veil-kicker">Royal Wedding Invitation</p>
+              <div class="rv-veil-seal" style="margin:14px auto">${initials}</div>
+              <h2 class="rv-veil-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
+              <button type="button" class="rv-veil-pull" style="margin-top:16px" onclick="event.stopPropagation();rvLiftVeil()">Open Palace Doors</button>
+            </div>
+          </div>`
+        : anim.openingGate === 'wax-envelope'
+          ? `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
+              <div class="rv-env-top"></div>
+              <div class="rv-env-bottom"></div>
+              <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px">
+                <p class="rv-veil-kicker" style="color:#0F4C5C">You Are Cordially Invited</p>
+                <button type="button" class="rv-veil-seal" style="margin:14px auto;background:radial-gradient(circle at 30% 30%,#B91C1C,#7F1D1D 70%,#450A0A);color:#FBF7F0;cursor:pointer" onclick="event.stopPropagation();rvLiftVeil()">${initials}</button>
+                <h2 class="rv-veil-names" style="color:#0F4C5C">${escapeHtml(bride)} &amp; ${escapeHtml(groom)}</h2>
+                <p style="font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:#0F4C5C;margin-top:8px">Tap wax seal to open</p>
+              </div>
+            </div>`
+          : `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
+              <div class="rv-veil-pleats"></div>
+              <div class="rv-veil-frame">
+                <div class="rv-veil-top">
+                  <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
+                  <p class="rv-veil-kicker">Royal Wedding Invitation</p>
+                  <h2 class="rv-veil-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
+                  <p class="rv-veil-meta">${escapeHtml(project.wedding_date || 'Date TBD')} · ${escapeHtml(project.venue_name || 'Udaipur, Rajasthan')}</p>
+                </div>
+                <div class="rv-veil-center">
+                  <div class="rv-veil-ribbon"><div class="rv-veil-seal">${initials}</div></div>
+                  <svg viewBox="0 0 320 64" class="rv-veil-pearls" aria-hidden="true">
+                    <path d="M20,6 Q90,52 160,18 Q230,52 300,6" fill="none" stroke="#FBF7F0" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+                    <path d="M44,10 Q160,60 276,10" fill="none" stroke="#E8CFA0" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 10"/>
+                  </svg>
+                  <button type="button" class="rv-veil-pull" onclick="event.stopPropagation();rvLiftVeil()">Pull the pearls to open</button>
+                </div>
+                <div class="rv-veil-bottom">
+                  <button type="button" class="rv-veil-skip" onclick="event.stopPropagation();rvLiftVeil()">Skip opening</button>
+                </div>
+              </div>
+            </div>`
+      : '';
 
   const menuItemsHtml = enabledSections
     .map((s) => `<a href="#rv-sec-${escapeHtml(s.id)}" onclick="rvToggleMenu(false)">${escapeHtml(s.label)}</a>`)
@@ -355,8 +387,23 @@ export function generateStandaloneHtml(
     .rv-divider { display: flex; align-items: center; gap: 12px; width: min(220px, 60%); margin: 16px auto; }
     .rv-divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--secondary), transparent); }
     .rv-divider i { font-style: normal; color: var(--secondary); }
-    .rv-hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 16px calc(48px + env(safe-area-inset-bottom)); background: radial-gradient(circle at top, var(--primary), #0A3540); color: var(--accent); text-align: center; position: relative; }
-    .rv-arch { width: 100%; max-width: 580px; padding: clamp(36px, 8vw, 56px) clamp(18px, 5vw, 32px) clamp(28px, 6vw, 42px); border: 1.5px solid var(--secondary); border-radius: 280px 280px 20px 20px; background: rgba(0,0,0,0.22); }
+    .rv-hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 16px calc(48px + env(safe-area-inset-bottom)); background: radial-gradient(circle at 50% 32%, rgba(232,207,160,0.22) 0%, transparent 56%), radial-gradient(circle at top, var(--primary), #072730); color: var(--accent); text-align: center; position: relative; overflow: hidden; }
+    .rv-hero-grain { position: absolute; inset: 0; opacity: 0.06; pointer-events: none; background-image: repeating-linear-gradient(45deg, #E8CFA0 0px, #E8CFA0 1px, transparent 1px, transparent 18px); }
+    .rv-hero-mandala { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(440px, 90vw); height: min(440px, 90vw); opacity: 0.09; pointer-events: none; }
+    .rv-arch { width: 100%; max-width: 580px; padding: clamp(36px, 8vw, 56px) clamp(18px, 5vw, 32px) clamp(28px, 6vw, 42px); border: 1.5px solid var(--secondary); border-radius: 280px 280px 20px 20px; background: rgba(7,39,48,0.48); box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 0 0 6px rgba(7,39,48,0.4), inset 0 0 0 7px var(--secondary); overflow: hidden; }
+    @keyframes rvArchShimmer { 0% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(230%) skewX(-18deg); } }
+    .rv-arch-shimmer::before { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(232,207,160,0.24), transparent); animation: rvArchShimmer 5.5s ease-in-out infinite; pointer-events: none; z-index: 1; }
+    .rv-arch-crest { width: 40px; height: 40px; margin: 0 auto 12px; border-radius: 50%; border: 1px solid var(--secondary); background: rgba(197,160,89,0.16); color: var(--secondary); display: flex; align-items: center; justify-content: center; font-family: var(--font-blessing); font-size: 1rem; }
+    .rv-door-left, .rv-door-right { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(135deg, #0A3540 0%, #0F4C5C 65%, #146073 100%); transition: transform 1.05s cubic-bezier(0.22,1,0.36,1); }
+    .rv-door-left { left: 0; border-right: 2px solid #C5A059; }
+    .rv-door-right { right: 0; border-left: 2px solid #C5A059; }
+    .rv-veil-intro--lifted .rv-door-left { transform: translateX(-104%); }
+    .rv-veil-intro--lifted .rv-door-right { transform: translateX(104%); }
+    .rv-env-top, .rv-env-bottom { position: absolute; left: 0; right: 0; height: 50%; background: linear-gradient(180deg, #FBF7F0 0%, #EFE5D3 100%); transition: transform 0.95s cubic-bezier(0.22,1,0.36,1); }
+    .rv-env-top { top: 0; border-bottom: 2px solid #C5A059; }
+    .rv-env-bottom { bottom: 0; border-top: 2px solid #C5A059; }
+    .rv-veil-intro--lifted .rv-env-top { transform: translateY(-106%); }
+    .rv-veil-intro--lifted .rv-env-bottom { transform: translateY(106%); }
     .rv-kicker { font-size: clamp(0.75rem, 2.4vw, 0.9rem); letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; }
     .rv-couple { font-family: var(--font-head); font-size: clamp(2.15rem, 8.5vw, 4.6rem); color: #F8EBD5; line-height: 1.1; overflow-wrap: anywhere; }
     .rv-couple span { color: var(--secondary); }
