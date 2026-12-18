@@ -344,42 +344,62 @@ export function RibbonDivider() {
   );
 }
 
+import type { AmbientParticlesStyle } from '@/types';
+
 export function FloatingPetals({
   enabled = true,
   variant = 'gold-sparkles',
 }: {
   enabled?: boolean;
-  variant?: 'off' | 'gold-sparkles' | 'marigold-petals' | 'rose-petals' | 'jasmine-blossoms' | 'royal-confetti';
+  variant?: AmbientParticlesStyle;
 }) {
   if (!enabled || variant === 'off') return null;
-  const paletteMap = {
+  const paletteMap: Record<AmbientParticlesStyle, string[]> = {
     'gold-sparkles': ['#C5A059', '#E8CFA0', '#D4AF37'],
     'marigold-petals': ['#f58220', '#fbbf24', '#ea580c'],
     'rose-petals': ['#e11d48', '#fb7185', '#fda4af'],
     'jasmine-blossoms': ['#FAF6EE', '#FEF3C7', '#E2E8F0'],
     'royal-confetti': ['#286fd1', '#f58220', '#d4af37'],
+    'lotus-petals': ['#e0f2f1', '#80cbc4', '#4db6ac'],
+    'peacock-feathers': ['#006064', '#00acc1', '#4dd0e1'],
+    'diya-lights': ['#ffd600', '#ffea00', '#ffd54f'],
+    'henna-dots': ['#4e342e', '#6d4c41', '#8d6e63'],
+    'mandala-sparkles': ['#6a1b9a', '#ab47bc', '#ce93d8'],
+    'elephant-dust': ['#6d4c41', '#8d6e63', '#a1887f'],
+    'rangoli-dust': ['#ff7043', '#ff8a65', '#ffab91'],
+    'silk-threads': ['#f5f5f5', '#eeeeee', '#e0e0e0'],
+    'monsoon-drops': ['#4fc3f7', '#29b6f6', '#039be5'],
+    'off': [],
   };
   const colors = paletteMap[variant] || paletteMap['gold-sparkles'];
-  const isSparkle = variant === 'gold-sparkles';
-  const isConfetti = variant === 'royal-confetti';
+  const isSparkle = variant === 'gold-sparkles' || variant === 'mandala-sparkles' || variant === 'jasmine-blossoms';
+  const isConfetti = variant === 'royal-confetti' || variant === 'diya-lights';
+  const isLeaf = variant === 'peacock-feathers';
   const petals = [
-    { left: '8%', dur: '6.8s', delay: '0s', color: colors[0] },
-    { left: '24%', dur: '8.2s', delay: '1.4s', color: colors[1] },
-    { left: '48%', dur: '7.4s', delay: '0.6s', color: colors[2] },
-    { left: '72%', dur: '8.6s', delay: '2.1s', color: colors[0] },
-    { left: '89%', dur: '7.0s', delay: '1.0s', color: colors[1] },
+    { left: '7%', dur: '5.8s', delay: '0s', color: colors[0] },
+    { left: '19%', dur: '7.1s', delay: '0.8s', color: colors[1] },
+    { left: '34%', dur: '6.4s', delay: '0.3s', color: colors[2] },
+    { left: '51%', dur: '7.6s', delay: '1.2s', color: colors[0] },
+    { left: '67%', dur: '6.2s', delay: '0.5s', color: colors[1] },
+    { left: '81%', dur: '7.4s', delay: '1.5s', color: colors[2] },
+    { left: '92%', dur: '6.0s', delay: '0.9s', color: colors[0] },
   ];
   return (
-    <div className="absolute inset-x-0 top-0 h-40 overflow-hidden pointer-events-none z-10" aria-hidden="true">
+    <div className="absolute inset-x-0 top-0 h-56 overflow-hidden pointer-events-none z-20" aria-hidden="true">
       {petals.map((p, i) => (
         <span
           key={i}
-          className={`rv-petal absolute top-0 block opacity-0 ${isSparkle ? 'w-2 h-2 rounded-full' : isConfetti ? 'w-2 h-3 rounded-sm' : 'w-2.5 h-3.5'}`}
+          className={`rv-petal absolute top-0 block opacity-0 ${
+            isSparkle ? 'w-2.5 h-2.5 rounded-full' :
+            isConfetti ? 'w-2.5 h-3.5 rounded-sm' :
+            isLeaf ? 'w-2.5 h-4 rounded-l-full' :
+            'w-3 h-4'
+          }`}
           style={
             {
               left: p.left,
               backgroundColor: p.color,
-              borderRadius: isSparkle ? '9999px' : isConfetti ? '2px' : '60% 40% 70% 30%',
+              borderRadius: isSparkle ? '9999px' : isConfetti ? '2px' : isLeaf ? '100% 0 100% 0' : '60% 40% 70% 30%',
               boxShadow: isSparkle ? `0 0 8px ${p.color}` : undefined,
               '--petal-dur': p.dur,
               '--petal-delay': p.delay,

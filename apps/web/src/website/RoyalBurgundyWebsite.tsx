@@ -33,9 +33,11 @@ export function RoyalBurgundyWebsite({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const [isRsvpVisible, setIsRsvpVisible] = useState(false);
+  const [transitionPulse, setTransitionPulse] = useState(false);
   const isUdaipur = theme.layoutVariant === 'udaipur-blue-city';
 
-  const veilEnabled = Boolean(content.enableVeilIntro) && !isUdaipur;
+  const openingGate = content.animations?.openingGate || (isUdaipur ? 'skip' : 'royal-doors');
+  const veilEnabled = Boolean(content.enableVeilIntro) && openingGate !== 'skip';
 
   // Reset veil state when replayed or toggled on
   useEffect(() => {
@@ -101,12 +103,20 @@ export function RoyalBurgundyWebsite({
       secEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    if (animFocus.kind === 'hero') {
+    if (animFocus.kind === 'gate' || animFocus.kind === 'replay-all') {
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setVeilLifted(false);
+    }
+    if (animFocus.kind === 'hero' || animFocus.kind === 'replay-all') {
       root.querySelectorAll<HTMLElement>('.rv-hero-card').forEach((el) => {
         el.style.animation = 'none';
         void el.offsetWidth;
         el.style.animation = '';
       });
+    } else if (animFocus.kind === 'section-transition') {
+      setTransitionPulse(true);
+      const tid = window.setTimeout(() => setTransitionPulse(false), 750);
+      return () => window.clearTimeout(tid);
     } else if (animFocus.kind === 'scroll') {
       const els = root.querySelectorAll<HTMLElement>('.rv-reveal');
       els.forEach((el) => el.classList.remove('is-visible'));
@@ -131,10 +141,17 @@ export function RoyalBurgundyWebsite({
       });
     } else if (animFocus.kind === 'accent') {
       root.querySelectorAll<HTMLElement>('.rv-event-card').forEach((el) => {
+        el.classList.add('rv-shimmer-active');
         el.style.animation = 'none';
         void el.offsetWidth;
         el.style.animation = '';
       });
+      const tid = window.setTimeout(() => {
+        root.querySelectorAll<HTMLElement>('.rv-event-card').forEach((el) => {
+          el.classList.remove('rv-shimmer-active');
+        });
+      }, 950);
+      return () => window.clearTimeout(tid);
     } else if (animFocus.kind === 'particles') {
       root.querySelectorAll<HTMLElement>('.rv-petal').forEach((el) => {
         el.style.animation = 'none';
@@ -287,6 +304,9 @@ export function RoyalBurgundyWebsite({
     .filter((s) => s.enabled && s.id !== 'moments')
     .map((s) => ({ id: s.id, label: s.label }));
 
+  const bgAmbience = content.animations?.backgroundAmbience || 'subtle-glow';
+  const secTransition = content.animations?.sectionTransition || 'royal-curtain';
+
   return (
     <div
       ref={containerRef}
@@ -297,13 +317,22 @@ export function RoyalBurgundyWebsite({
       data-rv-scroll={content.animations?.scrollEntrance || 'fade-up'}
       data-rv-accent={content.animations?.cardAccentEffect || 'none'}
       data-rv-countdown={content.animations?.countdownTick || 'static'}
+      data-rv-ambience={bgAmbience}
+      data-rv-transition={secTransition}
       className="relative w-full min-h-full rounded-xl shadow-inner border border-champagne-200 rv-safe-bottom"
       style={{ ...bodyStyle, ...cssVars, backgroundColor: theme.backgroundColor, color: textColor, overflowX: 'clip' }}
     >
+      {bgAmbience !== 'none' && (
+        <div className={`rv-ambience-layer rv-ambience--${bgAmbience}`} aria-hidden="true" />
+      )}
+      {transitionPulse && secTransition !== 'none' && (
+        <div className={`rv-sec-transition-pulse rv-sec-transition--${secTransition}`} aria-hidden="true" />
+      )}
       {content.musicUrl && <audio ref={audioRef} src={content.musicUrl} loop preload="none" />}
 
       {veilEnabled && (
         <VeilIntroOverlay
+          key={`${openingGate}-${veilReplayKey}`}
           project={project}
           theme={theme}
           content={content}

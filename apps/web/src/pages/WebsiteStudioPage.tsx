@@ -1533,7 +1533,8 @@ export function WebsiteStudioPage() {
                       <select
                         className="input-field py-1.5 text-xs"
                         value={content.animations?.sectionTransition || 'royal-curtain'}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const val = e.target.value as any;
                           commitChange((s) => ({
                             ...s,
                             content: {
@@ -1541,11 +1542,12 @@ export function WebsiteStudioPage() {
                               animations: {
                                 ...DEFAULT_ANIMATIONS,
                                 ...(s.content.animations || {}),
-                                sectionTransition: e.target.value as any,
+                                sectionTransition: val,
                               },
                             },
-                          }))
-                        }
+                          }));
+                          triggerAnimPreview('events', 'section-transition');
+                        }}
                       >
                         <option value="none">None</option>
                         <option value="royal-curtain">Royal Curtain</option>
@@ -1572,7 +1574,8 @@ export function WebsiteStudioPage() {
                       <select
                         className="input-field py-1.5 text-xs"
                         value={content.animations?.backgroundAmbience || 'subtle-glow'}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const val = e.target.value as any;
                           commitChange((s) => ({
                             ...s,
                             content: {
@@ -1580,11 +1583,12 @@ export function WebsiteStudioPage() {
                               animations: {
                                 ...DEFAULT_ANIMATIONS,
                                 ...(s.content.animations || {}),
-                                backgroundAmbience: e.target.value as any,
+                                backgroundAmbience: val,
                               },
                             },
-                          }))
-                        }
+                          }));
+                          triggerAnimPreview('hero', 'bg-ambience');
+                        }}
                       >
                         <option value="none">None</option>
                         <option value="subtle-glow">Subtle Glow</option>
@@ -1604,7 +1608,12 @@ export function WebsiteStudioPage() {
 
                     <button
                       type="button"
-                      onClick={() => setVeilReplayKey((k) => k + 1)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setVeilReplayKey((k) => k + 1);
+                        triggerAnimPreview('hero', 'replay-all');
+                      }}
                       className="btn-secondary w-full py-1.5 text-xs"
                     >
                       Replay Animations

@@ -75,6 +75,8 @@ export function generateStandaloneHtml(
     ambientParticles:
       content.animations?.ambientParticles ||
       (content.enableFloatingPetals === false ? 'off' : 'gold-sparkles'),
+    backgroundAmbience: content.animations?.backgroundAmbience || 'subtle-glow',
+    sectionTransition: content.animations?.sectionTransition || 'royal-curtain',
     countdownTick: content.animations?.countdownTick || 'static',
   };
   const particleColors =
@@ -538,7 +540,8 @@ export function generateStandaloneHtml(
     }
   </style>
 </head>
-<body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}">
+<body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}" data-rv-ambience="${escapeHtml(anim.backgroundAmbience)}" data-rv-transition="${escapeHtml(anim.sectionTransition)}">
+  ${anim.backgroundAmbience !== 'none' ? `<div style="position:fixed;inset:0;pointer-events:none;z-index:1;${anim.backgroundAmbience === 'starfield-sky' ? 'background-image:radial-gradient(rgba(250,246,239,0.7) 1.5px,transparent 1.5px);background-size:36px 36px;opacity:0.35' : anim.backgroundAmbience === 'marigold-aura' ? 'background:radial-gradient(circle at 20% 20%,rgba(245,130,32,0.2),transparent 55%)' : anim.backgroundAmbience === 'palace-lanterns' || anim.backgroundAmbience === 'diya-glow-bg' ? 'background:radial-gradient(circle at 18% 12%,rgba(255,183,77,0.28),transparent 38%),radial-gradient(circle at 82% 16%,rgba(255,152,0,0.26),transparent 38%)' : 'background:radial-gradient(circle at 50% 18%,rgba(212,175,55,0.14),transparent 60%)'}" aria-hidden="true"></div>` : ''}
   ${veilIntroHtml}
   ${content.musicUrl ? `<audio id="rv-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
   ${renderedSections}

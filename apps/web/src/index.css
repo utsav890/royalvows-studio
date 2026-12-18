@@ -392,8 +392,67 @@
     z-index: 5;
   }
 
-  [data-rv-accent="gold-shimmer"] .rv-event-card:hover::after {
+  [data-rv-accent="gold-shimmer"] .rv-event-card:hover::after,
+  [data-rv-accent="gold-shimmer"] .rv-event-card.rv-shimmer-active::after {
     transform: translateX(120%);
+  }
+
+  .rv-ambience-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 0.5s ease, background 0.5s ease;
+  }
+  .rv-ambience--subtle-glow {
+    background: radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.16), transparent 60%);
+  }
+  .rv-ambience--marigold-aura {
+    background: radial-gradient(circle at 20% 20%, rgba(245, 130, 32, 0.22), transparent 55%), radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.2), transparent 55%);
+  }
+  .rv-ambience--peacock-shimmer {
+    background: radial-gradient(circle at 30% 30%, rgba(15, 76, 92, 0.22), transparent 60%), radial-gradient(circle at 75% 65%, rgba(45, 212, 191, 0.14), transparent 55%);
+  }
+  .rv-ambience--starfield-sky {
+    background-image: radial-gradient(rgba(250, 246, 239, 0.75) 1.5px, transparent 1.5px), radial-gradient(rgba(212, 175, 55, 0.55) 1px, transparent 1px);
+    background-size: 38px 38px, 23px 23px;
+    background-position: 0 0, 12px 14px;
+    opacity: 0.42;
+  }
+  .rv-ambience--palace-lanterns,
+  .rv-ambience--diya-glow-bg,
+  .rv-ambience--candle-flicker-bg {
+    background: radial-gradient(circle at 18% 12%, rgba(255, 183, 77, 0.3), transparent 36%), radial-gradient(circle at 82% 16%, rgba(255, 152, 0, 0.28), transparent 36%), radial-gradient(circle at 50% 85%, rgba(255, 213, 79, 0.22), transparent 48%);
+  }
+  .rv-ambience--lotus-radiance-bg {
+    background: radial-gradient(circle at 50% 35%, rgba(244, 114, 182, 0.18), transparent 60%);
+  }
+  .rv-ambience--mandala-pulse-bg,
+  .rv-ambience--elephant-dust-bg,
+  .rv-ambience--monsoon-mist,
+  .rv-ambience--fireflies-night {
+    background: radial-gradient(circle at 40% 25%, rgba(155, 183, 232, 0.22), transparent 55%), radial-gradient(circle at 70% 70%, rgba(212, 175, 55, 0.16), transparent 50%);
+  }
+
+  @keyframes rvSecPulse {
+    0% { opacity: 0; transform: scaleX(0.2); }
+    35% { opacity: 0.85; transform: scaleX(1); }
+    100% { opacity: 0; transform: scaleX(1.05); }
+  }
+  .rv-sec-transition-pulse {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 45;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.35), transparent);
+    animation: rvSecPulse 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .rv-sec-transition--marigold-wipe,
+  .rv-sec-transition--diya-light-sweep {
+    background: linear-gradient(90deg, transparent, rgba(245, 130, 32, 0.42), rgba(251, 191, 36, 0.35), transparent);
+  }
+  .rv-sec-transition--royal-curtain {
+    background: linear-gradient(90deg, rgba(15, 76, 92, 0.38), rgba(212, 175, 55, 0.35), rgba(15, 76, 92, 0.38));
   }
 
   [data-rv-accent="lift-glow"] .rv-event-card {

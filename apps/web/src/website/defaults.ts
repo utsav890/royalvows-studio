@@ -15,6 +15,8 @@ export const DEFAULT_ANIMATIONS: AnimationSettings = {
   cardAccentEffect: 'none',
   ambientParticles: 'gold-sparkles',
   countdownTick: 'static',
+  sectionTransition: 'royal-curtain',
+  backgroundAmbience: 'subtle-glow',
 };
 
 export const UDAIPUR_DEFAULT_ANIMATIONS: AnimationSettings = {

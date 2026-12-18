@@ -65,36 +65,134 @@ export interface WebsiteSectionMeta {
   padding?: 'compact' | 'comfortable' | 'spacious';
 }
 
-export type OpeningGateStyle = 'royal-doors' | 'pull-pearls' | 'wax-envelope' | 'skip';
-export type HeroEntranceStyle = 'none' | 'majestic-bloom' | 'arch-rise' | 'royal-glide';
+export type OpeningGateStyle =
+  | 'royal-doors'
+  | 'pull-pearls'
+  | 'wax-envelope'
+  | 'marigold-arch'
+  | 'lotus-bloom'
+  | 'peacock-feather'
+  | 'elephant-procession'
+  | 'skip';
+export type HeroEntranceStyle =
+  | 'none'
+  | 'majestic-bloom'
+  | 'arch-rise'
+  | 'royal-glide'
+  | 'mandala-unfold'
+  | 'peacock-tail'
+  | 'lotus-rise'
+  | 'elephant-march'
+  | 'diya-flicker'
+  | 'banner-unfurl';
 export type CardRevealStyle =
   | 'fade-reveal'
   | '3d-flip'
   | 'curtain-split'
   | 'wax-seal-pop'
   | 'royal-scroll-unroll'
-  | 'velvet-slide-left';
+  | 'velvet-slide-left'
+  | 'marigold-burst'
+  | 'peacock-feather-reveal'
+  | 'lotus-bloom-reveal'
+  | 'mandala-spin'
+  | 'elephant-stampede'
+  | 'diya-glow-reveal'
+  | 'rangoli-draw'
+  | 'henna-trace'
+  | 'silk-unfold';
 export type ScrollEntranceStyle =
   | 'none'
   | 'fade-up'
   | 'zoom-soft'
   | 'alternating-slide'
   | 'stagger-rise'
-  | 'blur-reveal';
+  | 'blur-reveal'
+  | 'marigold-trail'
+  | 'peacock-feather-fall'
+  | 'lotus-rise'
+  | 'diya-float'
+  | 'rangoli-draw-scroll'
+  | 'elephant-parade'
+  | 'palace-door-swing'
+  | 'silk-ripple';
 export type CardAccentEffect =
   | 'none'
   | 'gold-shimmer'
   | 'lift-glow'
   | 'royal-border-pulse'
-  | 'velvet-tilt';
+  | 'velvet-tilt'
+  | 'marigold-glow'
+  | 'peacock-sheen'
+  | 'lotus-radiance'
+  | 'diya-flicker-accent'
+  | 'henna-trace'
+  | 'mandala-rotate'
+  | 'elephant-trumpet'
+  | 'silk-sheen'
+  | 'gold-dust';
 export type AmbientParticlesStyle =
   | 'off'
   | 'gold-sparkles'
   | 'marigold-petals'
   | 'rose-petals'
   | 'jasmine-blossoms'
-  | 'royal-confetti';
-export type CountdownTickStyle = 'static' | 'flip-digit' | 'pulse-glow';
+  | 'royal-confetti'
+  | 'lotus-petals'
+  | 'peacock-feathers'
+  | 'diya-lights'
+  | 'henna-dots'
+  | 'mandala-sparkles'
+  | 'elephant-dust'
+  | 'rangoli-dust'
+  | 'silk-threads'
+  | 'monsoon-drops';
+export type CountdownTickStyle =
+  | 'static'
+  | 'flip-digit'
+  | 'pulse-glow'
+  | 'marigold-bloom'
+  | 'peacock-tail-tick'
+  | 'lotus-bloom-tick'
+  | 'diya-flicker-tick'
+  | 'mandala-spin-tick'
+  | 'elephant-step'
+  | 'rangoli-draw-tick'
+  | 'diya-light-up'
+  | 'peacock-feather-sweep'
+  | 'lotus-petal-fall';
+
+export type SectionTransitionStyle =
+  | 'none'
+  | 'royal-curtain'
+  | 'marigold-wipe'
+  | 'peacock-fan'
+  | 'lotus-bloom-transition'
+  | 'diya-light-sweep'
+  | 'mandala-rotate-transition'
+  | 'elephant-march-transition'
+  | 'rangoli-draw-transition'
+  | 'diya-lamp-transition'
+  | 'peacock-feather-sweep'
+  | 'lotus-petal-rain'
+  | 'silk-unfold-transition'
+  | 'henna-trace-transition'
+  | 'monsoon-wave';
+
+export type BackgroundAmbienceStyle =
+  | 'none'
+  | 'subtle-glow'
+  | 'marigold-aura'
+  | 'peacock-shimmer'
+  | 'lotus-radiance-bg'
+  | 'diya-glow-bg'
+  | 'mandala-pulse-bg'
+  | 'elephant-dust-bg'
+  | 'monsoon-mist'
+  | 'palace-lanterns'
+  | 'starfield-sky'
+  | 'fireflies-night'
+  | 'candle-flicker-bg';
 
 export interface AnimationSettings {
   openingGate?: OpeningGateStyle;
@@ -104,6 +202,8 @@ export interface AnimationSettings {
   cardAccentEffect: CardAccentEffect;
   ambientParticles: AmbientParticlesStyle;
   countdownTick: CountdownTickStyle;
+  sectionTransition?: SectionTransitionStyle;
+  backgroundAmbience?: BackgroundAmbienceStyle;
 }
 
 export interface WebsiteContentConfig {
