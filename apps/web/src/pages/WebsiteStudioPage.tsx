@@ -41,7 +41,6 @@ import {
   CheckCircle2,
   RotateCcw,
   FolderPlus,
-  FileInput,
   Edit3,
   Grid3X3,
   Magnet,
@@ -51,7 +50,7 @@ import {
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
 import { useToast } from '@/components/Toast';
-import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, DEFAULT_SECTIONS, DEFAULT_ANIMATION_STUDIO_CONFIG, createDefaultBrandKit } from '@/website/defaults';
+import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, UDAIPUR_DEFAULT_ANIMATIONS, DEFAULT_SECTIONS, DEFAULT_ANIMATION_STUDIO_CONFIG, createDefaultBrandKit } from '@/website/defaults';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import { getAllLayoutVariants } from '@/website/templates/layoutRegistry';
@@ -63,6 +62,7 @@ import { CinematicReelModal } from '@/components/studio/CinematicReelModal';
 import { AnimationStudioModal } from '@/components/studio/AnimationStudioModal';
 import { StudioLayersDrawer } from '@/components/studio/StudioLayersDrawer';
 import { ElementInspectorPanel } from '@/components/studio/ElementInspectorPanel';
+import { TemplateManagerDrawer } from '@/components/studio/TemplateManagerDrawer';
 import { BrandKitPanel } from '@/components/studio/BrandKitPanel';
 import {
   validateProjectForExport,
@@ -2123,73 +2123,41 @@ export function WebsiteStudioPage() {
               )}
 
               {activeTab === 'templates' && (
-                <div className="space-y-4">
-                  <div>
-                    <label className="label-field text-xs">Upload Template</label>
-                    <div className="border-2 border-dashed border-champagne-200 rounded-xl p-6 text-center">
-                      <FileInput className="w-8 h-8 mx-auto mb-2 text-champagne-400" />
-                      <p className="text-sm text-champagne-600 mb-3">Drag & drop or click to upload a template JSON file</p>
-                      <input
-                        type="file"
-                        accept=".json"
-                        className="hidden"
-                        id="template-upload"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          try {
-                            const text = await file.text();
-                            const templateData = JSON.parse(text);
-                            // Validate template structure
-                            if (templateData.theme && templateData.content) {
-                              commitChange((s) => ({
-                                ...s,
-                                theme: { ...DEFAULT_ANIMATIONS, ...templateData.theme },
-                                content: { ...s.content, ...templateData.content },
-                              }));
-                              success('Template Loaded', 'Template has been loaded and is now editable');
-                            } else {
-                              toastError('Invalid Template', 'Template must have theme and content properties');
-                            }
-                          } catch {
-                            toastError('Invalid File', 'Could not parse JSON file');
-                          }
-                          e.target.value = '';
-                        }}
-                      />
-                      <label htmlFor="template-upload" className="btn-primary inline-flex items-center gap-2 mt-3 cursor-pointer">
-                        <Upload className="w-4 h-4" />
-                        Select Template File
-                      </label>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="label-field text-xs">Download Current Template</label>
-                    <button
-                      onClick={() => {
-                        const templateJson = JSON.stringify({ theme, content }, null, 2);
-                        const blob = new Blob([templateJson], { type: 'application/json' });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `template-${project.bride_name}-${project.groom_name}-${Date.now()}.json`;
-                        a.click();
-                        URL.revokeObjectURL(url);
-                        success('Template Downloaded', 'Template saved as JSON file');
-                      }}
-                      className="btn-secondary w-full py-2 text-xs flex items-center justify-center gap-2"
-                    >
-                      <FileCode className="w-4 h-4" />
-                      Download as JSON
-                    </button>
-                  </div>
-                  <div className="p-3 rounded-xl bg-champagne-50 border border-champagne-100">
-                    <p className="text-xs font-medium text-burgundy-950 mb-1">Template Structure</p>
-                    <p className="text-[11px] text-champagne-600">
-                      Templates contain <code className="font-mono">theme</code> (colors, fonts, spacing) and <code className="font-mono">content</code> (text, images, events). Upload a JSON file with both properties to load a complete template.
-                    </p>
-                  </div>
-                </div>
+                <TemplateManagerDrawer
+                  project={project}
+                  theme={theme}
+                  content={content}
+                  onApplyTemplate={(templateId) => {
+                    const preset = THEME_PRESETS[templateId] || TEMPLATE_REGISTRY[templateId]?.theme;
+                    if (!preset) return;
+                    commitChange((s) => ({
+                      ...s,
+                      project: { ...s.project, template_id: templateId },
+                      theme: { ...preset, templateId },
+                      content: {
+                        ...s.content,
+                        animations:
+                          templateId === 'udaipur-blue-city'
+                            ? { ...(s.content.animations || DEFAULT_ANIMATIONS), ...UDAIPUR_DEFAULT_ANIMATIONS }
+                            : s.content.animations,
+                      },
+                    }));
+                    success('Template Applied', 'Design updated while preserving all your wedding details.');
+                  }}
+                  onApplyJsonTemplate={(nextTheme, nextContent, label) => {
+                    commitChange((s) => ({
+                      ...s,
+                      theme: nextTheme,
+                      content: {
+                        ...nextContent,
+                        musicUrl: s.content.musicUrl || nextContent.musicUrl,
+                        musicTitle: s.content.musicTitle || nextContent.musicTitle,
+                      },
+                    }));
+                    success('Template Loaded', `"${label}" applied to your invitation.`);
+                  }}
+                  onNotify={(title, msg) => success(title, msg)}
+                />
               )}
 
               {activeTab === 'brandkit' && (
@@ -2359,19 +2327,17 @@ export function WebsiteStudioPage() {
             }));
             setSelectedSection(null);
           }}
+          viewportWidth={centerPaneRef.current?.clientWidth || 1200}
+          viewportHeight={centerPaneRef.current?.clientHeight || 800}
         />
         <div
-          style={{
-            transform: `scale(${zoom / 100})`,
-            transformOrigin: 'top center',
-            zoom: zoom / 100,
-          }}
-          className={`shrink-0 transition-all duration-300 mx-auto ${previewMode === 'mobile'
+          className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-x-hidden relative ${previewMode === 'mobile'
             ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
             : 'w-full max-w-4xl'
           }`}
         >
           <RoyalBurgundyWebsite
+            zoom={zoom}
             project={project}
             theme={theme}
             content={content}

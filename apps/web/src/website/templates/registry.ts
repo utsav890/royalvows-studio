@@ -19,6 +19,43 @@ export interface TemplateDefinition {
   layoutVariant: LayoutVariant;
   theme: WebsiteThemeConfig;
   art: TemplateArtDirection;
+  tags?: string[];
+  collections?: string[];
+}
+
+export function getTemplateTags(t: TemplateDefinition): string[] {
+  const tags = new Set<string>(t.tags || []);
+  tags.add(t.category);
+  if (t.category === 'Storybook') tags.add('Storybook Invitations');
+  if (t.category === 'Royal') {
+    tags.add('Royal Indian');
+    tags.add('Luxury');
+  }
+  if (t.id.includes('udaipur') || t.id.includes('jaipur') || t.id.includes('rajasthan') || t.id.includes('maharaja')) {
+    tags.add('Rajasthani');
+    tags.add('Royal Indian');
+  }
+  if (t.layoutVariant === 'modern-minimal' || t.category === 'Minimal') {
+    tags.add('Minimal');
+    tags.add('Modern');
+  }
+  if (t.featured) tags.add('Cinematic');
+  if (t.theme.borderStyle === 'gold-double') tags.add('Luxury');
+  return Array.from(tags);
+}
+
+export function getTemplateCollections(t: TemplateDefinition): string[] {
+  const cols = new Set<string>(t.collections || []);
+  if (t.category === 'Storybook') cols.add('Storybook Wedding Collection');
+  if (t.id.includes('udaipur') || t.id.includes('jaipur') || t.id.includes('rajasthan') || t.id.includes('maharaja')) {
+    cols.add('Royal Rajasthan Collection');
+  }
+  if (t.category === 'Floral') cols.add('Floral Romance Collection');
+  if (t.category === 'Minimal') cols.add('Minimal Luxury Collection');
+  if (t.layoutVariant === 'editorial-split' || t.layoutVariant === 'modern-minimal') {
+    cols.add('Modern Indian Collection');
+  }
+  return Array.from(cols);
 }
 
 export const TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {

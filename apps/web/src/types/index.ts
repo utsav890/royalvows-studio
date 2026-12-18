@@ -339,6 +339,36 @@ export interface BrandKitConfig {
   isDefault: boolean;
 }
 
+export type MaterialType = 'metallic' | 'paper' | 'fabric' | 'organic' | 'mineral' | 'custom';
+
+export interface TexturePreset {
+  id: string;
+  name: string;
+  material: MaterialType;
+  pattern: string;
+  intensity: number;
+  scale: number;
+  rotation: number;
+  color: string;
+  opacity: number;
+  blendMode: 'overlay' | 'multiply' | 'screen' | 'soft-light' | 'hard-light' | 'color-dodge' | 'color-burn';
+  isCustom: boolean;
+  svg?: string;
+}
+
+export interface TextureConfig {
+  id: string;
+  name: string;
+  activePresetId?: string;
+  globalIntensity: number;
+  defaultBlendMode: 'overlay' | 'multiply' | 'screen' | 'soft-light' | 'hard-light' | 'color-dodge' | 'color-burn';
+  customPresets: TexturePreset[];
+  sectionOverrides: Record<string, { presetId: string; intensity: number; blendMode: string }>;
+  elementOverrides: Record<string, { presetId: string; intensity: number; blendMode: string }>;
+  mobileEnabled: boolean;
+  respectReducedMotion: boolean;
+}
+
 export interface ElementStyleConfig {
   scale?: number;
   rotate?: number;
@@ -417,6 +447,7 @@ export interface WebsiteContentConfig {
   animationStudio?: AnimationStudioConfig;
   brandKit?: BrandKitConfig;
   activeMonogramId?: string;
+  textureConfig?: TextureConfig;
   elementPositions?: Record<string, { x: number; y: number }>;
   elementStyles?: Record<string, ElementStyleConfig>;
   canvasElements?: CanvasOverlayElement[];

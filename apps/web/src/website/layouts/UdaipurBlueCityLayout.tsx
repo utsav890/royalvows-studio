@@ -522,8 +522,8 @@ export function UdaipurBlueCityLayout({
         style={{ borderColor: '#d4af37', backgroundColor: '#faf6ef' }}
       >
         <div className={`grid grid-cols-1 ${isMobilePreview ? '' : 'md:grid-cols-12'}`}>
-          {/* ~2/3 Left: Palace/Mandap Artwork or Featured Event Photo */}
-          <div data-rv-drag="events-artwork" className={`${isMobilePreview ? '' : 'md:col-span-8'} relative overflow-hidden min-h-[340px] sm:min-h-[500px]`}>
+          {/* ~3/5 Left: Palace/Mandap Artwork or Featured Event Photo */}
+          <div data-rv-drag="events-artwork" className={`${isMobilePreview ? '' : 'md:col-span-7'} relative overflow-hidden min-h-[340px] sm:min-h-[500px]`}>
             <img
               src={primaryEvent.imageUrl || '/assets/templates/udaipur-mandap-bg.jpg'}
               alt={primaryEvent.name}
@@ -536,10 +536,10 @@ export function UdaipurBlueCityLayout({
             )}
           </div>
 
-          {/* ~1/3 Right: Cream Info Panel */}
+          {/* ~2/5 Right: Cream Info Panel - wider for better readability */}
           <div
             data-rv-drag="events-info"
-            className={`rv-event-panel rv-event-card relative ${isMobilePreview ? '' : 'md:col-span-4'} p-7 sm:p-10 flex flex-col justify-center text-left rv-reveal`}
+            className={`rv-event-panel rv-event-card relative ${isMobilePreview ? '' : 'md:col-span-5'} p-7 sm:p-10 flex flex-col justify-center text-left rv-reveal min-w-[280px]`}
             style={{ backgroundColor: '#faf6ef' }}
           >
             <span
@@ -583,16 +583,21 @@ export function UdaipurBlueCityLayout({
               {extraEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  className="rv-event-card relative overflow-hidden p-5 rounded-xl border text-left shadow-sm"
+                  className="rv-event-card relative overflow-hidden p-5 rounded-xl border text-left shadow-sm min-w-0"
                   style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
                 >
-                  <h3 className="text-xl font-semibold italic mb-1" style={{ ...headingFont, color: '#0f1c30' }}>
+                  <h3 className="text-xl font-semibold italic mb-1 truncate" style={{ ...headingFont, color: '#0f1c30' }}>
                     {ev.name}
                   </h3>
                   <p className="text-xs font-semibold mb-1" style={{ color: '#286fd1' }}>
                     {ev.date} · {ev.time}
                   </p>
-                  <p className="text-xs text-[#0f1c30]/75">{ev.venue}</p>
+                  <p className="text-xs text-[#0f1c30]/75 truncate">{ev.venue}</p>
+                  {ev.description && (
+                    <p className="mt-2 text-xs text-[#0f1c30]/70 line-clamp-2" style={{ ...headingFont }}>
+                      {ev.description}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

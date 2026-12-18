@@ -18,6 +18,7 @@ interface RoyalBurgundyWebsiteProps {
   content: WebsiteContentConfig;
   isMobilePreview?: boolean;
   isPreview?: boolean;
+  zoom?: number;
   veilReplayKey?: number;
   animFocus?: { section?: WebsiteSectionId; kind?: string; nonce: number };
   selectedSection?: WebsiteSectionId | null;
@@ -41,6 +42,7 @@ export function RoyalBurgundyWebsite({
   content,
   isMobilePreview = false,
   isPreview = false,
+  zoom = 100,
   veilReplayKey = 0,
   animFocus,
   selectedSection = null,
@@ -308,13 +310,21 @@ export function RoyalBurgundyWebsite({
     if (isEditMode && selectedElementId) {
       const selEl = root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`);
       if (selEl) {
-        const rRoot = root.getBoundingClientRect();
-        const rEl = selEl.getBoundingClientRect();
+        // Get the element's natural dimensions
+        const rect = selEl.getBoundingClientRect();
+        const rootRect = root.getBoundingClientRect();
+        
+        // Convert to document coordinates (pre-scale)
+        const docLeft = (rect.left - rootRect.left) / (zoom / 100);
+        const docTop = (rect.top - rootRect.top) / (zoom / 100);
+        const docWidth = rect.width / (zoom / 100);
+        const docHeight = rect.height / (zoom / 100);
+        
         setSelBox({
-          left: rEl.left - rRoot.left,
-          top: rEl.top - rRoot.top,
-          width: rEl.width,
-          height: rEl.height,
+          left: docLeft,
+          top: docTop,
+          width: docWidth,
+          height: docHeight,
         });
       } else {
         setSelBox(null);
@@ -428,6 +438,8 @@ export function RoyalBurgundyWebsite({
     onSelectElement?.(id, e.shiftKey);
     if (content.elementStyles?.[id]?.locked) return;
 
+    const scale = zoom / 100;
+
     const startX = e.clientX;
     const startY = e.clientY;
     const init = content.elementPositions?.[id] || { x: 0, y: 0 };
@@ -436,8 +448,10 @@ export function RoyalBurgundyWebsite({
     let lastY = init.y;
 
     const onMove = (ev: PointerEvent) => {
-      const dx = ev.clientX - startX;
-      const dy = ev.clientY - startY;
+      // Account for zoom scale: pointer movement in screen space needs to be divided by scale
+      // to get document coordinates
+      const dx = (ev.clientX - startX) / scale;
+      const dy = (ev.clientY - startY) / scale;
       if (!moved && Math.hypot(dx, dy) < 4) return;
       moved = true;
       document.body.style.userSelect = 'none';
@@ -455,6 +469,7 @@ export function RoyalBurgundyWebsite({
       }
       lastX = nx;
       lastY = ny;
+      // Apply transform directly for immediate visual feedback
       dragEl.style.transform = `translate(${nx}px, ${ny}px)`;
     };
 
@@ -697,8 +712,10 @@ export function RoyalBurgundyWebsite({
         try {
           const asset = JSON.parse(raw) as { id: string; label: string; svg: string };
           const r = containerRef.current?.getBoundingClientRect();
-          const x = r ? Math.round(e.clientX - r.left - r.width / 2) : 0;
-          const y = r ? Math.round(e.clientY - r.top - 120) : 0;
+          const scale = zoom / 100;
+          // Convert screen coordinates to document coordinates (accounting for zoom)
+          const x = r ? Math.round((e.clientX - r.left) / scale - r.width / 2 / scale) : 0;
+          const y = r ? Math.round((e.clientY - r.top) / scale - 120 / scale) : 0;
           onDropAsset(asset, x, y);
         } catch {
           // ignore
@@ -872,22 +889,22 @@ export function RoyalBurgundyWebsite({
       />
 
       {(content.canvasElements || []).length > 0 && (
-        <div className="relative z-20 pointer-events-none">
-          <div className="max-w-3xl mx-auto px-4 py-4 flex flex-wrap items-center justify-center gap-4">
+        <div className="relative z-20 pointer-events-none w-full">
+          <div className="w-full px-4 py-4 flex flex-wrap items-start justify-start gap-4">
             {(content.canvasElements || []).map((el) => (
               <div
                 key={el.id}
                 data-rv-drag={el.id}
-                className="pointer-events-auto inline-flex items-center justify-center p-2"
+                className="pointer-events-auto"
                 style={{
-                  width: el.width ? `${el.width}px` : undefined,
-                  height: el.height ? `${el.height}px` : undefined,
+                  width: el.width ? `${el.width}px` : 'auto',
+                  height: el.height ? `${el.height}px` : 'auto',
                 }}
               >
                 {el.kind === 'text' ? (
                   <span className="text-lg font-heading">{el.content}</span>
                 ) : el.kind === 'image' ? (
-                  <img src={el.content} alt={el.label} className="w-full h-full object-cover rounded-xl shadow-md" />
+                  <img src={el.content} alt={el.label} className="w-full h-full object-contain rounded-xl shadow-md" />
                 ) : (
                   <div
                     className="w-full h-full flex items-center justify-center text-antique-gold-950"
