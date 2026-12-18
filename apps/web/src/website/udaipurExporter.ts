@@ -153,17 +153,19 @@ export function generateUdaipurStandaloneHtml(
       --marigold: #f58220;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       font-family: 'DM Sans', system-ui, sans-serif;
       background: var(--cream);
       color: var(--navy);
       line-height: 1.6;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     .ud-hero {
+      min-height: 100vh;
+      min-height: 100svh;
       background: linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%);
-      padding: 28px 16px 56px;
+      padding: 28px 14px 56px;
       text-align: center;
       position: relative;
       overflow: hidden;
@@ -313,15 +315,17 @@ export function generateUdaipurStandaloneHtml(
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      min-height: 44px;
       padding: 11px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.2s ease, background-color 0.2s ease;
     }
-    .ud-pill:hover { transform: scale(1.02); }
+    .ud-pill:active { transform: scale(0.98); }
     .ud-pill--fill { background: var(--royal-blue); color: #fff; border: 2px solid var(--royal-blue); }
     .ud-pill--outline { background: #fff; color: var(--royal-blue); border: 2px solid var(--royal-blue); }
     .ud-split {
@@ -490,7 +494,7 @@ export function generateUdaipurStandaloneHtml(
     }
     .ud-float-left {
       position: fixed;
-      bottom: 20px;
+      bottom: max(20px, env(safe-area-inset-bottom));
       left: 20px;
       z-index: 60;
       width: 46px;
@@ -501,6 +505,7 @@ export function generateUdaipurStandaloneHtml(
       border: 2px solid var(--gold);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
       cursor: pointer;
+      touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -508,9 +513,13 @@ export function generateUdaipurStandaloneHtml(
     }
     .ud-float-rsvp {
       position: fixed;
-      bottom: 20px;
+      bottom: max(20px, env(safe-area-inset-bottom));
       right: 20px;
       z-index: 60;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 11px 22px;
       border-radius: 999px;
       background: var(--royal-blue);
@@ -520,6 +529,7 @@ export function generateUdaipurStandaloneHtml(
       text-decoration: none;
       font-size: 0.85rem;
       font-weight: 600;
+      touch-action: manipulation;
     }
     .rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
     [data-rv-scroll="none"] .rv-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }

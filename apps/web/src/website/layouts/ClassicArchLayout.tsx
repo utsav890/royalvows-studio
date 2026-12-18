@@ -99,14 +99,14 @@ export function ClassicArchLayout({
               : '';
         const heroBorderColor = heroBorderStyle !== 'none' ? theme.secondaryColor : undefined;
         return (
-          <section key="hero" data-rv-section="hero" {...clickProps} className={`relative min-h-[540px] flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${secPad} ${heroBorderClass} ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.accentColor, borderColor: heroBorderColor }}>
+          <section key="hero" data-rv-section="hero" {...clickProps} className={`relative rv-hero-vh flex flex-col items-center justify-center px-4 sm:px-6 py-12 sm:py-16 text-center overflow-hidden ${secPad} ${heroBorderClass} ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.accentColor, borderColor: heroBorderColor }}>
             <FloatingPetals
               enabled={content.enableFloatingPetals !== false}
               variant={content.animations?.ambientParticles || 'gold-sparkles'}
             />
-            <div className="relative z-10 max-w-lg w-full px-8 py-12 rounded-t-[240px] rounded-b-2xl border-2 shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.22)' }}>
-              <p className="text-xs uppercase tracking-[0.2em] mb-3 opacity-90 max-w-[75%] mx-auto">{content.announcement}</p>
-              <h1 className="text-4xl sm:text-5xl font-semibold leading-tight" style={{ ...headingStyle, color: '#FBF7F0' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
+            <div className="relative z-10 max-w-lg w-full px-5 sm:px-8 py-10 sm:py-12 rounded-t-[240px] rounded-b-2xl border-2 shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.22)' }}>
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] mb-3 opacity-90 max-w-[82%] mx-auto">{content.announcement}</p>
+              <h1 className="font-semibold leading-tight" style={{ ...headingStyle, color: '#FBF7F0', fontSize: 'clamp(2rem, 8vw, 3.25rem)', overflowWrap: 'anywhere' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
               {renderDivider(theme, 'diamond')}
               <p className="text-lg font-medium" style={{ ...headingStyle, color: theme.secondaryColor }}>{project.wedding_date || 'Date TBD'} {project.wedding_time ? `· ${project.wedding_time}` : ''}</p>
               <p className="text-sm mt-1 opacity-90">{project.venue_name || 'Venue TBD'}</p>
@@ -222,7 +222,7 @@ export function ClassicArchLayout({
               <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>Venue &amp; Location</p>
               <h2 className="text-3xl font-semibold mb-2" style={{ ...headingStyle, color: theme.primaryColor }}>{project.venue_name || 'Wedding Venue'}</h2>
               <p className="text-sm text-dark-brown-600 mb-5">{project.venue_address || 'Address TBD'}</p>
-              {content.mapUrl && <a href={content.mapUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium text-ivory-50" style={{ backgroundColor: theme.primaryColor }}><MapPin className="w-4 h-4" />Get Directions</a>}
+              {content.mapUrl && <a href={content.mapUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full text-sm font-medium text-ivory-50 active:scale-[0.98] transition-transform" style={{ backgroundColor: theme.primaryColor }}><MapPin className="w-4 h-4" />Get Directions</a>}
             </div>
           </section>
         );
@@ -296,11 +296,11 @@ function CountdownTiles({ theme, headingStyle }: { theme: WebsiteThemeConfig; he
     return () => clearInterval(id);
   }, []);
   return (
-    <div className="grid grid-cols-4 gap-3">
+    <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
       {[{ label: 'Days', val: countdown.d }, { label: 'Hours', val: countdown.h }, { label: 'Minutes', val: countdown.m }, { label: 'Seconds', val: countdown.s }].map((box) => (
-        <div key={box.label} className="p-4 rounded-xl border" style={{ backgroundColor: theme.primaryColor, borderColor: theme.secondaryColor }}>
-          <span key={box.val} className="rv-cd-flip block text-2xl sm:text-3xl font-bold" style={{ ...headingStyle, color: theme.secondaryColor }}>{box.val}</span>
-          <span className="block text-[10px] uppercase tracking-widest mt-1" style={{ color: theme.accentColor }}>{box.label}</span>
+        <div key={box.label} className="min-w-0 p-2.5 sm:p-4 rounded-xl border" style={{ backgroundColor: theme.primaryColor, borderColor: theme.secondaryColor }}>
+          <span key={box.val} className="rv-cd-flip block text-xl sm:text-3xl font-bold leading-none" style={{ ...headingStyle, color: theme.secondaryColor }}>{box.val}</span>
+          <span className="block text-[9px] sm:text-[10px] uppercase tracking-wider sm:tracking-widest mt-1 truncate" style={{ color: theme.accentColor }}>{box.label}</span>
         </div>
       ))}
     </div>

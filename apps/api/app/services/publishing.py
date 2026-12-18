@@ -243,18 +243,18 @@ class StaticExportService:
   --font-blessing: '{blessing_font}', 'Tiro Devanagari Hindi', serif;
 }}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-html {{ scroll-behavior: smooth; }}
-body {{ font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.65; }}
-.rv-container {{ width: min(980px, 90%); margin: 0 auto; text-align: center; }}
+html {{ scroll-behavior: smooth; overflow-x: clip; }}
+body {{ font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.65; overflow-x: clip; }}
+.rv-container {{ width: min(980px, 92%); margin: 0 auto; text-align: center; }}
 .rv-section {{ padding: 68px 0; }}
 .rv-eyebrow {{ display: block; font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--primary); font-weight: 600; margin-bottom: 6px; }}
-.rv-heading {{ font-family: var(--font-head); font-size: clamp(2rem, 4vw, 3rem); color: var(--primary); font-weight: 600; }}
-.rv-hindi {{ font-family: var(--font-blessing); font-size: clamp(1.8rem, 4vw, 2.5rem); color: var(--primary); margin-bottom: 8px; }}
-.rv-divider {{ display: flex; align-items: center; gap: 12px; width: 200px; margin: 16px auto; }}
+.rv-heading {{ font-family: var(--font-head); font-size: clamp(1.75rem, 5vw, 3rem); color: var(--primary); font-weight: 600; overflow-wrap: anywhere; }}
+.rv-hindi {{ font-family: var(--font-blessing); font-size: clamp(1.6rem, 5vw, 2.5rem); color: var(--primary); margin-bottom: 8px; }}
+.rv-divider {{ display: flex; align-items: center; gap: 12px; width: min(200px, 60%); margin: 16px auto; }}
 .rv-divider span {{ flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--secondary), transparent); }}
-.rv-hero {{ min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 20px; background: radial-gradient(circle at top, var(--primary), #0A3540); color: var(--accent); text-align: center; }}
-.rv-arch {{ max-width: 560px; padding: 54px 32px 40px; border: 1.5px solid var(--secondary); border-radius: 260px 260px 20px 20px; background: rgba(0,0,0,0.22); }}
-.rv-couple {{ font-family: var(--font-head); font-size: clamp(2.8rem, 7vw, 4.5rem); color: #FBF7F0; line-height: 1.1; }}
+.rv-hero {{ min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 16px calc(48px + env(safe-area-inset-bottom)); background: radial-gradient(circle at top, var(--primary), #0A3540); color: var(--accent); text-align: center; }}
+.rv-arch {{ width: 100%; max-width: 560px; padding: clamp(36px, 8vw, 54px) clamp(18px, 5vw, 32px) clamp(28px, 6vw, 40px); border: 1.5px solid var(--secondary); border-radius: 260px 260px 20px 20px; background: rgba(0,0,0,0.22); }}
+.rv-couple {{ font-family: var(--font-head); font-size: clamp(2.15rem, 8.5vw, 4.5rem); color: #FBF7F0; line-height: 1.1; overflow-wrap: anywhere; }}
 .rv-couple span {{ color: var(--secondary); }}
 .rv-couple-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 28px; }}
 .rv-person {{ background: #fff; padding: 28px 20px; border-radius: 20px; border: 1px solid var(--secondary); }}
@@ -265,12 +265,13 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
 .rv-event-card--center {{ grid-column: 1 / -1; max-width: 440px; width: 100%; margin: 0 auto; }}
 .rv-pill {{ display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--bg); border: 1px solid var(--secondary); font-size: 0.8rem; font-weight: 600; color: var(--primary); margin: 8px 0; }}
 .rv-card-box {{ background: #fff; padding: 38px 24px; border-radius: 22px; border: 1.5px solid var(--secondary); max-width: 660px; margin: 0 auto; }}
-.rv-btn {{ display: inline-block; margin-top: 16px; padding: 12px 28px; border-radius: 999px; background: var(--primary); color: #FBF7F0; text-decoration: none; font-weight: 600; font-size: 0.9rem; }}
+.rv-btn {{ display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 16px; padding: 12px 28px; border-radius: 999px; background: var(--primary); color: #FBF7F0; text-decoration: none; font-weight: 600; font-size: 0.9rem; touch-action: manipulation; }}
 .rv-countdown {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 520px; margin: 24px auto 0; }}
-.rv-countdown div {{ background: var(--primary); color: var(--accent); padding: 18px 8px; border-radius: 14px; border: 1px solid var(--secondary); }}
-.rv-countdown span {{ display: block; font-family: var(--font-head); font-size: 2.1rem; font-weight: 700; color: var(--secondary); line-height: 1; }}
-.rv-countdown small {{ display: block; margin-top: 6px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; }}
-.rv-footer {{ background: var(--primary); color: #FBF7F0; padding: 48px 0; border-top: 2px solid var(--secondary); }}
+.rv-countdown div {{ min-width: 0; background: var(--primary); color: var(--accent); padding: 18px 8px; border-radius: 14px; border: 1px solid var(--secondary); }}
+.rv-countdown span {{ display: block; font-family: var(--font-head); font-size: clamp(1.4rem, 5.5vw, 2.1rem); font-weight: 700; color: var(--secondary); line-height: 1; }}
+.rv-countdown small {{ display: block; margin-top: 6px; font-size: clamp(0.56rem, 2.1vw, 0.7rem); text-transform: uppercase; letter-spacing: 0.08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+@media (max-width: 640px) {{ .rv-btn {{ width: 100%; }} .rv-countdown {{ gap: 6px; }} .rv-countdown div {{ padding: 12px 4px; border-radius: 10px; }} }}
+.rv-footer {{ background: var(--primary); color: #FBF7F0; padding: 48px 0 calc(64px + env(safe-area-inset-bottom)); border-top: 2px solid var(--secondary); }}
 .rv-reveal {{ opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }}
 [data-rv-scroll="none"] .rv-reveal {{ opacity: 1 !important; transform: none !important; transition: none !important; }}
 [data-rv-scroll="zoom-soft"] .rv-reveal {{ transform: scale(0.94); }}

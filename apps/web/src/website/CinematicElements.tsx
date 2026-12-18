@@ -30,7 +30,7 @@ export function VeilIntroOverlay({
 
   return (
     <div
-      className={`${isPreview ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50'} rv-veil-intro ${
+      className={`${isPreview ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50 rv-hero-vh'} rv-veil-intro rv-safe-bottom ${
         isLifted ? 'rv-veil-intro--lifted' : ''
       } flex flex-col items-center justify-between overflow-hidden select-none`}
       style={{
