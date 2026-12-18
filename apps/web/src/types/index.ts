@@ -214,6 +214,28 @@ export interface AnimationSettings {
   backgroundAmbience?: BackgroundAmbienceStyle;
 }
 
+export type AnimationPresetId =
+  | 'royal-cinematic'
+  | 'traditional-grace'
+  | 'floral-romance'
+  | 'minimal-elegant'
+  | 'golden-celebration';
+
+export type AnimationIntensity = 'subtle' | 'balanced' | 'cinematic';
+export type AnimationSpeed = 'slow' | 'normal' | 'fast';
+export type AnimationScope = 'all' | 'selected' | 'except-selected';
+
+export interface AnimationStudioConfig {
+  enabled: boolean;
+  preset: AnimationPresetId;
+  intensity: AnimationIntensity;
+  speed: AnimationSpeed;
+  scope: AnimationScope;
+  sectionAnimations: Record<string, AnimationSettings>;
+  reducedMotion: boolean;
+  lastAutoAnimated?: string;
+}
+
 export interface WebsiteContentConfig {
   announcement: string;
   hindiBlessing: string;
@@ -243,6 +265,7 @@ export interface WebsiteContentConfig {
   enableCardVeil?: boolean;
   enableFloatingPetals?: boolean;
   animations?: AnimationSettings;
+  animationStudio?: AnimationStudioConfig;
   elementPositions?: Record<string, { x: number; y: number }>;
   elementStyles?: Record<
     string,

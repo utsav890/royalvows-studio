@@ -45,15 +45,16 @@ import {
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
 import { useToast } from '@/components/Toast';
-import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, DEFAULT_SECTIONS } from '@/website/defaults';
+import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, DEFAULT_SECTIONS, DEFAULT_ANIMATION_STUDIO_CONFIG } from '@/website/defaults';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import { getAllLayoutVariants } from '@/website/templates/layoutRegistry';
-import { Check, Clapperboard } from 'lucide-react';
+import { Check, Clapperboard, Wand2 } from 'lucide-react';
 import { StudioElementsDrawer } from '@/components/studio/StudioElementsDrawer';
 import { StudioBackgroundsDrawer } from '@/components/studio/StudioBackgroundsDrawer';
 import { CanvaFloatingToolbar } from '@/components/studio/CanvaFloatingToolbar';
 import { CinematicReelModal } from '@/components/studio/CinematicReelModal';
+import { AnimationStudioModal } from '@/components/studio/AnimationStudioModal';
 import {
   validateProjectForExport,
   generateStandaloneHtml,
@@ -66,6 +67,8 @@ import type {
   WebsiteContentConfig,
   WebsiteSectionId,
   WebsiteSectionMeta,
+  AnimationSettings,
+  AnimationStudioConfig,
 } from '@/types';
 
 type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'elements' | 'backgrounds' | 'theme' | 'animations' | 'music' | 'templates';
@@ -151,8 +154,10 @@ export function WebsiteStudioPage() {
   const [publishedLink, setPublishedLink] = useState<string | null>(null);
   const [showExportModal, setShowExportModal] = useState(searchParams.get('export') === '1');
   const [showReelModal, setShowReelModal] = useState(false);
+  const [showAnimationStudio, setShowAnimationStudio] = useState(false);
   const [hostedUrl, setHostedUrl] = useState('');
   const [useRootUrl, setUseRootUrl] = useState(true);
+  const previewRootRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isTestingAudio, setIsTestingAudio] = useState(false);
   const [veilReplayKey, setVeilReplayKey] = useState(0);
@@ -339,6 +344,43 @@ export function WebsiteStudioPage() {
       `Date: ${draft.project.wedding_date || 'TBD'}\nVenue: ${draft.project.venue_name || 'TBD'}` +
       (hostedUrl.trim() ? `\nOpen Invitation: ${hostedUrl.trim()}` : '');
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleAnimationStudioApply = (animations: AnimationSettings, studioConfig: AnimationStudioConfig) => {
+    if (!draft) return;
+    commitChange((s) => ({
+      ...s,
+      content: {
+        ...s.content,
+        animations,
+        animationStudio: studioConfig,
+      },
+    }));
+    triggerAnimPreview('hero', 'heroEntrance');
+  };
+
+  const handleAnimationStudioPreview = () => {
+    triggerAnimPreview('hero', 'heroEntrance');
+  };
+
+  const handleAnimationStudioReplay = () => {
+    triggerAnimPreview('hero', 'heroEntrance');
+  };
+
+  const handleAnimationStudioReset = () => {
+    if (!draft) return;
+    commitChange((s) => ({
+      ...s,
+      content: {
+        ...s.content,
+        animations: DEFAULT_ANIMATIONS,
+        animationStudio: {
+          ...DEFAULT_ANIMATION_STUDIO_CONFIG,
+          enabled: false,
+        },
+      },
+    }));
+    triggerAnimPreview('hero', 'heroEntrance');
   };
 
   const updateSelectedSectionMeta = (patch: Partial<WebsiteSectionMeta>) => {
@@ -538,6 +580,15 @@ export function WebsiteStudioPage() {
           >
             <Clapperboard className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Convert to Reel</span>
+          </button>
+          <button
+            onClick={() => setShowAnimationStudio(true)}
+            className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-antique-gold-500 via-amber-600 to-yellow-700 text-burgundy-950 shadow-sm hover:opacity-95 transition-opacity border border-antique-gold-300"
+            title="Open Animation Studio — Auto-animate your invitation"
+          >
+            <Wand2 className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Animate</span>
           </button>
           <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-3 text-xs" title="Open standalone preview">
             <Eye className="w-3.5 h-3.5" />
@@ -3041,6 +3092,20 @@ export function WebsiteStudioPage() {
           triggerAnimPreview('hero', 'heroEntrance');
           success('Reel animations applied!', 'Your invitation now has full cinematic Reel animations. Click Save or Export.');
         }}
+      />
+
+      <AnimationStudioModal
+        open={showAnimationStudio}
+        onClose={() => setShowAnimationStudio(false)}
+        project={project}
+        theme={theme}
+        content={content}
+        selectedSection={selectedSection}
+        onApplyAnimations={handleAnimationStudioApply}
+        onPreviewAnimation={handleAnimationStudioPreview}
+        onReplayAnimation={handleAnimationStudioReplay}
+        onResetAnimations={handleAnimationStudioReset}
+        previewRootRef={previewRootRef}
       />
     </div>
   );

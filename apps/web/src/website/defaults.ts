@@ -5,6 +5,10 @@ import type {
   WebsiteContentConfig,
   WebsiteSectionMeta,
   AnimationSettings,
+  AnimationStudioConfig,
+  AnimationPresetId,
+  AnimationIntensity,
+  AnimationSpeed,
 } from '@/types';
 
 export const DEFAULT_ANIMATIONS: AnimationSettings = {
@@ -27,6 +31,86 @@ export const UDAIPUR_DEFAULT_ANIMATIONS: AnimationSettings = {
   cardAccentEffect: 'gold-shimmer',
   ambientParticles: 'gold-sparkles',
   countdownTick: 'flip-digit',
+};
+
+export const DEFAULT_ANIMATION_STUDIO_CONFIG: AnimationStudioConfig = {
+  enabled: false,
+  preset: 'royal-cinematic',
+  intensity: 'balanced',
+  speed: 'normal',
+  scope: 'all',
+  sectionAnimations: {},
+  reducedMotion: false,
+};
+
+export const ANIMATION_PRESET_ANIMATIONS: Record<AnimationPresetId, AnimationSettings> = {
+  'royal-cinematic': {
+    openingGate: 'royal-doors',
+    heroEntrance: 'majestic-bloom',
+    cardRevealStyle: '3d-flip',
+    scrollEntrance: 'fade-up',
+    cardAccentEffect: 'gold-shimmer',
+    ambientParticles: 'gold-sparkles',
+    countdownTick: 'flip-digit',
+    sectionTransition: 'royal-curtain',
+    backgroundAmbience: 'starfield-sky',
+  },
+  'traditional-grace': {
+    openingGate: 'marigold-arch',
+    heroEntrance: 'arch-rise',
+    cardRevealStyle: 'curtain-split',
+    scrollEntrance: 'stagger-rise',
+    cardAccentEffect: 'lift-glow',
+    ambientParticles: 'marigold-petals',
+    countdownTick: 'flip-digit',
+    sectionTransition: 'marigold-wipe',
+    backgroundAmbience: 'marigold-aura',
+  },
+  'floral-romance': {
+    openingGate: 'pull-pearls',
+    heroEntrance: 'royal-glide',
+    cardRevealStyle: 'wax-seal-pop',
+    scrollEntrance: 'zoom-soft',
+    cardAccentEffect: 'velvet-tilt',
+    ambientParticles: 'rose-petals',
+    countdownTick: 'pulse-glow',
+    sectionTransition: 'peacock-fan',
+    backgroundAmbience: 'subtle-glow',
+  },
+  'minimal-elegant': {
+    openingGate: 'skip',
+    heroEntrance: 'none',
+    cardRevealStyle: 'fade-reveal',
+    scrollEntrance: 'fade-up',
+    cardAccentEffect: 'none',
+    ambientParticles: 'off',
+    countdownTick: 'static',
+    sectionTransition: 'none',
+    backgroundAmbience: 'none',
+  },
+  'golden-celebration': {
+    openingGate: 'lotus-bloom',
+    heroEntrance: 'mandala-unfold',
+    cardRevealStyle: 'lotus-bloom-reveal',
+    scrollEntrance: 'blur-reveal',
+    cardAccentEffect: 'royal-border-pulse',
+    ambientParticles: 'diya-lights',
+    countdownTick: 'flip-digit',
+    sectionTransition: 'lotus-bloom-transition',
+    backgroundAmbience: 'palace-lanterns',
+  },
+};
+
+export const INTENSITY_MODIFIERS: Record<AnimationIntensity, { duration: number; stagger: number; particleMultiplier: number }> = {
+  subtle: { duration: 0.7, stagger: 0.6, particleMultiplier: 0.5 },
+  balanced: { duration: 1.0, stagger: 1.0, particleMultiplier: 1.0 },
+  cinematic: { duration: 1.3, stagger: 1.4, particleMultiplier: 1.5 },
+};
+
+export const SPEED_MODIFIERS: Record<AnimationSpeed, { duration: number; delay: number }> = {
+  slow: { duration: 1.5, delay: 1.5 },
+  normal: { duration: 1.0, delay: 1.0 },
+  fast: { duration: 0.7, delay: 0.7 },
 };
 
 export const THEME_PRESETS: Record<string, WebsiteThemeConfig> = {
