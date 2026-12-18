@@ -27,7 +27,7 @@ const SAMPLE_PROJECT: Project = {
   updated_at: new Date().toISOString(),
 };
 
-const CATEGORIES = ['All', 'Featured', 'Royal', 'Floral', 'Minimal', 'Traditional', 'Regional'];
+const CATEGORIES = ['All', 'Storybook', 'Featured', 'Royal', 'Floral', 'Minimal', 'Traditional', 'Regional'];
 
 export function TemplateGalleryPage() {
   const navigate = useNavigate();
@@ -62,6 +62,7 @@ export function TemplateGalleryPage() {
   };
 
   const getTemplateCategory = (t: Template & { category?: string; featured?: boolean }) => {
+    if (TEMPLATE_REGISTRY[t.id]?.category) return TEMPLATE_REGISTRY[t.id].category;
     if (t.category) return t.category;
     if (['kanjeevaram-temple', 'kerala-kasavu', 'punjabi-phulkari', 'rajasthani-pichwai', 'bengali-alpona', 'udaipur-blue-city'].includes(t.id)) {
       return 'Regional';
