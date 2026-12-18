@@ -67,6 +67,7 @@ export function generateStandaloneHtml(
 
   const initials = `${bride.charAt(0).toUpperCase()} &amp; ${groom.charAt(0).toUpperCase()}`;
   const anim = {
+    heroEntrance: content.animations?.heroEntrance || 'majestic-bloom',
     cardRevealStyle: content.animations?.cardRevealStyle || 'fade-reveal',
     scrollEntrance: content.animations?.scrollEntrance || 'fade-up',
     cardAccentEffect: content.animations?.cardAccentEffect || 'none',
@@ -80,11 +81,17 @@ export function generateStandaloneHtml(
       ? ['#f58220', '#fbbf24', '#ea580c']
       : anim.ambientParticles === 'rose-petals'
         ? ['#e11d48', '#fb7185', '#fda4af']
-        : ['#C5A059', '#E8CFA0', '#D4AF37'];
+        : anim.ambientParticles === 'jasmine-blossoms'
+          ? ['#FAF6EE', '#FEF3C7', '#E2E8F0']
+          : anim.ambientParticles === 'royal-confetti'
+            ? ['#286fd1', '#f58220', '#d4af37']
+            : ['#C5A059', '#E8CFA0', '#D4AF37'];
   const particleShape =
     anim.ambientParticles === 'gold-sparkles'
       ? 'width:8px;height:8px;border-radius:9999px;box-shadow:0 0 8px currentColor'
-      : 'width:10px;height:14px;border-radius:60% 40% 70% 30%';
+      : anim.ambientParticles === 'royal-confetti'
+        ? 'width:8px;height:12px;border-radius:2px'
+        : 'width:10px;height:14px;border-radius:60% 40% 70% 30%';
   const petalsHtml =
     content.enableFloatingPetals !== false && anim.ambientParticles !== 'off'
       ? `<div class="rv-petals" aria-hidden="true">
@@ -423,18 +430,36 @@ export function generateStandaloneHtml(
     [data-rv-card-reveal="curtain-split"] .rv-card-veil--lifted { transform: none; clip-path: inset(0 50% 0 50%); opacity: 0; }
     [data-rv-card-reveal="wax-seal-pop"] .rv-card-veil { transition: transform 0.58s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease, filter 0.45s ease; }
     [data-rv-card-reveal="wax-seal-pop"] .rv-card-veil--lifted { transform: scale(1.18); filter: blur(4px); opacity: 0; }
-    .rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--rv-delay, 0ms); }
+    [data-rv-card-reveal="royal-scroll-unroll"] .rv-card-veil { transform-origin: top center; transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease; }
+    [data-rv-card-reveal="royal-scroll-unroll"] .rv-card-veil--lifted { transform: scaleY(0); opacity: 0; }
+    [data-rv-card-reveal="velvet-slide-left"] .rv-card-veil { transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; }
+    [data-rv-card-reveal="velvet-slide-left"] .rv-card-veil--lifted { transform: translateX(-108%); opacity: 0; }
+    @keyframes rvHeroBloom { 0% { opacity: 0; transform: scale(0.92); filter: blur(4px); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+    @keyframes rvHeroRise { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes rvHeroGlide { 0% { opacity: 0; transform: translateY(16px) scale(0.97); } 60% { opacity: 1; transform: translateY(-4px) scale(1.01); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    [data-rv-hero="majestic-bloom"] .rv-arch { animation: rvHeroBloom 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    [data-rv-hero="arch-rise"] .rv-arch { animation: rvHeroRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    [data-rv-hero="royal-glide"] .rv-arch { animation: rvHeroGlide 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .rv-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease; transition-delay: var(--rv-delay, 0ms); }
     [data-rv-scroll="none"] .rv-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     [data-rv-scroll="zoom-soft"] .rv-reveal { transform: scale(0.94); }
+    [data-rv-scroll="stagger-rise"] .rv-reveal { transform: translateY(34px) scale(0.97); }
+    [data-rv-scroll="blur-reveal"] .rv-reveal { transform: translateY(14px); filter: blur(8px); }
     [data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(odd) { transform: translateX(-28px); }
     [data-rv-scroll="alternating-slide"] .rv-reveal:nth-of-type(even) { transform: translateX(28px); }
-    .rv-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0) scale(1) !important; }
+    .rv-reveal.is-visible { opacity: 1; filter: blur(0); transform: translate3d(0,0,0) scale(1) !important; }
     [data-rv-accent="gold-shimmer"] .rv-event-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, transparent 22%, rgba(212,175,55,0.28) 50%, transparent 78%); transform: translateX(-120%); transition: transform 0.9s ease; z-index: 4; }
     [data-rv-accent="gold-shimmer"] .rv-event-card:hover::after { transform: translateX(120%); }
     [data-rv-accent="lift-glow"] .rv-event-card { transition: transform 0.35s ease, box-shadow 0.35s ease; }
     [data-rv-accent="lift-glow"] .rv-event-card:hover { transform: translateY(-6px); box-shadow: 0 18px 36px -10px rgba(212,175,55,0.42), 0 0 0 1px rgba(212,175,55,0.45); }
+    @keyframes rvBorderPulse { 0%, 100% { box-shadow: 0 4px 16px rgba(212,175,55,0.16); } 50% { box-shadow: 0 8px 28px rgba(212,175,55,0.45), 0 0 0 2px rgba(212,175,55,0.35); } }
+    [data-rv-accent="royal-border-pulse"] .rv-event-card { animation: rvBorderPulse 3.2s ease-in-out infinite; }
+    [data-rv-accent="velvet-tilt"] .rv-event-card { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease; }
+    [data-rv-accent="velvet-tilt"] .rv-event-card:hover { transform: perspective(700px) rotateX(3deg) rotateY(-3deg) translateY(-4px); box-shadow: 0 20px 34px -12px rgba(15,28,48,0.25); }
     @keyframes rvFlipDigit { 0% { transform: perspective(360px) rotateX(-75deg); opacity: 0.45; } 100% { transform: perspective(360px) rotateX(0deg); opacity: 1; } }
+    @keyframes rvPulseGlow { 0% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.08); text-shadow: 0 0 14px rgba(212,175,55,0.75); } 100% { transform: scale(1); text-shadow: none; } }
     [data-rv-countdown="flip-digit"] .rv-cd-flip { display: inline-block; animation: rvFlipDigit 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-rv-countdown="pulse-glow"] .rv-cd-flip { display: inline-block; animation: rvPulseGlow 0.55s ease; }
     .rv-ribbon-divider { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
     .rv-ribbon-tab { width: 12px; height: 26px; background: linear-gradient(90deg, #0A3540, #0F4C5C, #0A3540); border-left: 1px solid #C5A059; border-right: 1px solid #C5A059; }
     .rv-ribbon-seal { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E8CFA0, #C5A059 75%); border: 1.5px solid #FBF7F0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #0A3540; margin: -6px 0; z-index: 2; }
@@ -466,7 +491,7 @@ export function generateStandaloneHtml(
     }
   </style>
 </head>
-<body data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}">
+<body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}">
   ${veilIntroHtml}
   ${content.musicUrl ? `<audio id="rv-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
   ${renderedSections}
@@ -535,7 +560,8 @@ export function generateStandaloneHtml(
       if (!el) return;
       var target = new Date(el.getAttribute('data-target')).getTime();
       var pad = function(n){ return String(Math.max(0, n)).padStart(2, '0'); };
-      var flipMode = document.body.getAttribute('data-rv-countdown') === 'flip-digit';
+      var cdMode = document.body.getAttribute('data-rv-countdown');
+      var flipMode = cdMode === 'flip-digit' || cdMode === 'pulse-glow';
       function setVal(id, next){
         var node = document.getElementById(id);
         if (!node || node.textContent === next) return;

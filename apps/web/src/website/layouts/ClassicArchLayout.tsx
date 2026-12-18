@@ -104,7 +104,7 @@ export function ClassicArchLayout({
               enabled={content.enableFloatingPetals !== false}
               variant={content.animations?.ambientParticles || 'gold-sparkles'}
             />
-            <div className="relative z-10 max-w-lg w-full px-5 sm:px-8 py-10 sm:py-12 rounded-t-[240px] rounded-b-2xl border-2 shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.22)' }}>
+            <div className="rv-hero-card relative z-10 max-w-lg w-full px-5 sm:px-8 py-10 sm:py-12 rounded-t-[240px] rounded-b-2xl border-2 shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.22)' }}>
               <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] mb-3 opacity-90 max-w-[82%] mx-auto">{content.announcement}</p>
               <h1 className="font-semibold leading-tight" style={{ ...headingStyle, color: '#FBF7F0', fontSize: 'clamp(2rem, 8vw, 3.25rem)', overflowWrap: 'anywhere' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
               {renderDivider(theme, 'diamond')}

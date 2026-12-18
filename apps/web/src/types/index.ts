@@ -65,13 +65,38 @@ export interface WebsiteSectionMeta {
   padding?: 'compact' | 'comfortable' | 'spacious';
 }
 
-export type CardRevealStyle = 'fade-reveal' | '3d-flip' | 'curtain-split' | 'wax-seal-pop';
-export type ScrollEntranceStyle = 'none' | 'fade-up' | 'zoom-soft' | 'alternating-slide';
-export type CardAccentEffect = 'none' | 'gold-shimmer' | 'lift-glow';
-export type AmbientParticlesStyle = 'off' | 'gold-sparkles' | 'marigold-petals' | 'rose-petals';
-export type CountdownTickStyle = 'static' | 'flip-digit';
+export type HeroEntranceStyle = 'none' | 'majestic-bloom' | 'arch-rise' | 'royal-glide';
+export type CardRevealStyle =
+  | 'fade-reveal'
+  | '3d-flip'
+  | 'curtain-split'
+  | 'wax-seal-pop'
+  | 'royal-scroll-unroll'
+  | 'velvet-slide-left';
+export type ScrollEntranceStyle =
+  | 'none'
+  | 'fade-up'
+  | 'zoom-soft'
+  | 'alternating-slide'
+  | 'stagger-rise'
+  | 'blur-reveal';
+export type CardAccentEffect =
+  | 'none'
+  | 'gold-shimmer'
+  | 'lift-glow'
+  | 'royal-border-pulse'
+  | 'velvet-tilt';
+export type AmbientParticlesStyle =
+  | 'off'
+  | 'gold-sparkles'
+  | 'marigold-petals'
+  | 'rose-petals'
+  | 'jasmine-blossoms'
+  | 'royal-confetti';
+export type CountdownTickStyle = 'static' | 'flip-digit' | 'pulse-glow';
 
 export interface AnimationSettings {
+  heroEntrance?: HeroEntranceStyle;
   cardRevealStyle: CardRevealStyle;
   scrollEntrance: ScrollEntranceStyle;
   cardAccentEffect: CardAccentEffect;

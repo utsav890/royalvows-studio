@@ -709,7 +709,7 @@ export function UdaipurBlueCityLayout({
                 className="py-3 rounded-xl border"
                 style={{ backgroundColor: '#ffffff', borderColor: '#d4af37' }}
               >
-                <span className="block text-2xl font-semibold italic" style={{ ...headingFont, color: '#286fd1' }}>
+                <span key={item.v} className="rv-cd-flip block text-2xl font-semibold italic" style={{ ...headingFont, color: '#286fd1' }}>
                   {item.v}
                 </span>
                 <span className="text-[10px] uppercase tracking-widest text-[#0f1c30]/65">{item.l}</span>

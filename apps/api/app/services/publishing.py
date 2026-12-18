@@ -215,6 +215,7 @@ class StaticExportService:
         groom_img = _extract_image("groom", content.get("groomPhotoUrl"))
         blessing_img = _extract_image("blessing", content.get("blessingImageUrl"))
         anim = content.get("animations") or {}
+        hero_entrance = str(anim.get("heroEntrance") or "majestic-bloom")
         card_reveal = str(anim.get("cardRevealStyle") or "fade-reveal")
         scroll_entrance = str(anim.get("scrollEntrance") or "fade-up")
         card_accent = str(anim.get("cardAccentEffect") or "none")
@@ -339,7 +340,7 @@ body {{ font-family: var(--font-body); background: var(--bg); color: var(--text)
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Serif+Bengali:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   {style_link}
 </head>
-<body data-rv-card-reveal="{html.escape(card_reveal)}" data-rv-scroll="{html.escape(scroll_entrance)}" data-rv-accent="{html.escape(card_accent)}" data-rv-countdown="{html.escape(countdown_tick)}">
+<body data-rv-hero="{html.escape(hero_entrance)}" data-rv-card-reveal="{html.escape(card_reveal)}" data-rv-scroll="{html.escape(scroll_entrance)}" data-rv-accent="{html.escape(card_accent)}" data-rv-countdown="{html.escape(countdown_tick)}">
   <section class="rv-hero">
     <div class="rv-arch">
       <p style="font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:12px">{html.escape(content.get('announcement') or 'Together with their families')}</p>
@@ -654,7 +655,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--cream); 
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Rozha+One&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   {style_link}
 </head>
-<body data-rv-card-reveal="{html.escape(card_reveal)}" data-rv-scroll="{html.escape(scroll_entrance)}" data-rv-accent="{html.escape(card_accent)}" data-rv-countdown="{html.escape(countdown_tick)}">
+<body data-rv-hero="{html.escape(hero_entrance)}" data-rv-card-reveal="{html.escape(card_reveal)}" data-rv-scroll="{html.escape(scroll_entrance)}" data-rv-accent="{html.escape(card_accent)}" data-rv-countdown="{html.escape(countdown_tick)}">
   {f'<audio id="ud-audio" src="{html.escape(str(music_url))}" loop preload="none"></audio>' if music_url else ''}
   <section class="ud-hero" id="rv-sec-hero">
     <p class="ud-hindi">{html.escape(content.get('hindiBlessing') or 'ॐ श्री गणेशाय नमः')}</p>

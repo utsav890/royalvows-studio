@@ -72,7 +72,7 @@ export function RoyalFramedLayout({
         const heroBg = customBg || `radial-gradient(circle at top, ${theme.primaryColor}, #0A3540)`;
         return (
           <section key="hero" {...clickProps} className={`relative min-h-[580px] flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.accentColor }}>
-            <div className="max-w-lg w-full px-8 py-12 rounded-full border-4 border-double shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.25)' }}>
+            <div className="rv-hero-card max-w-lg w-full px-8 py-12 rounded-full border-4 border-double shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.25)' }}>
               <p className="font-hindi text-xl mb-2" style={{ color: theme.secondaryColor }}>ॐ शुभ विवाह</p>
               <p className="text-xs uppercase tracking-[0.2em] mb-3 opacity-90">{content.announcement}</p>
               <h1 className="text-4xl sm:text-5xl font-semibold leading-tight mb-2" style={{ ...headingStyle, color: '#FBF7F0' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>

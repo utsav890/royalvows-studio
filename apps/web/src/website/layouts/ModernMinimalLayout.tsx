@@ -83,7 +83,7 @@ export function ModernMinimalLayout({
       case 'blessings':
         return (
           <section key="blessings" {...clickProps} className={`${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
-            <div className="max-w-2xl mx-auto">
+            <div className="rv-hero-card max-w-2xl mx-auto">
               {content.blessingImageUrl ? (
                 <img src={content.blessingImageUrl} alt="Blessings" className="w-16 h-16 rounded-full object-cover mx-auto mb-4" />
               ) : (

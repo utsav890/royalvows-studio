@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
-import { Crown, Eye, Search, Sparkles, Monitor, Smartphone, X, Globe, Clapperboard } from 'lucide-react';
+import { Crown, Eye, Search, Sparkles, Monitor, Smartphone, X, Globe, Clapperboard, Loader2 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { buildInitialWebsiteState, THEME_PRESETS } from '@/website/defaults';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
+import { useToast } from '@/components/Toast';
 import type { Template, Project } from '@/types';
 
 const SAMPLE_PROJECT: Project = {
@@ -30,6 +31,7 @@ const CATEGORIES = ['All', 'Featured', 'Royal', 'Floral', 'Minimal', 'Traditiona
 
 export function TemplateGalleryPage() {
   const navigate = useNavigate();
+  const { error: toastError } = useToast();
   const { data: templates, isLoading, error } = useQuery({
     queryKey: ['templates'],
     queryFn: () => api.getTemplates(),
@@ -39,6 +41,25 @@ export function TemplateGalleryPage() {
   const [category, setCategory] = useState('All');
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [openingInStudio, setOpeningInStudio] = useState<string | null>(null);
+
+  const openInStudio = async (templateId: string) => {
+    setOpeningInStudio(templateId);
+    try {
+      const project = await api.createProject({
+        title: 'New Invitation',
+        template_id: templateId,
+        language: 'bilingual',
+        project_type: 'website',
+      });
+      navigate(`/projects/${project.id}/studio`);
+    } catch (err) {
+      console.error('Failed to create project:', err);
+      toastError('Failed to open in Studio', 'Please try again');
+    } finally {
+      setOpeningInStudio(null);
+    }
+  };
 
   const getTemplateCategory = (t: Template & { category?: string; featured?: boolean }) => {
     if (t.category) return t.category;
@@ -172,6 +193,7 @@ export function TemplateGalleryPage() {
                 key={`feat-${template.id}`}
                 template={template}
                 onPreview={() => setPreviewTemplate(template)}
+                onOpenInStudio={openInStudio}
               />
             ))}
           </div>
@@ -189,6 +211,7 @@ export function TemplateGalleryPage() {
               key={template.id}
               template={template}
               onPreview={() => setPreviewTemplate(template)}
+              onOpenInStudio={openInStudio}
             />
           ))}
         </div>
@@ -221,11 +244,21 @@ export function TemplateGalleryPage() {
               </div>
               <div className="flex gap-2">
                 <button
-                  onClick={() => navigate(`/projects/new?template=${previewTemplate.id}&type=website`)}
+                  onClick={() => openInStudio(previewTemplate.id)}
+                  disabled={openingInStudio === previewTemplate.id}
                   className="btn-primary py-2 px-4 text-xs flex items-center gap-1"
                 >
-                  <Globe className="w-3.5 h-3.5" />
-                  Open in Studio
+                  {openingInStudio === previewTemplate.id ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                      Opening...
+                    </>
+                  ) : (
+                    <>
+                      <Globe className="w-3.5 h-3.5" />
+                      Open in Studio
+                    </>
+                  )}
                 </button>
                 <button
                   onClick={() => navigate(`/projects/new?template=${previewTemplate.id}&type=video`)}
@@ -264,9 +297,11 @@ export function TemplateGalleryPage() {
 function TemplateCard({
   template,
   onPreview,
+  onOpenInStudio,
 }: {
   template: Template;
   onPreview: () => void;
+  onOpenInStudio: (templateId: string) => void;
 }) {
   const primary = template.color_config?.primary || '#0F4C5C';
   const secondary = template.color_config?.secondary || '#C5A059';
@@ -314,13 +349,13 @@ function TemplateCard({
             <Eye className="w-3.5 h-3.5" />
             Preview
           </button>
-          <NavLink
-            to={`/projects/new?template=${template.id}&type=website`}
+          <button
+            onClick={() => onOpenInStudio(template.id)}
             className="btn-primary py-2 px-3 text-xs text-center"
           >
             <Globe className="w-3.5 h-3.5 mr-1" />
             Open in Studio
-          </NavLink>
+          </button>
         </div>
         <div className="grid grid-cols-2 gap-2 pt-1">
           <NavLink

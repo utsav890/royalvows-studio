@@ -8,6 +8,7 @@ import type {
 } from '@/types';
 
 export const DEFAULT_ANIMATIONS: AnimationSettings = {
+  heroEntrance: 'majestic-bloom',
   cardRevealStyle: 'fade-reveal',
   scrollEntrance: 'fade-up',
   cardAccentEffect: 'none',

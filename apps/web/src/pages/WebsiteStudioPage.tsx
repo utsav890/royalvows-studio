@@ -1243,6 +1243,34 @@ export function WebsiteStudioPage() {
 
                     <div>
                       <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                        Hero Entrance
+                      </label>
+                      <select
+                        className="input-field py-1.5 text-xs"
+                        value={content.animations?.heroEntrance || 'majestic-bloom'}
+                        onChange={(e) =>
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              animations: {
+                                ...DEFAULT_ANIMATIONS,
+                                ...(s.content.animations || {}),
+                                heroEntrance: e.target.value as any,
+                              },
+                            },
+                          }))
+                        }
+                      >
+                        <option value="none">None</option>
+                        <option value="majestic-bloom">Majestic Bloom</option>
+                        <option value="arch-rise">Arch Rise</option>
+                        <option value="royal-glide">Royal Glide</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
                         Card Reveal Style
                       </label>
                       <select
@@ -1266,6 +1294,8 @@ export function WebsiteStudioPage() {
                         <option value="3d-flip">3D Flip</option>
                         <option value="curtain-split">Curtain Split</option>
                         <option value="wax-seal-pop">Wax Seal Pop</option>
+                        <option value="royal-scroll-unroll">Royal Scroll Unroll</option>
+                        <option value="velvet-slide-left">Velvet Slide Left</option>
                       </select>
                     </div>
 
@@ -1294,6 +1324,8 @@ export function WebsiteStudioPage() {
                         <option value="fade-up">Fade Up</option>
                         <option value="zoom-soft">Zoom Soft</option>
                         <option value="alternating-slide">Alternating Slide</option>
+                        <option value="stagger-rise">Stagger Rise</option>
+                        <option value="blur-reveal">Cinematic Blur Reveal</option>
                       </select>
                     </div>
 
@@ -1321,6 +1353,8 @@ export function WebsiteStudioPage() {
                         <option value="none">None</option>
                         <option value="gold-shimmer">Gold Foil Shimmer</option>
                         <option value="lift-glow">Subtle Lift &amp; Glow</option>
+                        <option value="royal-border-pulse">Royal Border Pulse</option>
+                        <option value="velvet-tilt">Velvet 3D Tilt</option>
                       </select>
                     </div>
 
@@ -1351,6 +1385,8 @@ export function WebsiteStudioPage() {
                         <option value="gold-sparkles">Gold Sparkles</option>
                         <option value="marigold-petals">Marigold Petals</option>
                         <option value="rose-petals">Rose Petals</option>
+                        <option value="jasmine-blossoms">Jasmine Blossoms</option>
+                        <option value="royal-confetti">Royal Celebration Confetti</option>
                       </select>
                     </div>
 
@@ -1377,6 +1413,7 @@ export function WebsiteStudioPage() {
                       >
                         <option value="static">Static</option>
                         <option value="flip-digit">Flip Digit</option>
+                        <option value="pulse-glow">Gold Pulse Glow</option>
                       </select>
                     </div>
 

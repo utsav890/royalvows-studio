@@ -219,6 +219,7 @@ export function RoyalBurgundyWebsite({
       ref={containerRef}
       data-template={theme.templateId}
       data-layout={theme.layoutVariant}
+      data-rv-hero={content.animations?.heroEntrance || 'majestic-bloom'}
       data-rv-card-reveal={content.animations?.cardRevealStyle || 'fade-reveal'}
       data-rv-scroll={content.animations?.scrollEntrance || 'fade-up'}
       data-rv-accent={content.animations?.cardAccentEffect || 'none'}

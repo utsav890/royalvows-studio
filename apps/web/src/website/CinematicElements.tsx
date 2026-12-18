@@ -229,16 +229,19 @@ export function FloatingPetals({
   variant = 'gold-sparkles',
 }: {
   enabled?: boolean;
-  variant?: 'off' | 'gold-sparkles' | 'marigold-petals' | 'rose-petals';
+  variant?: 'off' | 'gold-sparkles' | 'marigold-petals' | 'rose-petals' | 'jasmine-blossoms' | 'royal-confetti';
 }) {
   if (!enabled || variant === 'off') return null;
   const paletteMap = {
     'gold-sparkles': ['#C5A059', '#E8CFA0', '#D4AF37'],
     'marigold-petals': ['#f58220', '#fbbf24', '#ea580c'],
     'rose-petals': ['#e11d48', '#fb7185', '#fda4af'],
+    'jasmine-blossoms': ['#FAF6EE', '#FEF3C7', '#E2E8F0'],
+    'royal-confetti': ['#286fd1', '#f58220', '#d4af37'],
   };
   const colors = paletteMap[variant] || paletteMap['gold-sparkles'];
   const isSparkle = variant === 'gold-sparkles';
+  const isConfetti = variant === 'royal-confetti';
   const petals = [
     { left: '8%', dur: '6.8s', delay: '0s', color: colors[0] },
     { left: '24%', dur: '8.2s', delay: '1.4s', color: colors[1] },
@@ -251,12 +254,12 @@ export function FloatingPetals({
       {petals.map((p, i) => (
         <span
           key={i}
-          className={`rv-petal absolute top-0 block opacity-0 ${isSparkle ? 'w-2 h-2 rounded-full' : 'w-2.5 h-3.5'}`}
+          className={`rv-petal absolute top-0 block opacity-0 ${isSparkle ? 'w-2 h-2 rounded-full' : isConfetti ? 'w-2 h-3 rounded-sm' : 'w-2.5 h-3.5'}`}
           style={
             {
               left: p.left,
               backgroundColor: p.color,
-              borderRadius: isSparkle ? '9999px' : '60% 40% 70% 30%',
+              borderRadius: isSparkle ? '9999px' : isConfetti ? '2px' : '60% 40% 70% 30%',
               boxShadow: isSparkle ? `0 0 8px ${p.color}` : undefined,
               '--petal-dur': p.dur,
               '--petal-delay': p.delay,
