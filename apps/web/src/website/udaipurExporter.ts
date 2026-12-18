@@ -438,6 +438,7 @@ export function generateUdaipurStandaloneHtml(
       text-align: center;
       overflow-x: clip;
     }
+    .ud-moments .ud-eyebrow { color: var(--cream) !important; }
     .ud-stage {
       position: relative;
       max-width: 780px;
@@ -705,13 +706,13 @@ export function generateUdaipurStandaloneHtml(
 
   ${isSecOn('footer') ? `<footer class="ud-rsvp rv-reveal" id="udaipur-rsvp" data-rv-section="footer">
     <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;color:var(--gold)">${escapeHtml(content.rsvpHeading || 'Kindly RSVP')}</h2>
-    <p style="font-size:0.84rem;color:var(--periwinkle);margin-top:4px">${escapeHtml(content.thankYouMessage)}</p>
+    <p style="font-size:0.84rem;color:var(--cream);margin-top:4px">${escapeHtml(content.thankYouMessage)}</p>
     <form class="ud-rsvp-card" id="ud-rsvp-form">
       <input type="text" id="ud-rsvp-name" placeholder="Your Full Name" required />
       <button type="submit" class="ud-pill ud-pill--fill" style="width:100%">Confirm RSVP</button>
     </form>
     <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:var(--gold);margin-top:26px">${escapeHtml(groom)} &amp; ${escapeHtml(bride)}</p>
-    <p style="font-size:0.75rem;color:var(--periwinkle);opacity:0.8">${escapeHtml(content.brideFamily)} &amp; ${escapeHtml(content.groomFamily)}</p>
+    <p style="font-size:0.75rem;color:var(--gold);opacity:0.9">${escapeHtml(content.brideFamily)} &amp; ${escapeHtml(content.groomFamily)}</p>
   </footer>` : ''}
 
   <button type="button" class="ud-float-left" id="ud-play-btn" aria-label="Play auto-scroll and music">&#9654;</button>

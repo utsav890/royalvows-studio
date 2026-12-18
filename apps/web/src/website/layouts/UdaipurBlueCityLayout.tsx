@@ -311,47 +311,6 @@ export function UdaipurBlueCityLayout({
     </section>
   );
 
-  sectionMap.countdown = (
-    <section
-      key="countdown"
-      data-rv-section="countdown"
-      {...sectionClick('countdown')}
-      className={`px-6 py-16 sm:py-20 text-center rv-reveal ${doubleBorderClass} ${sectionClick('countdown').className || ''}`}
-      style={{
-        background: 'linear-gradient(180deg, #b8cef5 0%, #9bb7e8 100%)',
-        borderColor: '#d4af37',
-      }}
-    >
-      <div className="max-w-xl mx-auto">
-        <p className="text-[11px] uppercase tracking-[0.24em] font-semibold mb-1 text-[#0f1c30]/80">
-          Counting Down
-        </p>
-        <h2 className="text-3xl sm:text-4xl font-semibold italic mb-6" style={{ ...headingFont, color: '#0f1c30' }}>
-          Until We Say I Do
-        </h2>
-        <div className="grid grid-cols-4 gap-2.5 max-w-sm mx-auto">
-          {[
-            { v: timeLeft.days, l: 'Days' },
-            { v: timeLeft.hours, l: 'Hours' },
-            { v: timeLeft.mins, l: 'Mins' },
-            { v: timeLeft.secs, l: 'Secs' },
-          ].map((item) => (
-            <div
-              key={item.l}
-              className="py-3.5 rounded-xl border-2 shadow-sm"
-              style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
-            >
-              <span key={item.v} className="rv-cd-flip block text-2xl font-semibold italic" style={{ ...headingFont, color: '#286fd1' }}>
-                {item.v}
-              </span>
-              <span className="text-[10px] uppercase tracking-widest text-[#0f1c30]/65">{item.l}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-
   sectionMap.family = (
     <section
       key="family"
@@ -368,12 +327,11 @@ export function UdaipurBlueCityLayout({
           Family Invitation
         </h2>
         <p className="text-sm text-[#0f1c30]/80 mb-4">
-          {project.invitation_message || content.closingBlessing}
+          {project.invitation_message || content.closingBlessing || 'Your presence and blessings are the greatest gift we could ask for.'}
         </p>
         <p className="text-xl font-semibold italic" style={{ ...headingFont, color: '#286fd1' }}>
           {content.brideFamily} &amp; {content.groomFamily}
         </p>
-        <p className="text-xs text-[#0f1c30]/65 mt-2">{content.closingBlessing}</p>
       </div>
     </section>
   );
@@ -655,7 +613,7 @@ export function UdaipurBlueCityLayout({
         style={{ backgroundColor: '#0f1c30', color: '#faf6ef', overflowX: 'clip' }}
       >
         <div className="max-w-5xl mx-auto">
-          <p data-rv-drag="moments-subtitle" className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#9bb7e8' }}>
+          <p data-rv-drag="moments-subtitle" className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#FAF5EC' }}>
             {content.momentsSubtitle || 'Captured Forever'}
           </p>
           <h2 data-rv-drag="moments-title" className="text-3xl sm:text-4xl font-semibold italic mb-10" style={{ ...headingFont, color: '#faf6ef' }}>
@@ -820,7 +778,7 @@ export function UdaipurBlueCityLayout({
           <h2 data-rv-drag="rsvp-heading" className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#d4af37' }}>
             {content.rsvpHeading || 'Kindly RSVP'}
           </h2>
-          <p data-rv-drag="rsvp-thankyou" className="text-xs text-[#9bb7e8] mb-6">
+          <p data-rv-drag="rsvp-thankyou" className="text-xs text-[#FAF5EC] mb-6">
             {content.thankYouMessage || 'We cannot wait to celebrate with you in Udaipur.'}
           </p>
 
@@ -886,7 +844,7 @@ export function UdaipurBlueCityLayout({
           <p className="mt-8 text-lg italic" style={{ ...headingFont, color: '#d4af37' }}>
             {groom} &amp; {bride}
           </p>
-          <p className="text-[11px] text-[#9bb7e8]/80 mt-1">
+          <p className="text-[11px] text-[#E8C67A]/90 mt-1">
             {content.brideFamily} &amp; {content.groomFamily}
           </p>
         </div>
