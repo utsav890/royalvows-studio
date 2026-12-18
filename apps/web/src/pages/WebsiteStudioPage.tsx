@@ -1849,8 +1849,60 @@ export function WebsiteStudioPage() {
         <section
           onClick={() => setSelectedSection(null)}
           className={`${mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
-            } flex-1 bg-champagne-100/70 overflow-y-auto p-4 lg:p-6 justify-center items-start`}
+            } flex-1 flex-col bg-champagne-100/70 overflow-y-auto p-4 lg:p-6 items-center`}
         >
+          {activeSectionMeta && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="sticky top-2 z-30 mb-3 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-white/95 backdrop-blur border border-champagne-300 shadow-lg text-xs max-w-full"
+            >
+              <span className="font-semibold text-burgundy-950 truncate max-w-[180px]">
+                Page: {activeSectionMeta.label}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newId = `custom-${Date.now()}`;
+                    commitChange((s) => {
+                      const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+                      const arr = [...s.content.sections];
+                      arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
+                        id: newId,
+                        label: 'New Royal Page',
+                        enabled: true,
+                        subtitle: 'Wedding Details',
+                        body: 'Add your custom invitation message, dress code, or travel notes here.',
+                      });
+                      return { ...s, content: { ...s.content, sections: arr } };
+                    });
+                    setSelectedSection(newId);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-burgundy-950 text-ivory-50 hover:opacity-90"
+                >
+                  <Plus className="w-3 h-3" />
+                  Add Page Below
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    commitChange((s) => ({
+                      ...s,
+                      content: {
+                        ...s.content,
+                        sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
+                      },
+                    }));
+                    setSelectedSection(null);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  Remove Page
+                </button>
+              </div>
+            </div>
+          )}
           <div
             style={{
               transform: `scale(${zoom / 100})`,
@@ -1957,6 +2009,49 @@ export function WebsiteStudioPage() {
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newId = `custom-${Date.now()}`;
+                        commitChange((s) => {
+                          const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+                          const arr = [...s.content.sections];
+                          arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
+                            id: newId,
+                            label: 'New Royal Page',
+                            enabled: true,
+                            subtitle: 'Wedding Details',
+                            body: 'Add your custom invitation message, dress code, or travel notes here.',
+                          });
+                          return { ...s, content: { ...s.content, sections: arr } };
+                        });
+                        setSelectedSection(newId);
+                      }}
+                      className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-burgundy-50 text-burgundy-950 border border-burgundy-200 hover:bg-burgundy-100"
+                    >
+                      <Plus className="w-3 h-3" />
+                      Add Page Below
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
+                          },
+                        }));
+                        setSelectedSection(null);
+                      }}
+                      className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Remove Page
+                    </button>
                   </div>
 
                   {/* Contextual Editable Text for Selected Section */}
