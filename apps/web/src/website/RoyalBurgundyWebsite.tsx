@@ -54,14 +54,19 @@ export function RoyalBurgundyWebsite({
     if (typeof IntersectionObserver === 'undefined') {
       targets.forEach((el) => {
         el.classList.add('is-visible');
-        if (el.classList.contains('rv-card-veil')) el.classList.add('rv-card-veil--lifted');
+        el.setAttribute('data-rv-visible', '1');
+        if (el.classList.contains('rv-card-veil')) {
+          el.classList.add('rv-card-veil--lifted');
+          el.setAttribute('data-rv-lifted', '1');
+        }
       });
       return;
     }
 
     // Reset card veils when cardRevealStyle or veilReplayKey changes so user can preview the selected animation
-    root.querySelectorAll('.rv-card-veil--lifted').forEach((el) => {
+    root.querySelectorAll('.rv-card-veil--lifted, .rv-card-veil[data-rv-lifted="1"]').forEach((el) => {
       el.classList.remove('rv-card-veil--lifted');
+      el.removeAttribute('data-rv-lifted');
     });
 
     const observer = new IntersectionObserver(
@@ -69,8 +74,10 @@ export function RoyalBurgundyWebsite({
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible');
+            entry.target.setAttribute('data-rv-visible', '1');
             if (entry.target.classList.contains('rv-card-veil')) {
               entry.target.classList.add('rv-card-veil--lifted');
+              entry.target.setAttribute('data-rv-lifted', '1');
             }
             observer.unobserve(entry.target);
           }
@@ -119,18 +126,30 @@ export function RoyalBurgundyWebsite({
       return () => window.clearTimeout(tid);
     } else if (animFocus.kind === 'scroll') {
       const els = root.querySelectorAll<HTMLElement>('.rv-reveal');
-      els.forEach((el) => el.classList.remove('is-visible'));
+      els.forEach((el) => {
+        el.classList.remove('is-visible');
+        el.removeAttribute('data-rv-visible');
+      });
       const raf = window.requestAnimationFrame(() => {
         window.setTimeout(() => {
-          els.forEach((el) => el.classList.add('is-visible'));
+          els.forEach((el) => {
+            el.classList.add('is-visible');
+            el.setAttribute('data-rv-visible', '1');
+          });
         }, 60);
       });
       return () => window.cancelAnimationFrame(raf);
     } else if (animFocus.kind === 'card-reveal') {
       const veils = root.querySelectorAll<HTMLElement>('.rv-card-veil');
-      veils.forEach((el) => el.classList.remove('rv-card-veil--lifted'));
+      veils.forEach((el) => {
+        el.classList.remove('rv-card-veil--lifted');
+        el.removeAttribute('data-rv-lifted');
+      });
       const tid = window.setTimeout(() => {
-        veils.forEach((el) => el.classList.add('rv-card-veil--lifted'));
+        veils.forEach((el) => {
+          el.classList.add('rv-card-veil--lifted');
+          el.setAttribute('data-rv-lifted', '1');
+        });
       }, 260);
       return () => window.clearTimeout(tid);
     } else if (animFocus.kind === 'countdown') {

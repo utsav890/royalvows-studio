@@ -1908,7 +1908,7 @@ export function WebsiteStudioPage() {
               transform: `scale(${zoom / 100})`,
               transformOrigin: 'top center',
             }}
-            className={`transition-all duration-300 ${previewMode === 'mobile'
+            className={`shrink-0 transition-all duration-300 ${previewMode === 'mobile'
               ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
               : 'w-full max-w-4xl'
               }`}
