@@ -853,6 +853,8 @@ export function generateUdaipurStandaloneHtml(
         if (s.bgColor) el.style.backgroundColor = s.bgColor;
         if (s.textAlign) el.style.textAlign = s.textAlign;
         if (s.fontSize) el.style.fontSize = s.fontSize + 'px';
+        if (s.fontWeight) el.style.fontWeight = s.fontWeight;
+        if (s.letterSpacing !== undefined) el.style.letterSpacing = s.letterSpacing + 'em';
         if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
         if (s.hidden) el.style.display = 'none';
       });

@@ -217,6 +217,10 @@ export function RoyalBurgundyWebsite({
       else el.style.textAlign = '';
       if (st.fontSize) el.style.fontSize = `${st.fontSize}px`;
       else el.style.fontSize = '';
+      if (st.fontWeight) el.style.fontWeight = st.fontWeight;
+      else el.style.fontWeight = '';
+      if (st.letterSpacing !== undefined) el.style.letterSpacing = `${st.letterSpacing}em`;
+      else el.style.letterSpacing = '';
       if (st.borderRadius !== undefined) el.style.borderRadius = `${st.borderRadius}px`;
       else el.style.borderRadius = '';
 

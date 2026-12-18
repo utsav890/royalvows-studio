@@ -10,6 +10,7 @@ import {
   Plus,
   Trash2,
   RotateCcw,
+  Bold,
 } from 'lucide-react';
 import type { WebsiteSectionMeta } from '@/types';
 
@@ -20,6 +21,8 @@ export interface ElementStylePatch {
   color?: string;
   bgColor?: string;
   fontSize?: number;
+  fontWeight?: 'normal' | 'bold';
+  letterSpacing?: number;
   textAlign?: 'left' | 'center' | 'right';
   borderRadius?: number;
   hidden?: boolean;
@@ -98,6 +101,59 @@ export function CanvaFloatingToolbar({
                 step="0.05"
                 value={elementStyle?.opacity ?? 1}
                 onChange={(e) => onUpdateElementStyle({ opacity: Number(e.target.value) })}
+                className="w-12 accent-blue-600"
+              />
+            </label>
+            <div className="flex items-center rounded-lg border border-champagne-200 overflow-hidden bg-white">
+              <button
+                type="button"
+                title="Decrease font size"
+                onClick={() =>
+                  onUpdateElementStyle({ fontSize: Math.max(10, (elementStyle?.fontSize ?? 16) - 2) })
+                }
+                className="px-1.5 py-1 text-[11px] font-semibold hover:bg-champagne-50"
+              >
+                A-
+              </button>
+              <span className="px-1.5 text-[10px] font-mono text-dark-brown-700 border-x border-champagne-200">
+                {elementStyle?.fontSize ? `${elementStyle.fontSize}px` : 'Auto'}
+              </span>
+              <button
+                type="button"
+                title="Increase font size"
+                onClick={() =>
+                  onUpdateElementStyle({ fontSize: Math.min(72, (elementStyle?.fontSize ?? 18) + 2) })
+                }
+                className="px-1.5 py-1 text-[11px] font-semibold hover:bg-champagne-50"
+              >
+                A+
+              </button>
+            </div>
+            <button
+              type="button"
+              title="Toggle Bold"
+              onClick={() =>
+                onUpdateElementStyle({
+                  fontWeight: elementStyle?.fontWeight === 'bold' ? 'normal' : 'bold',
+                })
+              }
+              className={`p-1.5 rounded-lg border ${
+                elementStyle?.fontWeight === 'bold'
+                  ? 'bg-blue-600 border-blue-600 text-white'
+                  : 'bg-white border-champagne-200 text-dark-brown-700 hover:bg-champagne-50'
+              }`}
+            >
+              <Bold className="w-3.5 h-3.5" />
+            </button>
+            <label className="flex items-center gap-1 text-[11px]" title="Corner Radius">
+              <span>Radius</span>
+              <input
+                type="range"
+                min="0"
+                max="36"
+                step="2"
+                value={elementStyle?.borderRadius ?? 0}
+                onChange={(e) => onUpdateElementStyle({ borderRadius: Number(e.target.value) })}
                 className="w-12 accent-blue-600"
               />
             </label>

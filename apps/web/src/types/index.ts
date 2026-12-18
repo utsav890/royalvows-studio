@@ -276,6 +276,8 @@ export interface WebsiteContentConfig {
       color?: string;
       bgColor?: string;
       fontSize?: number;
+      fontWeight?: 'normal' | 'bold';
+      letterSpacing?: number;
       textAlign?: 'left' | 'center' | 'right';
       borderRadius?: number;
       hidden?: boolean;

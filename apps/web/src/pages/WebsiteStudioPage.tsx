@@ -2557,6 +2557,47 @@ export function WebsiteStudioPage() {
                         </div>
                       </>
                     )}
+                    {selectedSection === 'blessings' && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={content.hindiBlessing}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Blessing Subtitle</label>
+                          <textarea
+                            rows={2}
+                            className="input-field py-1.5 text-xs"
+                            value={content.blessingSubtitle}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
+                          />
+                        </div>
+                        <div className="pt-1 space-y-1">
+                          <label className="block text-[11px] text-dark-brown-700">Blessing Crest / Photo</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="Image URL or upload below"
+                            value={content.blessingImageUrl || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingImageUrl: e.target.value } }))}
+                          />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="block w-full text-[11px] text-champagne-700"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUrl = await optimizeImageToDataUrl(file, 900);
+                              commitChange((s) => ({ ...s, content: { ...s.content, blessingImageUrl: dataUrl } }));
+                            }}
+                          />
+                        </div>
+                      </>
+                    )}
                     {selectedSection === 'moments' && (
                       <>
                         <div>
@@ -2575,10 +2616,73 @@ export function WebsiteStudioPage() {
                             onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsTitle: e.target.value } }))}
                           />
                         </div>
+                        <div className="pt-1 space-y-1">
+                          <label className="block text-[11px] text-dark-brown-700">Featured Couple Photo</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="Couple photo URL or upload below"
+                            value={content.couplePhotoUrl || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, couplePhotoUrl: e.target.value } }))}
+                          />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="block w-full text-[11px] text-champagne-700"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUrl = await optimizeImageToDataUrl(file, 1100);
+                              commitChange((s) => ({ ...s, content: { ...s.content, couplePhotoUrl: dataUrl } }));
+                            }}
+                          />
+                        </div>
+                        {content.moments.length > 0 && (
+                          <div className="pt-1 space-y-1.5">
+                            <label className="block text-[11px] text-dark-brown-700">Polaroid Captions</label>
+                            {content.moments.slice(0, 4).map((m, idx) => (
+                              <input
+                                key={m.id}
+                                className="input-field py-1 text-xs"
+                                placeholder={`Moment ${idx + 1} caption`}
+                                value={m.caption}
+                                onChange={(e) =>
+                                  commitChange((s) => ({
+                                    ...s,
+                                    content: {
+                                      ...s.content,
+                                      moments: s.content.moments.map((item) =>
+                                        item.id === m.id ? { ...item, caption: e.target.value } : item
+                                      ),
+                                    },
+                                  }))
+                                }
+                              />
+                            ))}
+                          </div>
+                        )}
                       </>
                     )}
                     {(selectedSection === 'venue' || selectedSection === 'countdown') && (
                       <>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Wedding Date</label>
+                            <input
+                              type="date"
+                              className="input-field py-1.5 text-xs"
+                              value={project.wedding_date || ''}
+                              onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, wedding_date: e.target.value } }))}
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Wedding Time</label>
+                            <input
+                              className="input-field py-1.5 text-xs"
+                              value={project.wedding_time || ''}
+                              onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, wedding_time: e.target.value } }))}
+                            />
+                          </div>
+                        </div>
                         <div>
                           <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Name</label>
                           <input
@@ -2595,6 +2699,15 @@ export function WebsiteStudioPage() {
                             onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_address: e.target.value } }))}
                           />
                         </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Google Maps URL</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="https://maps.google.com/..."
+                            value={content.mapUrl || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, mapUrl: e.target.value } }))}
+                          />
+                        </div>
                       </>
                     )}
                     {(selectedSection === 'footer' || selectedSection === 'family') && (
@@ -2605,6 +2718,15 @@ export function WebsiteStudioPage() {
                             className="input-field py-1.5 text-xs"
                             value={content.rsvpHeading ?? 'Kindly RSVP'}
                             onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, rsvpHeading: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Closing Blessing</label>
+                          <textarea
+                            rows={2}
+                            className="input-field py-1.5 text-xs"
+                            value={content.closingBlessing}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, closingBlessing: e.target.value } }))}
                           />
                         </div>
                         <div>
@@ -2629,6 +2751,15 @@ export function WebsiteStudioPage() {
                             className="input-field py-1.5 text-xs"
                             value={content.groomFamily}
                             onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomFamily: e.target.value } }))}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">WhatsApp Number</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="+91 98..."
+                            value={content.whatsappNumber || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, whatsappNumber: e.target.value } }))}
                           />
                         </div>
                       </>
@@ -2869,6 +3000,47 @@ export function WebsiteStudioPage() {
                       <option value="DM Sans">DM Sans</option>
                       <option value="Poppins">Poppins</option>
                     </select>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900 block">
+                      Theme Brand Colors
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
+                        <input
+                          type="color"
+                          className="w-full h-8 rounded border cursor-pointer"
+                          value={theme.primaryColor}
+                          onChange={(e) =>
+                            commitChange((s) => ({ ...s, theme: { ...s.theme, primaryColor: e.target.value } }))
+                          }
+                        />
+                        <span>Primary</span>
+                      </label>
+                      <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
+                        <input
+                          type="color"
+                          className="w-full h-8 rounded border cursor-pointer"
+                          value={theme.secondaryColor}
+                          onChange={(e) =>
+                            commitChange((s) => ({ ...s, theme: { ...s.theme, secondaryColor: e.target.value } }))
+                          }
+                        />
+                        <span>Gold Accent</span>
+                      </label>
+                      <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
+                        <input
+                          type="color"
+                          className="w-full h-8 rounded border cursor-pointer"
+                          value={theme.backgroundColor}
+                          onChange={(e) =>
+                            commitChange((s) => ({ ...s, theme: { ...s.theme, backgroundColor: e.target.value } }))
+                          }
+                        />
+                        <span>Canvas</span>
+                      </label>
+                    </div>
                   </div>
 
                   <div>
