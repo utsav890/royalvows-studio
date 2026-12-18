@@ -267,6 +267,78 @@ export interface AnimationStudioConfig {
   scrollRevealStyle?: ScrollEntranceStyle;
 }
 
+export interface ColorRole {
+  name: string;
+  hex: string;
+  usage: 'primary' | 'secondary' | 'accent' | 'background' | 'text' | 'border' | 'highlight' | 'custom';
+}
+
+export interface ColorPalette {
+  id: string;
+  name: string;
+  colors: ColorRole[];
+  isCustom: boolean;
+}
+
+export interface FontPair {
+  id: string;
+  name: string;
+  headingFont: string;
+  bodyFont: string;
+  blessingFont?: string;
+  category: 'royal' | 'modern' | 'traditional' | 'minimal' | 'floral' | 'custom';
+  isCustom: boolean;
+}
+
+export interface TextStylePreset {
+  id: string;
+  name: string;
+  fontSize: number;
+  fontWeight: 'normal' | 'bold' | 'light';
+  letterSpacing: number;
+  lineHeight: number;
+  textTransform: 'none' | 'uppercase' | 'capitalize' | 'lowercase';
+  textColor: string;
+  textShadow: 'none' | 'soft' | 'gold' | 'strong';
+  textGradient?: string;
+  usage: 'heading' | 'body' | 'caption' | 'accent' | 'custom';
+}
+
+export interface MonogramDesign {
+  id: string;
+  brideInitial: string;
+  groomInitial: string;
+  style: 'royal' | 'floral' | 'traditional' | 'minimal' | 'custom';
+  interlocking: boolean;
+  ornamentId?: string;
+  customSvg?: string;
+  color: string;
+  backgroundColor?: string;
+  padding?: number;
+}
+
+export interface BrandDecoration {
+  id: string;
+  name: string;
+  svg: string;
+  category: 'divider' | 'corner' | 'flourish' | 'border' | 'icon' | 'custom';
+  defaultColor: string;
+}
+
+export interface BrandKitConfig {
+  id: string;
+  name: string;
+  colorPalettes: ColorPalette[];
+  activePaletteId: string;
+  fontPairs: FontPair[];
+  activeFontPairId: string;
+  textStyles: TextStylePreset[];
+  decorations: BrandDecoration[];
+  monograms: MonogramDesign[];
+  activeMonogramId?: string;
+  isDefault: boolean;
+}
+
 export interface ElementStyleConfig {
   scale?: number;
   rotate?: number;
@@ -343,6 +415,8 @@ export interface WebsiteContentConfig {
   enableFloatingPetals?: boolean;
   animations?: AnimationSettings;
   animationStudio?: AnimationStudioConfig;
+  brandKit?: BrandKitConfig;
+  activeMonogramId?: string;
   elementPositions?: Record<string, { x: number; y: number }>;
   elementStyles?: Record<string, ElementStyleConfig>;
   canvasElements?: CanvasOverlayElement[];

@@ -9,6 +9,12 @@ import type {
   AnimationPresetId,
   AnimationIntensity,
   AnimationSpeed,
+  BrandKitConfig,
+  ColorPalette,
+  FontPair,
+  TextStylePreset,
+  BrandDecoration,
+  ColorRole,
 } from '@/types';
 
 export const DEFAULT_ANIMATIONS: AnimationSettings = {
