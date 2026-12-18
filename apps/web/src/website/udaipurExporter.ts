@@ -134,18 +134,30 @@ export function generateUdaipurStandaloneHtml(
 
   const customPagesHtml = content.sections
     .filter((s) => s.enabled && String(s.id).startsWith('custom-'))
-    .map(
-      (s, idx) => `
-  <section class="ud-intro rv-reveal" id="rv-sec-${escapeHtml(s.id)}">
-    <div style="max-width:680px;margin:0 auto;padding:32px;border:2px solid var(--gold);border-radius:18px;background:#fff">
-      ${s.subtitle ? `<p class="ud-eyebrow" style="color:var(--royal-blue)">${escapeHtml(s.subtitle)}</p>` : ''}
-      <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;margin-bottom:14px">${escapeHtml(s.label)}</h2>
-      ${resolveAsset(`custom-${idx}`, s.imageUrl) ? `<img src="${escapeHtml(resolveAsset(`custom-${idx}`, s.imageUrl))}" alt="${escapeHtml(s.label)}" style="width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;border:2px solid var(--gold);margin:0 auto 14px;display:block" />` : ''}
-      ${s.body ? `<p style="font-size:0.92rem;opacity:0.82">${escapeHtml(s.body)}</p>` : ''}
-      ${s.ctaLabel && s.ctaUrl ? `<a href="${escapeHtml(s.ctaUrl)}" target="_blank" rel="noopener noreferrer" class="ud-pill ud-pill--fill" style="margin-top:16px">${escapeHtml(s.ctaLabel)}</a>` : ''}
+    .map((s, idx) => {
+      const bgVal = s.background?.trim();
+      const bgCss = bgVal
+        ? bgVal.startsWith('url(')
+          ? `background-image:${bgVal};background-size:cover;background-position:center;`
+          : bgVal.startsWith('/') || bgVal.startsWith('http') || bgVal.startsWith('data:image')
+            ? `background-image:url('${escapeHtml(bgVal)}');background-size:cover;background-position:center;`
+            : `background:${escapeHtml(bgVal)};`
+        : '';
+      const textCss = s.textColor ? `color:${escapeHtml(s.textColor)};` : '';
+      const isDark = s.textColor === '#faf6ef' || s.textColor === '#FAF6EF' || s.textColor === '#f7f4ec';
+      return `
+  <section class="ud-intro rv-reveal" id="rv-sec-${escapeHtml(s.id)}" style="position:relative;${bgCss}${textCss}">
+    ${(s.overlayOpacity ?? 0) > 0 ? `<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(10,14,24,${s.overlayOpacity});pointer-events:none"></div>` : ''}
+    <div style="position:relative;z-index:1;max-width:680px;margin:0 auto;padding:32px;border:2px solid var(--gold);border-radius:18px;background:${isDark ? 'rgba(0,0,0,0.28)' : '#fff'}">
+      ${s.badgeText ? `<span data-rv-drag="${escapeHtml(s.id)}-badge" style="display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;background:rgba(212,175,55,0.2);color:inherit">${escapeHtml(s.badgeText)}</span>` : ''}
+      ${s.subtitle ? `<p data-rv-drag="${escapeHtml(s.id)}-subtitle" class="ud-eyebrow" style="color:${isDark ? '#f7e5b0' : 'var(--royal-blue)'}">${escapeHtml(s.subtitle)}</p>` : ''}
+      <h2 data-rv-drag="${escapeHtml(s.id)}-title" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.1rem;margin-bottom:14px">${escapeHtml(s.label)}</h2>
+      ${resolveAsset(`custom-${idx}`, s.imageUrl) ? `<img data-rv-drag="${escapeHtml(s.id)}-image" src="${escapeHtml(resolveAsset(`custom-${idx}`, s.imageUrl))}" alt="${escapeHtml(s.label)}" style="width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;border:2px solid var(--gold);margin:0 auto 14px;display:block" />` : ''}
+      ${s.body ? `<p data-rv-drag="${escapeHtml(s.id)}-body" style="font-size:0.92rem;opacity:0.88">${escapeHtml(s.body)}</p>` : ''}
+      ${s.ctaLabel && s.ctaUrl ? `<a data-rv-drag="${escapeHtml(s.id)}-cta" href="${escapeHtml(s.ctaUrl)}" target="_blank" rel="noopener noreferrer" class="ud-pill ud-pill--fill" style="margin-top:16px">${escapeHtml(s.ctaLabel)}</a>` : ''}
     </div>
-  </section>`
-    )
+  </section>`;
+    })
     .join('\n');
 
   const isSecOn = (id: string) => {
@@ -833,6 +845,10 @@ export function generateUdaipurStandaloneHtml(
         if (t.length) el.style.transform = t.join(' ');
         if (s.opacity !== undefined) el.style.opacity = String(s.opacity);
         if (s.color) el.style.color = s.color;
+        if (s.bgColor) el.style.backgroundColor = s.bgColor;
+        if (s.textAlign) el.style.textAlign = s.textAlign;
+        if (s.fontSize) el.style.fontSize = s.fontSize + 'px';
+        if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
         if (s.hidden) el.style.display = 'none';
       });
     })();

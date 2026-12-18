@@ -655,6 +655,31 @@ export function FloatingCornerControls({
   );
 }
 
+export function getSectionBackgroundStyle(
+  section: WebsiteSectionMeta,
+  fallbackBg: string
+): React.CSSProperties {
+  const bg = section.background?.trim();
+  if (!bg) return { background: fallbackBg };
+  if (bg.startsWith('url(')) {
+    return {
+      backgroundImage: bg,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    };
+  }
+  if (bg.startsWith('/') || bg.startsWith('http') || bg.startsWith('data:image')) {
+    return {
+      backgroundImage: `url('${bg}')`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    };
+  }
+  return { background: bg };
+}
+
 export function CustomThemeSection({
   section,
   theme,
@@ -677,6 +702,18 @@ export function CustomThemeSection({
         ? 'border-y'
         : '';
   const headingStyle = { fontFamily: `'${theme.headingFont || 'Cormorant Garamond'}', Georgia, serif` };
+  const isUdaipur = theme.templateId === 'udaipur-blue-city';
+  const fallbackBg = isUdaipur ? '#faf6ef' : theme.backgroundColor;
+  const accentPrimary = isUdaipur ? '#286fd1' : theme.primaryColor;
+  const accentBorder = isUdaipur ? '#d4af37' : theme.secondaryColor;
+  const textColor = section.textColor || (isUdaipur ? '#0f1c30' : theme.textColor || '#291711');
+  const bgStyle = getSectionBackgroundStyle(section, fallbackBg);
+  const kind = section.componentKind || 'card';
+  const isDarkBg = Boolean(
+    section.textColor === '#faf6ef' ||
+    section.textColor === '#FAF6EF' ||
+    section.textColor === '#f7f4ec'
+  );
 
   return (
     <section
@@ -686,7 +723,7 @@ export function CustomThemeSection({
         e.stopPropagation();
         onSelect();
       }}
-      className={`rv-reveal ${secPad} ${secBorder} px-6 text-center ${
+      className={`relative rv-reveal ${secPad} ${secBorder} px-6 text-center ${
         onSelect
           ? `cursor-pointer transition-all ${
               isSelected
@@ -696,46 +733,103 @@ export function CustomThemeSection({
           : ''
       }`}
       style={{
-        background: section.background || theme.backgroundColor,
-        color: section.textColor || theme.textColor || '#291711',
-        borderColor: theme.secondaryColor,
+        ...bgStyle,
+        color: textColor,
+        borderColor: accentBorder,
       }}
     >
-      <div
-        className="max-w-2xl mx-auto p-8 rounded-2xl border shadow-sm bg-white/90"
-        style={{ borderColor: theme.secondaryColor }}
-      >
-        {section.subtitle && (
-          <p data-rv-drag={`${section.id}-subtitle`} className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>
-            {section.subtitle}
-          </p>
-        )}
-        <h2 data-rv-drag={`${section.id}-title`} className="text-3xl font-semibold mb-4" style={{ ...headingStyle, color: theme.primaryColor }}>
-          {section.label}
-        </h2>
-        {section.imageUrl && (
-          <img
-            data-rv-drag={`${section.id}-image`}
-            src={section.imageUrl}
-            alt={section.label}
-            className="w-full max-w-md mx-auto h-56 object-cover rounded-xl mb-5 border"
-            style={{ borderColor: theme.secondaryColor }}
-          />
-        )}
-        {section.body && <p data-rv-drag={`${section.id}-body`} className="text-sm leading-relaxed opacity-85 mb-4">{section.body}</p>}
-        {section.ctaLabel && section.ctaUrl && (
-          <a
-            href={section.ctaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full text-sm font-semibold text-white"
-            style={{ backgroundColor: theme.primaryColor }}
+      {(section.overlayOpacity ?? 0) > 0 && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{ backgroundColor: `rgba(10, 14, 24, ${section.overlayOpacity})` }}
+        />
+      )}
+      {kind === 'divider' ? (
+        <div className="relative z-10 max-w-xl mx-auto py-4 space-y-2">
+          <div className="flex items-center justify-center gap-3">
+            <span className="h-px flex-1" style={{ backgroundColor: accentBorder }} />
+            <span data-rv-drag={`${section.id}-subtitle`} className="text-xs uppercase tracking-[0.26em] font-semibold" style={{ color: accentPrimary }}>
+              {section.subtitle || '✦'}
+            </span>
+            <span className="h-px flex-1" style={{ backgroundColor: accentBorder }} />
+          </div>
+          <h2 data-rv-drag={`${section.id}-title`} className="text-2xl font-semibold italic" style={{ ...headingStyle, color: textColor }}>
+            {section.label}
+          </h2>
+          {section.body && (
+            <p data-rv-drag={`${section.id}-body`} className="text-xs opacity-80">
+              {section.body}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div
+          className={`relative z-10 max-w-2xl mx-auto p-8 rounded-2xl border shadow-sm ${
+            kind === 'highlight' || isDarkBg ? 'bg-black/25 backdrop-blur-sm' : 'bg-white/92'
+          } ${kind === 'timeline' ? 'border-l-4 text-left' : ''}`}
+          style={{ borderColor: accentBorder }}
+        >
+          {section.badgeText && (
+            <span
+              data-rv-drag={`${section.id}-badge`}
+              className="inline-block mb-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.22em]"
+              style={{
+                backgroundColor: isDarkBg ? 'rgba(212,175,55,0.22)' : `${accentPrimary}18`,
+                color: isDarkBg ? '#f7e5b0' : accentPrimary,
+              }}
+            >
+              {section.badgeText}
+            </span>
+          )}
+          {section.subtitle && (
+            <p
+              data-rv-drag={`${section.id}-subtitle`}
+              className="text-xs uppercase tracking-[0.22em] font-semibold mb-1"
+              style={{ color: isDarkBg ? '#f7e5b0' : accentPrimary }}
+            >
+              {section.subtitle}
+            </p>
+          )}
+          <h2
+            data-rv-drag={`${section.id}-title`}
+            className={`text-3xl font-semibold mb-4 ${kind === 'quote' ? 'italic' : ''}`}
+            style={{ ...headingStyle, color: isDarkBg ? '#faf6ef' : accentPrimary }}
           >
-            {section.ctaLabel}
-          </a>
-        )}
-      </div>
+            {section.label}
+          </h2>
+          {section.imageUrl && (
+            <img
+              data-rv-drag={`${section.id}-image`}
+              src={section.imageUrl}
+              alt={section.label}
+              className="w-full max-w-md mx-auto h-56 object-cover rounded-xl mb-5 border"
+              style={{ borderColor: accentBorder }}
+            />
+          )}
+          {section.body && (
+            <p
+              data-rv-drag={`${section.id}-body`}
+              className={`leading-relaxed opacity-90 mb-4 ${kind === 'quote' ? 'text-base sm:text-lg italic' : 'text-sm'}`}
+            >
+              {section.body}
+            </p>
+          )}
+          {section.ctaLabel && section.ctaUrl && (
+            <a
+              data-rv-drag={`${section.id}-cta`}
+              href={section.ctaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full text-sm font-semibold text-white shadow-md"
+              style={{ backgroundColor: accentPrimary }}
+            >
+              {section.ctaLabel}
+            </a>
+          )}
+        </div>
+      )}
     </section>
   );
 }

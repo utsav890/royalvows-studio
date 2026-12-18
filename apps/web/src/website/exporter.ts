@@ -300,16 +300,28 @@ export function generateStandaloneHtml(
       }
       if (String(s.id).startsWith('custom-')) {
         const img = resolveAsset(`custom-${s.id}`, s.imageUrl);
+        const bgVal = s.background?.trim();
+        const bgCss = bgVal
+          ? bgVal.startsWith('url(')
+            ? `background-image:${bgVal};background-size:cover;background-position:center;`
+            : bgVal.startsWith('/') || bgVal.startsWith('http') || bgVal.startsWith('data:image')
+              ? `background-image:url('${escapeHtml(bgVal)}');background-size:cover;background-position:center;`
+              : `background:${escapeHtml(bgVal)};`
+          : '';
+        const textCss = s.textColor ? `color:${escapeHtml(s.textColor)};` : '';
+        const isDark = s.textColor === '#faf6ef' || s.textColor === '#FAF6EF' || s.textColor === '#f7f4ec';
         return `
-        <section class="rv-section rv-reveal" id="rv-sec-${escapeHtml(s.id)}">
-          <div class="rv-container">
-            <div class="rv-card-box">
-              ${s.subtitle ? `<span class="rv-eyebrow">${escapeHtml(s.subtitle)}</span>` : ''}
-              <h2 class="rv-heading">${escapeHtml(s.label)}</h2>
+        <section class="rv-section rv-reveal" id="rv-sec-${escapeHtml(s.id)}" style="position:relative;${bgCss}${textCss}">
+          ${(s.overlayOpacity ?? 0) > 0 ? `<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(10,14,24,${s.overlayOpacity});pointer-events:none"></div>` : ''}
+          <div class="rv-container" style="position:relative;z-index:1">
+            <div class="rv-card-box" style="${isDark ? 'background:rgba(0,0,0,0.28);backdrop-filter:blur(6px);' : ''}">
+              ${s.badgeText ? `<span data-rv-drag="${escapeHtml(s.id)}-badge" style="display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;background:rgba(212,175,55,0.2);color:inherit">${escapeHtml(s.badgeText)}</span>` : ''}
+              ${s.subtitle ? `<span data-rv-drag="${escapeHtml(s.id)}-subtitle" class="rv-eyebrow">${escapeHtml(s.subtitle)}</span>` : ''}
+              <h2 data-rv-drag="${escapeHtml(s.id)}-title" class="rv-heading">${escapeHtml(s.label)}</h2>
               <div class="rv-divider"><span></span><i>✦</i><span></span></div>
-              ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(s.label)}" style="width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--secondary);margin:0 auto 14px;display:block" />` : ''}
-              ${s.body ? `<p class="rv-muted">${escapeHtml(s.body)}</p>` : ''}
-              ${s.ctaLabel && s.ctaUrl ? `<a class="rv-btn" href="${escapeHtml(s.ctaUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.ctaLabel)}</a>` : ''}
+              ${img ? `<img data-rv-drag="${escapeHtml(s.id)}-image" src="${escapeHtml(img)}" alt="${escapeHtml(s.label)}" style="width:100%;max-width:420px;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--secondary);margin:0 auto 14px;display:block" />` : ''}
+              ${s.body ? `<p data-rv-drag="${escapeHtml(s.id)}-body" class="rv-muted" style="${isDark ? 'color:inherit;opacity:0.9;' : ''}">${escapeHtml(s.body)}</p>` : ''}
+              ${s.ctaLabel && s.ctaUrl ? `<a data-rv-drag="${escapeHtml(s.id)}-cta" class="rv-btn" href="${escapeHtml(s.ctaUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.ctaLabel)}</a>` : ''}
             </div>
           </div>
         </section>`;
@@ -663,6 +675,10 @@ export function generateStandaloneHtml(
         if (t.length) el.style.transform = t.join(' ');
         if (s.opacity !== undefined) el.style.opacity = String(s.opacity);
         if (s.color) el.style.color = s.color;
+        if (s.bgColor) el.style.backgroundColor = s.bgColor;
+        if (s.textAlign) el.style.textAlign = s.textAlign;
+        if (s.fontSize) el.style.fontSize = s.fontSize + 'px';
+        if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
         if (s.hidden) el.style.display = 'none';
       });
     })();

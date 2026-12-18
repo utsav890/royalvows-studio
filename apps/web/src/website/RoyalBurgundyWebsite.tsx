@@ -209,6 +209,14 @@ export function RoyalBurgundyWebsite({
       else el.style.display = '';
       if (st.color) el.style.color = st.color;
       else el.style.color = '';
+      if (st.bgColor) el.style.backgroundColor = st.bgColor;
+      else el.style.backgroundColor = '';
+      if (st.textAlign) el.style.textAlign = st.textAlign;
+      else el.style.textAlign = '';
+      if (st.fontSize) el.style.fontSize = `${st.fontSize}px`;
+      else el.style.fontSize = '';
+      if (st.borderRadius !== undefined) el.style.borderRadius = `${st.borderRadius}px`;
+      else el.style.borderRadius = '';
 
       if (isEditMode && selectedElementId === id) {
         el.setAttribute('data-rv-selected', '1');

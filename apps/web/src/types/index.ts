@@ -69,6 +69,8 @@ export interface WebsiteSectionMeta {
   borderStyle?: 'none' | 'subtle' | 'hairline' | 'gold-double';
   animationStyle?: 'none' | 'fade-up' | 'zoom-in';
   padding?: 'compact' | 'comfortable' | 'spacious';
+  componentKind?: 'card' | 'quote' | 'timeline' | 'divider' | 'highlight';
+  badgeText?: string;
 }
 
 export type OpeningGateStyle =
@@ -244,7 +246,17 @@ export interface WebsiteContentConfig {
   elementPositions?: Record<string, { x: number; y: number }>;
   elementStyles?: Record<
     string,
-    { scale?: number; rotate?: number; opacity?: number; color?: string; hidden?: boolean }
+    {
+      scale?: number;
+      rotate?: number;
+      opacity?: number;
+      color?: string;
+      bgColor?: string;
+      fontSize?: number;
+      textAlign?: 'left' | 'center' | 'right';
+      borderRadius?: number;
+      hidden?: boolean;
+    }
   >;
   sections: WebsiteSectionMeta[];
 }

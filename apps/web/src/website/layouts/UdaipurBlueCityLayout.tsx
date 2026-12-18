@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { DEFAULT_MOMENTS } from '@/website/defaults';
-import { FloatingPetals } from '@/website/CinematicElements';
+import { FloatingPetals, CustomThemeSection } from '@/website/CinematicElements';
 import { ChevronLeft, ChevronRight, MapPin, Calendar, Clock, Heart, CheckCircle2 } from 'lucide-react';
 
 interface LayoutProps {
@@ -899,46 +899,14 @@ export function UdaipurBlueCityLayout({
         if (sectionMap[sec.id]) return sectionMap[sec.id];
         if (String(sec.id).startsWith('custom-')) {
           return (
-            <section
+            <CustomThemeSection
               key={sec.id}
-              data-rv-section={sec.id}
-              {...sectionClick(sec.id)}
-              className={`px-6 py-16 sm:py-20 text-center rv-reveal ${doubleBorderClass} ${sectionClick(sec.id).className || ''}`}
-              style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
-            >
-              <div className="max-w-2xl mx-auto p-8 rounded-2xl border-2 bg-white shadow-sm" style={{ borderColor: '#d4af37' }}>
-                {sec.subtitle && (
-                  <p className="text-[11px] uppercase tracking-[0.24em] font-semibold mb-1" style={{ color: '#286fd1' }}>
-                    {sec.subtitle}
-                  </p>
-                )}
-                <h2 className="text-3xl sm:text-4xl font-semibold italic mb-4" style={{ ...headingFont, color: '#0f1c30' }}>
-                  {sec.label}
-                </h2>
-                {sec.imageUrl && (
-                  <img
-                    data-rv-drag={`${sec.id}-image`}
-                    src={sec.imageUrl}
-                    alt={sec.label}
-                    className="w-full max-w-md mx-auto h-56 object-cover rounded-xl mb-5 border-2"
-                    style={{ borderColor: '#d4af37' }}
-                  />
-                )}
-                {sec.body && <p className="text-sm text-[#0f1c30]/80 leading-relaxed">{sec.body}</p>}
-                {sec.ctaLabel && sec.ctaUrl && (
-                  <a
-                    href={sec.ctaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="mt-5 inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full text-sm font-semibold text-white shadow-md"
-                    style={{ backgroundColor: '#286fd1' }}
-                  >
-                    {sec.ctaLabel}
-                  </a>
-                )}
-              </div>
-            </section>
+              section={sec}
+              theme={theme}
+              padClass="py-16 sm:py-20"
+              isSelected={selectedSection === sec.id}
+              onSelect={onSelectSection ? () => onSelectSection(sec.id) : undefined}
+            />
           );
         }
         return null;
