@@ -38,7 +38,6 @@ import {
   PanelRightOpen,
   CheckCircle2,
   RotateCcw,
-  FileJson,
   FolderPlus,
   FileInput,
 } from 'lucide-react';
@@ -1075,12 +1074,41 @@ export function WebsiteStudioPage() {
                     ))}
                   </div>
 
-                  {/* Add back removed sections / pages */}
-                  {DEFAULT_SECTIONS.filter((ds) => !content.sections.some((s) => s.id === ds.id)).length > 0 && (
-                    <div className="pt-3 border-t border-champagne-200 space-y-2">
+                  {/* Add back removed sections or create a new custom page */}
+                  <div className="pt-3 border-t border-champagne-200 space-y-2">
+                    <div className="flex items-center justify-between">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-champagne-600">
                         Add Section / Page
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newId = `custom-${Date.now()}`;
+                          commitChange((s) => ({
+                            ...s,
+                            content: {
+                              ...s.content,
+                              sections: [
+                                ...s.content.sections,
+                                {
+                                  id: newId,
+                                  label: 'Royal Guest Guide',
+                                  enabled: true,
+                                  subtitle: 'Travel, Stay & Dress Code',
+                                  body: 'We are delighted to host you in Udaipur. Traditional Indian festive attire is warmly encouraged.',
+                                },
+                              ],
+                            },
+                          }));
+                          setSelectedSection(newId);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-antique-gold-950 text-ivory-50 hover:opacity-90"
+                      >
+                        <Plus className="w-3 h-3" />
+                        Add Custom Page
+                      </button>
+                    </div>
+                    {DEFAULT_SECTIONS.filter((ds) => !content.sections.some((s) => s.id === ds.id)).length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {DEFAULT_SECTIONS.filter((ds) => !content.sections.some((s) => s.id === ds.id)).map((ds) => (
                           <button
@@ -1102,8 +1130,8 @@ export function WebsiteStudioPage() {
                           </button>
                         ))}
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -1749,7 +1777,7 @@ export function WebsiteStudioPage() {
                   <div>
                     <label className="label-field text-xs">Upload Template</label>
                     <div className="border-2 border-dashed border-champagne-200 rounded-xl p-6 text-center">
-                      <FileJson className="w-8 h-8 mx-auto mb-2 text-champagne-400" />
+                      <FileInput className="w-8 h-8 mx-auto mb-2 text-champagne-400" />
                       <p className="text-sm text-champagne-600 mb-3">Drag & drop or click to upload a template JSON file</p>
                       <input
                         type="file"
@@ -1801,7 +1829,7 @@ export function WebsiteStudioPage() {
                       }}
                       className="btn-secondary w-full py-2 text-xs flex items-center justify-center gap-2"
                     >
-                      <FileJson className="w-4 h-4" />
+                      <FileCode className="w-4 h-4" />
                       Download as JSON
                     </button>
                   </div>
@@ -1938,6 +1966,86 @@ export function WebsiteStudioPage() {
                     </p>
                     {selectedSection === 'hero' && (
                       <>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
+                            <input
+                              className="input-field py-1.5 text-xs"
+                              value={project.groom_name}
+                              onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))}
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Name</label>
+                            <input
+                              className="input-field py-1.5 text-xs"
+                              value={project.bride_name}
+                              onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
+                            />
+                          </div>
+                        </div>
+                        <div className="pt-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-[11px] text-dark-brown-700">Groom Photo</label>
+                            {content.groomPhotoUrl && (
+                              <button
+                                type="button"
+                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: '' } }))}
+                                className="text-[10px] text-red-600 hover:underline"
+                              >
+                                Reset
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="Groom photo URL or upload"
+                            value={content.groomPhotoUrl || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: e.target.value } }))}
+                          />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="block w-full text-[11px] text-champagne-700"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUrl = await optimizeImageToDataUrl(file, 900);
+                              commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: dataUrl } }));
+                            }}
+                          />
+                        </div>
+                        <div className="pt-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-[11px] text-dark-brown-700">Bride Photo</label>
+                            {content.bridePhotoUrl && (
+                              <button
+                                type="button"
+                                onClick={() => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: '' } }))}
+                                className="text-[10px] text-red-600 hover:underline"
+                              >
+                                Reset
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            placeholder="Bride photo URL or upload"
+                            value={content.bridePhotoUrl || ''}
+                            onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: e.target.value } }))}
+                          />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="block w-full text-[11px] text-champagne-700"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUrl = await optimizeImageToDataUrl(file, 900);
+                              commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: dataUrl } }));
+                            }}
+                          />
+                        </div>
                         <div>
                           <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
                           <input
@@ -2147,6 +2255,87 @@ export function WebsiteStudioPage() {
                             className="input-field py-1.5 text-xs"
                             value={content.groomFamily}
                             onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomFamily: e.target.value } }))}
+                          />
+                        </div>
+                      </>
+                    )}
+                    {String(selectedSection).startsWith('custom-') && (
+                      <>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Page Title</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={activeSectionMeta.label}
+                            onChange={(e) =>
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  sections: s.content.sections.map((sec) =>
+                                    sec.id === selectedSection ? { ...sec, label: e.target.value } : sec
+                                  ),
+                                },
+                              }))
+                            }
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Subtitle</label>
+                          <input
+                            className="input-field py-1.5 text-xs"
+                            value={activeSectionMeta.subtitle || ''}
+                            onChange={(e) =>
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  sections: s.content.sections.map((sec) =>
+                                    sec.id === selectedSection ? { ...sec, subtitle: e.target.value } : sec
+                                  ),
+                                },
+                              }))
+                            }
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Page Content</label>
+                          <textarea
+                            rows={3}
+                            className="input-field py-1.5 text-xs"
+                            value={activeSectionMeta.body || ''}
+                            onChange={(e) =>
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  sections: s.content.sections.map((sec) =>
+                                    sec.id === selectedSection ? { ...sec, body: e.target.value } : sec
+                                  ),
+                                },
+                              }))
+                            }
+                          />
+                        </div>
+                        <div className="pt-1 space-y-1">
+                          <label className="block text-[11px] text-dark-brown-700">Page Image (Optional)</label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="block w-full text-[11px] text-champagne-700"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUrl = await optimizeImageToDataUrl(file, 1000);
+                              commitChange((s) => ({
+                                ...s,
+                                content: {
+                                  ...s.content,
+                                  sections: s.content.sections.map((sec) =>
+                                    sec.id === selectedSection ? { ...sec, imageUrl: dataUrl } : sec
+                                  ),
+                                },
+                              }));
+                            }}
                           />
                         </div>
                       </>

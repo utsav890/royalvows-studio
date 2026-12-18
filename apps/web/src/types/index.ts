@@ -51,12 +51,16 @@ export type WebsiteSectionId =
   | 'venue'
   | 'countdown'
   | 'family'
-  | 'footer';
+  | 'footer'
+  | (string & {});
 
 export interface WebsiteSectionMeta {
   id: WebsiteSectionId;
   label: string;
   enabled: boolean;
+  subtitle?: string;
+  body?: string;
+  imageUrl?: string;
   background?: string;
   overlayOpacity?: number;
   textColor?: string;
