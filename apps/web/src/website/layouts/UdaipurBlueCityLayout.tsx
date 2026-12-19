@@ -326,7 +326,7 @@ export function UdaipurBlueCityLayout({
         <p
           data-rv-drag="hero-blessing"
           className="text-lg sm:text-xl leading-relaxed tracking-wide px-2 break-words"
-          style={{ ...blessingFont, color: indigo, textShadow: '0 1px 8px rgba(251,246,236,0.95)' }}
+          style={{ ...blessingFont, color: '#1B3B66', textShadow: '0 1px 8px rgba(251,246,236,0.95)' }}
         >
           {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
         </p>
@@ -335,9 +335,9 @@ export function UdaipurBlueCityLayout({
           data-rv-drag="hero-crest"
           className="w-12 h-12 mx-auto mt-3 rounded-full flex items-center justify-center border-2 shadow-lg"
           style={{
-            background: `linear-gradient(135deg, ${indigo} 0%, ${primary} 100%)`,
+            background: `linear-gradient(135deg, #1B3B66 0%, ${primary} 100%)`,
             borderColor: '#E8C97A',
-            color: '#FBF6EC',
+            color: '#1B3B66',
             ...headingFont,
           }}
         >
@@ -374,7 +374,9 @@ export function UdaipurBlueCityLayout({
           className="text-4xl sm:text-5xl md:text-6xl font-semibold italic leading-tight break-words max-w-full"
           style={{ ...headingFont, color: '#FAF5EC' }}
         >
-          {groom} <span style={{ color: '#E8C67A' }}>&amp;</span> {bride}
+          <span style={{ color: '#FAF5EC' }}>{groom}</span>{' '}
+          <span style={{ color: '#E8C67A' }}>&amp;</span>{' '}
+          <span style={{ color: '#FAF5EC' }}>{bride}</span>
         </h1>
 
         <RoyalLotusDivider dark />
@@ -728,7 +730,7 @@ export function UdaipurBlueCityLayout({
               setMomentsView('carousel');
             }}
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
-              momentsView === 'carousel' ? 'bg-[#C8A04C] text-[#0B2242]' : 'text-[#FBF6EC]/80 hover:text-white'
+              momentsView === 'carousel' ? 'bg-[#C8A04C] text-[#0B2242]' : 'text-[#1B3B66] hover:text-[#0B2242]'
             }`}
           >
             <Layers className="w-3 h-3" />
@@ -741,7 +743,7 @@ export function UdaipurBlueCityLayout({
               setMomentsView('grid');
             }}
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
-              momentsView === 'grid' ? 'bg-[#C8A04C] text-[#0B2242]' : 'text-[#FBF6EC]/80 hover:text-white'
+              momentsView === 'grid' ? 'bg-[#C8A04C] text-[#0B2242]' : 'text-[#1B3B66] hover:text-[#0B2242]'
             }`}
           >
             <Grid className="w-3 h-3" />
@@ -782,7 +784,7 @@ export function UdaipurBlueCityLayout({
                 <div className="w-full aspect-[4/4.2] overflow-hidden bg-[#DCEBF7]">
                   <img src={moments[activeSlide].imageUrl} alt={moments[activeSlide].caption} className="w-full h-full object-cover" />
                 </div>
-                <p className="mt-4 text-2xl sm:text-3xl leading-none" style={{ ...scriptFont, color: indigo }}>
+                <p className="mt-4 text-2xl sm:text-3xl leading-none" style={{ ...scriptFont, color: '#1B3B66' }}>
                   {moments[activeSlide].caption}
                 </p>
               </div>
@@ -808,9 +810,9 @@ export function UdaipurBlueCityLayout({
                   prevSlide();
                 }}
                 aria-label="Previous slide"
-                className="absolute left-2 sm:left-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#FBF6EC]/15 hover:bg-[#FBF6EC]/25 text-[#FBF6EC] border border-[#E8C97A]/50 backdrop-blur-sm touch-manipulation"
+                className="absolute left-2 sm:left-3 z-30 w-10 h-10 rounded-full flex items-center justify-center bg-[#0B2242]/80 hover:bg-[#0B2242] text-[#FAF5EC] border border-[#E8C97A]/60 shadow-lg touch-manipulation"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 type="button"
@@ -819,9 +821,9 @@ export function UdaipurBlueCityLayout({
                   nextSlide();
                 }}
                 aria-label="Next slide"
-                className="absolute right-2 sm:right-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#FBF6EC]/15 hover:bg-[#FBF6EC]/25 text-[#FBF6EC] border border-[#E8C97A]/50 backdrop-blur-sm touch-manipulation"
+                className="absolute right-2 sm:right-3 z-30 w-10 h-10 rounded-full flex items-center justify-center bg-[#0B2242]/80 hover:bg-[#0B2242] text-[#FAF5EC] border border-[#E8C97A]/60 shadow-lg touch-manipulation"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-5 h-5" />
               </button>
             </div>
 
@@ -853,7 +855,7 @@ export function UdaipurBlueCityLayout({
                 <div className="aspect-square overflow-hidden bg-[#DCEBF7]">
                   <img src={m.imageUrl} alt={m.caption} className="w-full h-full object-cover" />
                 </div>
-                <p className="mt-2.5 text-lg leading-none truncate" style={{ ...scriptFont, color: indigo }}>
+                <p className="mt-2.5 text-lg leading-none truncate" style={{ ...scriptFont, color: '#1B3B66' }}>
                   {m.caption}
                 </p>
               </div>
@@ -982,18 +984,20 @@ export function UdaipurBlueCityLayout({
         <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: '#A9CBE3' }}>
           With Love &amp; Gratitude
         </p>
-        <h2 data-rv-drag="footer-names" className="text-3xl sm:text-4xl font-semibold italic mb-3" style={{ ...headingFont, color: '#E8C97A' }}>
-          {groom} &amp; {bride}
+        <h2 data-rv-drag="footer-names" className="text-3xl sm:text-4xl font-semibold italic mb-3" style={{ ...headingFont, color: '#FAF5EC' }}>
+          <span style={{ color: '#FAF5EC' }}>{groom}</span>{' '}
+          <span style={{ color: '#E8C67A' }}>&amp;</span>{' '}
+          <span style={{ color: '#FAF5EC' }}>{bride}</span>
         </h2>
         <RoyalLotusDivider dark />
-        <p data-rv-drag="footer-thankyou" className="mt-3 text-sm text-[#FBF6EC]/90 leading-relaxed mb-4">
+        <p data-rv-drag="footer-thankyou" className="mt-3 text-sm leading-relaxed mb-4" style={{ color: 'rgba(250, 245, 236, 0.92)' }}>
           {content.thankYouMessage || 'Your presence and blessings mean the world to us.'}
         </p>
         {content.closingBlessing && (
-          <p className="text-xs italic text-[#E8C97A]/85 mb-6">{content.closingBlessing}</p>
+          <p className="text-xs italic mb-6" style={{ color: 'rgba(250, 245, 236, 0.85)' }}>{content.closingBlessing}</p>
         )}
-        <div className="pt-5 border-t border-[#E8C97A]/25">
-          <p className="text-xs text-[#E8C97A]/90">
+        <div className="pt-5 border-t border-[#FAF5EC]/30">
+          <p className="text-xs text-[#FAF5EC]/90">
             {content.brideFamily} &amp; {content.groomFamily}
           </p>
         </div>

@@ -552,7 +552,7 @@ export function WebsiteStudioPage() {
         }`}
     >
       {/* Top Toolbar */}
-      <header className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-1.5 px-3 py-2 bg-white border-b border-champagne-200 shadow-sm">
+      <header className="relative z-50 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 px-3 py-2 bg-white border-b border-champagne-200 shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
           <button
             onClick={() => navigate('/')}
@@ -564,9 +564,9 @@ export function WebsiteStudioPage() {
           </button>
           <div className="h-5 w-px bg-champagne-200 shrink-0" />
           {allProjects.length > 0 ? (
-            <div className="relative min-w-0 flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
               <select
-                className="input-field py-1 px-2 text-xs sm:text-sm font-heading font-semibold text-burgundy-950 w-auto max-w-[165px] sm:max-w-[190px] pr-10 truncate"
+                className="input-field py-1 px-2 text-xs sm:text-sm font-heading font-semibold text-burgundy-950 min-w-0 max-w-[180px] sm:max-w-[210px] truncate"
                 value={project.id}
                 onChange={(e) => {
                   if (hasUnsavedChanges && !confirm('Discard unsaved changes and switch project?')) return;
@@ -590,7 +590,7 @@ export function WebsiteStudioPage() {
                     success('Renamed', 'Project title updated');
                   }
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded hover:bg-champagne-100 text-champagne-600"
+                className="p-1.5 rounded hover:bg-champagne-100 text-champagne-600 shrink-0"
                 title="Rename project"
                 aria-label="Rename project"
               >
@@ -602,9 +602,8 @@ export function WebsiteStudioPage() {
               {project.title}
             </h1>
           )}
-
           <span
-            className={`hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${isSaving
+            className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium shrink-0 whitespace-nowrap ${isSaving
               ? 'bg-champagne-100 text-dark-brown-700'
               : hasUnsavedChanges
                 ? 'bg-amber-100 text-amber-800'
@@ -887,36 +886,203 @@ export function WebsiteStudioPage() {
               <Sparkles className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Animate</span>
             </button>
-            <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-2.5 text-xs shrink-0" title="Open standalone preview">
-              <Eye className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Preview</span>
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="btn-secondary py-1.5 px-2.5 text-xs shrink-0"
-              title="Save (Ctrl+S)"
-            >
-              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">Save</span>
-            </button>
-            <button
-              onClick={handlePublish}
-              disabled={isPublishing}
-              className="btn-secondary py-1.5 px-2.5 text-xs shrink-0"
-              title="Publish guest invitation"
-            >
-              {isPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
-              <span className="hidden xl:inline">Publish</span>
-            </button>
-            <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3 text-xs shrink-0 whitespace-nowrap">
-              <Download className="w-3.5 h-3.5" />
-              Export
-            </button>
           </div>
         </div>
       </div>
       </header>
+      {/* Section Toolbar Sub-bar - shows when a section is selected but no element */}
+      {activeSectionMeta && !selectedElementId && (
+        <div className="hidden lg:flex items-center justify-between gap-3 px-3 py-2 bg-champagne-50 border-b border-champagne-200 shrink-0">
+          <span className="text-xs font-semibold text-burgundy-950 truncate max-w-[200px]">
+            Page: {activeSectionMeta.label}
+          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              disabled={content.sections.findIndex((s) => s.id === activeSectionMeta.id) === 0}
+              onClick={() => {
+                const idx = content.sections.findIndex((s) => s.id === activeSectionMeta.id);
+                if (idx > 0) {
+                  commitChange((s) => {
+                    const arr = [...s.content.sections];
+                    const [item] = arr.splice(idx, 1);
+                    arr.splice(idx - 1, 0, item);
+                    return { ...s, content: { ...s.content, sections: arr } };
+                  });
+                }
+              }}
+              title="Move Page Up"
+              className="p-1.5 rounded-full bg-white text-burgundy-950 hover:bg-champagne-100 disabled:opacity-40 border border-champagne-200"
+              aria-label="Move Page Up"
+            >
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              disabled={content.sections.findIndex((s) => s.id === activeSectionMeta.id) === content.sections.length - 1}
+              onClick={() => {
+                const idx = content.sections.findIndex((s) => s.id === activeSectionMeta.id);
+                if (idx >= 0 && idx < content.sections.length - 1) {
+                  commitChange((s) => {
+                    const arr = [...s.content.sections];
+                    const [item] = arr.splice(idx, 1);
+                    arr.splice(idx + 1, 0, item);
+                    return { ...s, content: { ...s.content, sections: arr } };
+                  });
+                }
+              }}
+              title="Move Page Down"
+              className="p-1.5 rounded-full bg-white text-burgundy-950 hover:bg-champagne-100 disabled:opacity-40 border border-champagne-200"
+              aria-label="Move Page Down"
+            >
+              <ArrowDown className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const newId = `custom-${Date.now()}`;
+                const g = project?.groom_name?.trim() || 'Groom';
+                const b = project?.bride_name?.trim() || 'Bride';
+                const builtInSnapshot = () => {
+                  switch (activeSectionMeta.id) {
+                    case 'hero':
+                      return {
+                        subtitle: content.announcement || 'Together with their families',
+                        label: `${g} & ${b} (Copy)`,
+                        body: [project?.wedding_date, project?.venue_name].filter(Boolean).join(' · ') || 'Wedding Celebration',
+                        imageUrl: content.heroBgUrl || content.couplePhotoUrl || (theme.layoutVariant === 'udaipur-blue-city' ? '/assets/templates/udaipur-courtyard-bg.jpg' : undefined),
+                        badgeText: content.heroLocationLabel || 'Save The Date',
+                      };
+                    case 'blessings':
+                      return {
+                        subtitle: content.hindiBlessing || 'श्री गणेशाय नमः',
+                        label: 'Blessings (Copy)',
+                        body: content.blessingSubtitle || 'With the divine blessings of Lord Ganesha and our beloved elders, we joyfully invite you to celebrate our union.',
+                        imageUrl: content.blessingImageUrl || undefined,
+                      };
+                    case 'couple':
+                      return {
+                        subtitle: 'Royal Introduction',
+                        label: 'Meet The Couple (Copy)',
+                        body: `${content.groomFamily || ''} & ${content.brideFamily || ''}`,
+                        imageUrl: content.groomPhotoUrl || content.bridePhotoUrl || undefined,
+                      };
+                    case 'events':
+                      const ev0 = content.events[0];
+                      return {
+                        subtitle: 'Main Ceremony',
+                        label: `${ev0?.name || 'Wedding Ceremony'} (Copy)`,
+                        body: ev0 ? `${ev0.date || ''} · ${ev0.time || ''} · ${ev0.venue || ''}`.replace(/^[\s·]+|[\s·]+$/g, '') : 'Event details',
+                        imageUrl: ev0?.imageUrl || (theme.layoutVariant === 'udaipur-blue-city' ? '/assets/templates/udaipur-mandap-bg.jpg' : undefined),
+                      };
+                    case 'moments':
+                      return {
+                        subtitle: content.momentsSubtitle || 'Captured Forever',
+                        label: `${content.momentsTitle || 'Our Moments'} (Copy)`,
+                        imageUrl: content.moments?.[0]?.imageUrl || undefined,
+                        body: content.moments?.[0]?.caption || '',
+                      };
+                    case 'venue':
+                      return {
+                        subtitle: 'Venue & Location',
+                        label: `${project?.venue_name || 'Wedding Venue'} (Copy)`,
+                        body: project?.venue_address || 'Venue address',
+                        ctaLabel: content.mapUrl ? 'Get Directions' : undefined,
+                        ctaUrl: content.mapUrl || undefined,
+                      };
+                    case 'family':
+                      return {
+                        subtitle: 'With Warmth & Blessings',
+                        label: 'Family Invitation (Copy)',
+                        body: project?.invitation_message || content.closingBlessing || `${content.brideFamily} & ${content.groomFamily}`,
+                      };
+                    case 'footer':
+                      return {
+                        subtitle: 'With Love & Gratitude',
+                        label: `${g} & ${b} (Copy)`,
+                        body: content.thankYouMessage || content.closingBlessing || 'Thank you for celebrating with us.',
+                      };
+                    default:
+                      return {};
+                  }
+                };
+                const duplicateMeta = {
+                  ...activeSectionMeta,
+                  ...(String(activeSectionMeta.id).startsWith('custom-') ? {} : builtInSnapshot()),
+                  id: newId,
+                  label: String(activeSectionMeta.id).startsWith('custom-')
+                    ? `${activeSectionMeta.label} (Copy)`
+                    : (builtInSnapshot().label || `${activeSectionMeta.label} (Copy)`),
+                  enabled: true,
+                };
+                commitChange((s) => {
+                  const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+                  const arr = [...s.content.sections];
+                  arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, duplicateMeta);
+                  return { ...s, content: { ...s.content, sections: arr } };
+                });
+                setSelectedSection(newId);
+                setTimeout(() => {
+                  document.querySelector(`[data-rv-section="${newId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 60);
+              }}
+              title="Duplicate this page"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-white text-burgundy-950 hover:bg-champagne-100 border border-champagne-200"
+            >
+              <Copy className="w-3 h-3" />
+              <span className="hidden sm:inline">Duplicate</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const newId = `custom-${Date.now()}`;
+                commitChange((s) => {
+                  const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
+                  const arr = [...s.content.sections];
+                  arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
+                    id: newId,
+                    label: 'New Royal Page',
+                    enabled: true,
+                    subtitle: 'Wedding Details',
+                    body: 'Add your custom invitation message, dress code, or travel notes here.',
+                    imageUrl:
+                      s.theme.templateId === 'udaipur-blue-city'
+                        ? '/assets/templates/udaipur-mandap-bg.jpg'
+                        : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+                  });
+                  return { ...s, content: { ...s.content, sections: arr } };
+                });
+                setSelectedSection(newId);
+              }}
+              title="Insert a new page below"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-burgundy-950 text-white hover:bg-burgundy-900"
+            >
+              <Plus className="w-3 h-3" />
+              <span className="hidden sm:inline">Add Page</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(`Remove "${activeSectionMeta.label}" page?`)) {
+                  commitChange((s) => ({
+                    ...s,
+                    content: {
+                      ...s.content,
+                      sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
+                    },
+                  }));
+                  setSelectedSection(null);
+                }
+              }}
+              title="Remove this page"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span className="hidden sm:inline">Remove</span>
+            </button>
+          </div>
+        </div>
+      )}
       <div className="flex lg:hidden border-b border-champagne-200 bg-white">
         {(
           [
@@ -2490,21 +2656,14 @@ export function WebsiteStudioPage() {
         {/* Center Panel: Live Website Preview */}
         <section
           ref={centerPaneRef}
-          onClick={() => setSelectedSection(null)}
           className={`${mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
-            } flex-1 min-w-0 flex-col bg-champagne-100/70 overflow-y-auto overflow-x-hidden p-4 lg:p-6 items-center`}
+            } flex-1 min-w-0 max-w-full box-border flex-col bg-champagne-100/70 overflow-y-auto overflow-x-clip p-4 lg:p-6 items-center relative`}
         >
         <CanvaFloatingToolbar
           selectedElementId={selectedElementId}
           elementStyle={selectedElementId ? content.elementStyles?.[selectedElementId] : undefined}
-          activeSectionMeta={activeSectionMeta}
-          canMoveUp={Boolean(
-            activeSectionMeta && content.sections.findIndex((s) => s.id === activeSectionMeta.id) > 0
-          )}
-          canMoveDown={Boolean(
-            activeSectionMeta &&
-            content.sections.findIndex((s) => s.id === activeSectionMeta.id) < content.sections.length - 1
-          )}
+          canvasRef={centerPaneRef}
+          headerOffset={64}
           onUpdateElementStyle={(patch) => {
             if (!selectedElementId) return;
             commitChange((s) => ({
@@ -2531,148 +2690,9 @@ export function WebsiteStudioPage() {
               return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
             });
           }}
-          onMoveSection={(dir) => {
-            if (!activeSectionMeta) return;
-            commitChange((s) => {
-              const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
-              const targetIdx = idx + dir;
-              if (idx < 0 || targetIdx < 0 || targetIdx >= s.content.sections.length) return s;
-              const arr = [...s.content.sections];
-              const [item] = arr.splice(idx, 1);
-              arr.splice(targetIdx, 0, item);
-              return { ...s, content: { ...s.content, sections: arr } };
-            });
-          }}
-          onDuplicateSection={() => {
-            if (!activeSectionMeta) return;
-            const newId = `custom-${Date.now()}`;
-            const isCustom = String(activeSectionMeta.id).startsWith('custom-');
-            const builtInSnapshot = (): Partial<WebsiteSectionMeta> => {
-              const g = project?.groom_name?.trim() || 'Groom';
-              const b = project?.bride_name?.trim() || 'Bride';
-              switch (activeSectionMeta.id) {
-                case 'hero':
-                  return {
-                    subtitle: content.announcement || 'Together with their families',
-                    label: `${g} & ${b} (Copy)`,
-                    body: [project?.wedding_date, project?.venue_name].filter(Boolean).join(' · ') || 'Wedding Celebration',
-                    imageUrl: content.heroBgUrl || content.couplePhotoUrl || (theme.layoutVariant === 'udaipur-blue-city' ? '/assets/templates/udaipur-courtyard-bg.jpg' : undefined),
-                    badgeText: content.heroLocationLabel || 'Save The Date',
-                  };
-                case 'blessings':
-                  return {
-                    subtitle: 'Divine Blessings',
-                    label: content.hindiBlessing || 'श्री गणेशाय नमः',
-                    body: content.blessingSubtitle || 'With the blessings of Lord Ganesha and our elders.',
-                    imageUrl: content.blessingImageUrl || undefined,
-                  };
-                case 'couple':
-                  return {
-                    subtitle: 'The Couple',
-                    label: `${g} & ${b} (Copy)`,
-                    body: [content.groomIntro, content.brideIntro].filter(Boolean).join(' · ') || `${content.groomFamily || ''} & ${content.brideFamily || ''}`.trim(),
-                    imageUrl: content.couplePhotoUrl || content.bridePhotoUrl || content.groomPhotoUrl || undefined,
-                  };
-                case 'events': {
-                  const ev0 = content.events[0];
-                  return {
-                    subtitle: 'Wedding Festivities',
-                    label: ev0 ? `${ev0.name} (Copy)` : 'Celebration Schedule (Copy)',
-                    body: ev0 ? `${ev0.date || ''} · ${ev0.time || ''} · ${ev0.venue || ''}`.replace(/^[\s·]+|[\s·]+$/g, '') : 'Event details',
-                    imageUrl: ev0?.imageUrl || (theme.layoutVariant === 'udaipur-blue-city' ? '/assets/templates/udaipur-mandap-bg.jpg' : undefined),
-                  };
-                }
-                case 'moments':
-                  return {
-                    subtitle: content.momentsSubtitle || 'Captured Forever',
-                    label: `${content.momentsTitle || 'Our Moments'} (Copy)`,
-                    imageUrl: content.moments?.[0]?.imageUrl || undefined,
-                    body: content.moments?.[0]?.caption || '',
-                  };
-                case 'venue':
-                  return {
-                    subtitle: 'Venue & Location',
-                    label: `${project?.venue_name || 'Wedding Venue'} (Copy)`,
-                    body: project?.venue_address || 'Venue address',
-                    ctaLabel: content.mapUrl ? 'Get Directions' : undefined,
-                    ctaUrl: content.mapUrl || undefined,
-                  };
-                case 'family':
-                  return {
-                    subtitle: 'With Warmth & Blessings',
-                    label: 'Family Invitation (Copy)',
-                    body: project?.invitation_message || content.closingBlessing || `${content.brideFamily} & ${content.groomFamily}`,
-                  };
-                case 'footer':
-                  return {
-                    subtitle: 'With Love & Gratitude',
-                    label: `${g} & ${b} (Copy)`,
-                    body: content.thankYouMessage || content.closingBlessing || 'Thank you for celebrating with us.',
-                  };
-                default:
-                  return {};
-              }
-            };
-
-            const duplicateMeta: WebsiteSectionMeta = {
-              ...activeSectionMeta,
-              ...(isCustom ? {} : builtInSnapshot()),
-              id: newId,
-              label: isCustom
-                ? `${activeSectionMeta.label} (Copy)`
-                : (builtInSnapshot().label || `${activeSectionMeta.label} (Copy)`),
-              enabled: true,
-            };
-
-            commitChange((s) => {
-              const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
-              const arr = [...s.content.sections];
-              arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, duplicateMeta);
-              return { ...s, content: { ...s.content, sections: arr } };
-            });
-            setSelectedSection(newId);
-            window.setTimeout(() => {
-              document.querySelector(`[data-rv-section="${newId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 60);
-            success('Page duplicated', `Created "${duplicateMeta.label}".`);
-          }}
-          onAddPageBelow={() => {
-            if (!activeSectionMeta) return;
-            const newId = `custom-${Date.now()}`;
-            commitChange((s) => {
-              const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
-              const arr = [...s.content.sections];
-              arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
-                id: newId,
-                label: 'New Royal Page',
-                enabled: true,
-                subtitle: 'Wedding Details',
-                body: 'Add your custom invitation message, dress code, or travel notes here.',
-                imageUrl:
-                  s.theme.templateId === 'udaipur-blue-city'
-                    ? '/assets/templates/udaipur-mandap-bg.jpg'
-                    : 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
-              });
-              return { ...s, content: { ...s.content, sections: arr } };
-            });
-            setSelectedSection(newId);
-          }}
-          onRemoveSection={() => {
-            if (!activeSectionMeta) return;
-            commitChange((s) => ({
-              ...s,
-              content: {
-                ...s.content,
-                sections: s.content.sections.filter((sec) => sec.id !== activeSectionMeta.id),
-              },
-            }));
-            setSelectedSection(null);
-          }}
-          elementPosition={selBox}
-          zoom={zoom}
         />
         <div
-          className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative overflow-x-clip ${previewMode === 'mobile'
+          className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative overflow-x-clip max-w-full ${previewMode === 'mobile'
             ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
             : 'w-full max-w-4xl'
           }`}
