@@ -20,8 +20,10 @@ import {
   Image,
   Layers,
   SlidersHorizontal,
+  Scissors,
 } from 'lucide-react';
 import type { CanvasOverlayElement, ElementStyleConfig } from '@/types';
+import { PhotoCropEditor } from './PhotoCropEditor';
 
 const TYPOGRAPHY_PRESETS: { label: string; patch: Partial<ElementStyleConfig> }[] = [
   { label: 'Royal Heading', patch: { fontSize: 34, fontWeight: 'bold', letterSpacing: 0.04, textTransform: 'none', textShadow: 'gold' } },
@@ -40,15 +42,15 @@ interface CollapsibleSectionProps {
 function CollapsibleSection({ title, icon, defaultOpen = true, children }: CollapsibleSectionProps) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-t border-blue-200/80 pt-2">
+    <div className="border-t border-champagne-200 pt-2">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2 w-full text-left py-1"
         aria-expanded={open}
       >
-        {open ? <ChevronDown className="w-3.5 h-3.5 text-blue-900" /> : <ChevronRight className="w-3.5 h-3.5 text-blue-900" />}
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-950 flex items-center gap-1">
+        {open ? <ChevronDown className="w-3.5 h-3.5 text-burgundy-900" /> : <ChevronRight className="w-3.5 h-3.5 text-burgundy-900" />}
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-burgundy-950 flex items-center gap-1">
           {icon}
           {title}
         </span>
@@ -69,6 +71,7 @@ interface ElementInspectorPanelProps {
   onDuplicateCustom?: () => void;
   onDeleteCustom?: () => void;
   onResetElement: () => void;
+  measuredSize?: { width: number; height: number } | null;
 }
 
 export function ElementInspectorPanel({
@@ -82,18 +85,33 @@ export function ElementInspectorPanel({
   onDuplicateCustom,
   onDeleteCustom,
   onResetElement,
+  measuredSize,
 }: ElementInspectorPanelProps) {
   const isImageLike =
     customElement?.kind === 'image' ||
     selectedElementId.includes('image') ||
-    selectedElementId.includes('photo') ||
-    selectedElementId.includes('arch');
+    selectedElementId.includes('photo');
+
+  const [showCropEditor, setShowCropEditor] = useState(false);
+
+  const handleOpenCropEditor = () => {
+    if (customElement?.kind === 'image' && customElement.content) {
+      setShowCropEditor(true);
+    }
+  };
+
+  const handleCropSave = (croppedDataUrl: string) => {
+    if (customElement?.kind === 'image' && onUpdateCustomContent) {
+      onUpdateCustomContent(croppedDataUrl);
+    }
+    setShowCropEditor(false);
+  };
 
   return (
-    <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+    <div className="p-3 rounded-xl bg-ivory-50 border border-antique-gold-300 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold text-blue-950 truncate flex items-center gap-1">
+        <span className="text-[11px] font-semibold text-burgundy-950 truncate flex items-center gap-1">
           {customElement?.kind === 'image' && <Image className="w-3.5 h-3.5" />}
           {customElement?.kind === 'svg' && <SlidersHorizontal className="w-3.5 h-3.5" />}
           {customElement?.kind === 'text' && <Type className="w-3.5 h-3.5" />}
@@ -104,7 +122,7 @@ export function ElementInspectorPanel({
             type="button"
             title={style.locked ? 'Unlock element' : 'Lock element'}
             onClick={() => onUpdateStyle({ locked: !style.locked })}
-            className={`p-1 rounded ${style.locked ? 'bg-amber-100 text-amber-800' : 'hover:bg-blue-100 text-blue-800'}`}
+            className={`p-1 rounded ${style.locked ? 'bg-amber-100 text-amber-800' : 'hover:bg-champagne-100 text-burgundy-800'}`}
           >
             {style.locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
           </button>
@@ -112,7 +130,7 @@ export function ElementInspectorPanel({
             type="button"
             title={style.hidden ? 'Show element' : 'Hide element'}
             onClick={() => onUpdateStyle({ hidden: !style.hidden })}
-            className={`p-1 rounded ${style.hidden ? 'bg-rose-100 text-rose-700' : 'hover:bg-blue-100 text-blue-800'}`}
+            className={`p-1 rounded ${style.hidden ? 'bg-rose-100 text-rose-700' : 'hover:bg-champagne-100 text-burgundy-800'}`}
           >
             {style.hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           </button>
@@ -121,7 +139,7 @@ export function ElementInspectorPanel({
               type="button"
               title="Duplicate"
               onClick={onDuplicateCustom}
-              className="p-1 rounded hover:bg-blue-100 text-blue-800"
+              className="p-1 rounded hover:bg-champagne-100 text-burgundy-800"
             >
               <Copy className="w-3.5 h-3.5" />
             </button>
@@ -151,7 +169,7 @@ export function ElementInspectorPanel({
       {/* Inline Text Content Editor */}
       {customElement?.kind === 'text' && onUpdateCustomContent && (
         <CollapsibleSection title="Text Content" icon={<Type className="w-3.5 h-3.5" />}>
-          <label className="block text-[10px] font-semibold text-blue-900 mb-0.5">Text Content</label>
+          <label className="block text-[10px] font-semibold text-burgundy-900 mb-0.5">Text Content</label>
           <textarea
             rows={2}
             className="input-field py-1.5 text-xs bg-white"
@@ -165,7 +183,7 @@ export function ElementInspectorPanel({
       <CollapsibleSection title="Position & Size" icon={<Maximize2 className="w-3.5 h-3.5" />} defaultOpen={true}>
         <div className="grid grid-cols-4 gap-1.5">
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">X (px)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">X (px)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
@@ -174,7 +192,7 @@ export function ElementInspectorPanel({
             />
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Y (px)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Y (px)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
@@ -183,29 +201,35 @@ export function ElementInspectorPanel({
             />
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Width (px)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Width (px)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
-              value={style.width ?? ''}
+              value={style.width ?? measuredSize?.width ?? ''}
               onChange={(e) => onUpdateStyle({ width: Number(e.target.value) || undefined })}
               placeholder="Auto"
             />
+            {measuredSize && (
+              <div className="text-[10px] text-blue-600 mt-0.5">Measured: {Math.round(measuredSize.width)}px</div>
+            )}
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Height (px)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Height (px)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
-              value={style.height ?? ''}
+              value={style.height ?? measuredSize?.height ?? ''}
               onChange={(e) => onUpdateStyle({ height: Number(e.target.value) || undefined })}
               placeholder="Auto"
             />
+            {measuredSize && (
+              <div className="text-[10px] text-blue-600 mt-0.5">Measured: {Math.round(measuredSize.height)}px</div>
+            )}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-1.5 mt-1">
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Rotation (deg)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Rotation (deg)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
@@ -214,7 +238,7 @@ export function ElementInspectorPanel({
             />
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Scale</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Scale</label>
             <input
               type="number"
               step="0.05"
@@ -228,7 +252,7 @@ export function ElementInspectorPanel({
         </div>
         <div className="grid grid-cols-2 gap-1.5 mt-1">
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Layer Z</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Layer Z</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
@@ -237,7 +261,7 @@ export function ElementInspectorPanel({
             />
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Opacity</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Opacity</label>
             <input
               type="number"
               step="0.05"
@@ -249,28 +273,55 @@ export function ElementInspectorPanel({
             />
           </div>
         </div>
+        {isImageLike && (
+          <div className="grid grid-cols-2 gap-1.5 mt-1">
+            <div>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Fit / Fill</label>
+              <select
+                className="input-field py-1 text-xs bg-white"
+                value={style.objectFit || 'cover'}
+                onChange={(e) => onUpdateStyle({ objectFit: e.target.value as 'cover' | 'contain' | 'fill' })}
+              >
+                <option value="cover">Cover (Fill Frame)</option>
+                <option value="contain">Contain (Fit Frame)</option>
+                <option value="fill">Fill (Stretch)</option>
+              </select>
+            </div>
+            <div>
+              <label className="flex items-center gap-1 text-[11px]">
+                <input
+                  type="checkbox"
+                  checked={style.aspectLocked}
+                  onChange={(e) => onUpdateStyle({ aspectLocked: e.target.checked })}
+                  className="rounded border-blue-300 text-blue-600"
+                />
+                <span>Lock Aspect Ratio</span>
+              </label>
+            </div>
+          </div>
+        )}
       </CollapsibleSection>
 
       {/* Alignment */}
       <CollapsibleSection title="Alignment" icon={<Layers className="w-3.5 h-3.5" />}>
-        <div className="flex items-center justify-between gap-1 bg-white rounded-lg p-1 border border-blue-200">
-          <button type="button" title="Align Left" onClick={() => onUpdatePosition({ x: -120, y: position.y })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+        <div className="flex items-center justify-between gap-1 bg-white rounded-lg p-1 border border-antique-gold-300">
+          <button type="button" title="Align Left" onClick={() => onUpdatePosition({ x: -120, y: position.y })} className="p-1 rounded hover:bg-champagne-50 text-burgundy-900">
             <AlignHorizontalJustifyStart className="w-3.5 h-3.5" />
           </button>
-          <button type="button" title="Center Horizontally" onClick={() => onUpdatePosition({ x: 0, y: position.y })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <button type="button" title="Center Horizontally" onClick={() => onUpdatePosition({ x: 0, y: position.y })} className="p-1 rounded hover:bg-champagne-50 text-burgundy-900">
             <AlignHorizontalJustifyCenter className="w-3.5 h-3.5" />
           </button>
-          <button type="button" title="Align Right" onClick={() => onUpdatePosition({ x: 120, y: position.y })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <button type="button" title="Align Right" onClick={() => onUpdatePosition({ x: 120, y: position.y })} className="p-1 rounded hover:bg-champagne-50 text-burgundy-900">
             <AlignHorizontalJustifyEnd className="w-3.5 h-3.5" />
           </button>
           <div className="w-px h-4 bg-blue-200" />
-          <button type="button" title="Align Top" onClick={() => onUpdatePosition({ x: position.x, y: -40 })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <button type="button" title="Align Top" onClick={() => onUpdatePosition({ x: position.x, y: -40 })} className="p-1 rounded hover:bg-champagne-50 text-burgundy-900">
             <AlignVerticalJustifyStart className="w-3.5 h-3.5" />
           </button>
-          <button type="button" title="Center Vertically" onClick={() => onUpdatePosition({ x: position.x, y: 0 })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <button type="button" title="Center Vertically" onClick={() => onUpdatePosition({ x: position.x, y: 0 })} className="p-1 rounded hover:bg-champagne-50 text-burgundy-900">
             <AlignVerticalJustifyCenter className="w-3.5 h-3.5" />
           </button>
-          <button type="button" title="Align Bottom" onClick={() => onUpdatePosition({ x: position.x, y: 40 })} className="p-1 rounded hover:bg-blue-50 text-blue-900">
+          <button type="button" title="Align Bottom" onClick={() => onUpdatePosition({ x: position.x, y: 40 })} className="p-1 rounded hover:bg-champagne-50 text-burgundy-900">
             <AlignVerticalJustifyEnd className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -305,7 +356,7 @@ export function ElementInspectorPanel({
                 key={p.label}
                 type="button"
                 onClick={() => onUpdateStyle(p.patch)}
-                className="px-2 py-0.5 rounded bg-white border border-blue-200 text-[10px] font-medium text-blue-950 hover:bg-blue-100"
+                className="px-2 py-0.5 rounded bg-white border border-antique-gold-300 text-[10px] font-medium text-burgundy-950 hover:bg-champagne-100"
               >
                 {p.label}
               </button>
@@ -313,7 +364,7 @@ export function ElementInspectorPanel({
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Font Size (px)</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Font Size (px)</label>
               <input
                 type="number"
                 min="8"
@@ -324,7 +375,7 @@ export function ElementInspectorPanel({
               />
             </div>
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Line Height</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Line Height</label>
               <input
                 type="number"
                 step="0.1"
@@ -338,7 +389,7 @@ export function ElementInspectorPanel({
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Letter Spacing (em)</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Letter Spacing (em)</label>
               <input
                 type="number"
                 step="0.02"
@@ -350,7 +401,7 @@ export function ElementInspectorPanel({
               />
             </div>
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Font Weight</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Font Weight</label>
               <select
                 className="input-field py-1 text-xs bg-white"
                 value={style.fontWeight || 'normal'}
@@ -362,7 +413,7 @@ export function ElementInspectorPanel({
             </div>
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Font Family</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Font Family</label>
             <select
               className="input-field py-1 text-xs bg-white"
               value={style.fontFamily || ''}
@@ -380,7 +431,7 @@ export function ElementInspectorPanel({
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Text Gradient</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Text Gradient</label>
               <select
                 className="input-field py-1 text-xs bg-white"
                 value={style.textGradient || ''}
@@ -393,7 +444,7 @@ export function ElementInspectorPanel({
               </select>
             </div>
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Text Outline</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Text Outline</label>
               <select
                 className="input-field py-1 text-xs bg-white"
                 value={style.textOutline || ''}
@@ -408,7 +459,7 @@ export function ElementInspectorPanel({
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Case</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Case</label>
               <select
                 className="input-field py-1 text-xs bg-white"
                 value={style.textTransform || 'none'}
@@ -423,7 +474,7 @@ export function ElementInspectorPanel({
               </select>
             </div>
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Text Shadow</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Text Shadow</label>
               <select
                 className="input-field py-1 text-xs bg-white"
                 value={style.textShadow || 'none'}
@@ -440,7 +491,7 @@ export function ElementInspectorPanel({
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Text Align</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Text Align</label>
               <select
                 className="input-field py-1 text-xs bg-white"
                 value={style.textAlign || 'left'}
@@ -452,7 +503,7 @@ export function ElementInspectorPanel({
               </select>
             </div>
             <div>
-              <label className="block text-[10px] text-blue-900 mb-0.5">Text Color</label>
+              <label className="block text-[10px] text-burgundy-900 mb-0.5">Text Color</label>
               <input
                 type="color"
                 className="w-full h-8 rounded border cursor-pointer"
@@ -467,28 +518,41 @@ export function ElementInspectorPanel({
       {/* Photo & Frame Studio */}
       {isImageLike && (
         <CollapsibleSection title="Photo & Frame" icon={<Image className="w-3.5 h-3.5" />}>
-          <div className="flex flex-wrap gap-1">
-            {[
-              { label: 'Natural', patch: { filterBrightness: 100, filterContrast: 100, filterSaturate: 100, filterSepia: 0, filterGrayscale: 0, filterHueRotate: 0, filterBlur: 0 } },
-              { label: 'Royal Portrait', patch: { filterBrightness: 104, filterContrast: 112, filterSaturate: 108, filterSepia: 10, filterGrayscale: 0 } },
-              { label: 'Warm Wedding', patch: { filterBrightness: 106, filterContrast: 105, filterSaturate: 115, filterSepia: 18, filterHueRotate: -6 } },
-              { label: 'Soft Romantic', patch: { filterBrightness: 110, filterContrast: 94, filterSaturate: 92, filterSepia: 8, filterBlur: 0.5 } },
-              { label: 'Vintage', patch: { filterBrightness: 98, filterContrast: 95, filterSaturate: 75, filterSepia: 42, filterGrayscale: 0 } },
-              { label: 'Golden Glow', patch: { filterBrightness: 108, filterContrast: 108, filterSaturate: 122, filterSepia: 24, filterHueRotate: -10 } },
-              { label: 'B&W', patch: { filterGrayscale: 100, filterContrast: 114, filterBrightness: 104, filterSepia: 0 } },
-            ].map((preset) => (
+          <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
+            <div className="flex flex-wrap gap-1">
+              {[
+                { label: 'Natural', patch: { filterBrightness: 100, filterContrast: 100, filterSaturate: 100, filterSepia: 0, filterGrayscale: 0, filterHueRotate: 0, filterBlur: 0 } },
+                { label: 'Royal Portrait', patch: { filterBrightness: 104, filterContrast: 112, filterSaturate: 108, filterSepia: 10, filterGrayscale: 0 } },
+                { label: 'Warm Wedding', patch: { filterBrightness: 106, filterContrast: 105, filterSaturate: 115, filterSepia: 18, filterHueRotate: -6 } },
+                { label: 'Soft Romantic', patch: { filterBrightness: 110, filterContrast: 94, filterSaturate: 92, filterSepia: 8, filterBlur: 0.5 } },
+                { label: 'Vintage', patch: { filterBrightness: 98, filterContrast: 95, filterSaturate: 75, filterSepia: 42, filterGrayscale: 0 } },
+                { label: 'Golden Glow', patch: { filterBrightness: 108, filterContrast: 108, filterSaturate: 122, filterSepia: 24, filterHueRotate: -10 } },
+                { label: 'B&W', patch: { filterGrayscale: 100, filterContrast: 114, filterBrightness: 104, filterSepia: 0 } },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => onUpdateStyle(preset.patch)}
+                  className="px-2 py-0.5 rounded bg-white border border-antique-gold-300 text-[10px] font-medium text-burgundy-950 hover:bg-champagne-100"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            {customElement?.kind === 'image' && customElement.content && (
               <button
-                key={preset.label}
                 type="button"
-                onClick={() => onUpdateStyle(preset.patch)}
-                className="px-2 py-0.5 rounded bg-white border border-blue-200 text-[10px] font-medium text-blue-950 hover:bg-blue-100"
+                onClick={handleOpenCropEditor}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-semibold hover:bg-blue-700 transition-colors"
+                title="Open Crop Editor"
               >
-                {preset.label}
+                <Scissors className="w-3 h-3" />
+                Crop
               </button>
-            ))}
+            )}
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Frame &amp; Mask Shape</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Frame &amp; Mask Shape</label>
             <select
               className="input-field py-1 text-xs bg-white"
               value={style.frameShape || 'none'}
@@ -511,7 +575,7 @@ export function ElementInspectorPanel({
               type="button"
               onClick={() => onUpdateStyle({ flipX: !style.flipX })}
               className={`py-1 rounded-lg border text-[10px] font-semibold ${
-                style.flipX ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-blue-950 border-blue-200'
+                style.flipX ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-burgundy-950 border-antique-gold-300'
               }`}
             >
               Flip Horizontal
@@ -520,14 +584,14 @@ export function ElementInspectorPanel({
               type="button"
               onClick={() => onUpdateStyle({ flipY: !style.flipY })}
               className={`py-1 rounded-lg border text-[10px] font-semibold ${
-                style.flipY ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-blue-950 border-blue-200'
+                style.flipY ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-burgundy-950 border-antique-gold-300'
               }`}
             >
               Flip Vertical
             </button>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Pan X ({style.objectPosX ?? 50}%)
               <input
                 type="range"
@@ -538,7 +602,7 @@ export function ElementInspectorPanel({
                 className="w-full accent-blue-600"
               />
             </label>
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Pan Y ({style.objectPosY ?? 50}%)
               <input
                 type="range"
@@ -551,7 +615,7 @@ export function ElementInspectorPanel({
             </label>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Border Radius ({style.borderRadius ?? 0}px)
               <input
                 type="range"
@@ -562,7 +626,7 @@ export function ElementInspectorPanel({
                 className="w-full accent-blue-600"
               />
             </label>
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Object Fit
               <select
                 className="input-field py-1 text-xs bg-white"
@@ -575,7 +639,7 @@ export function ElementInspectorPanel({
             </label>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Temperature ({style.filterHueRotate ?? 0}°)
               <input
                 type="range"
@@ -586,7 +650,7 @@ export function ElementInspectorPanel({
                 className="w-full accent-blue-600"
               />
             </label>
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Warmth / Sepia ({style.filterSepia ?? 0}%)
               <input
                 type="range"
@@ -599,7 +663,7 @@ export function ElementInspectorPanel({
             </label>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Brightness ({style.filterBrightness ?? 100}%)
               <input
                 type="range"
@@ -610,7 +674,7 @@ export function ElementInspectorPanel({
                 className="w-full accent-blue-600"
               />
             </label>
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Contrast ({style.filterContrast ?? 100}%)
               <input
                 type="range"
@@ -621,7 +685,7 @@ export function ElementInspectorPanel({
                 className="w-full accent-blue-600"
               />
             </label>
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Saturation ({style.filterSaturate ?? 100}%)
               <input
                 type="range"
@@ -632,7 +696,7 @@ export function ElementInspectorPanel({
                 className="w-full accent-blue-600"
               />
             </label>
-            <label className="block text-[10px] text-blue-900">
+            <label className="block text-[10px] text-burgundy-900">
               Blur ({style.filterBlur ?? 0}px)
               <input
                 type="range"
@@ -646,7 +710,7 @@ export function ElementInspectorPanel({
             </label>
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Drop Shadow</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Drop Shadow</label>
             <select
               className="input-field py-1 text-xs bg-white"
               value={style.shadow || 'none'}
@@ -661,7 +725,7 @@ export function ElementInspectorPanel({
             </select>
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Background Fill</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Background Fill</label>
             <input
               type="color"
               className="w-full h-8 rounded border cursor-pointer"
@@ -676,7 +740,7 @@ export function ElementInspectorPanel({
       <CollapsibleSection title="Effects" icon={<SlidersHorizontal className="w-3.5 h-3.5" />}>
         <div className="grid grid-cols-2 gap-1.5">
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Element Entrance</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Element Entrance</label>
             <select
               className="input-field py-1 text-xs bg-white"
               value={style.entranceAnim || 'none'}
@@ -693,7 +757,7 @@ export function ElementInspectorPanel({
             </select>
           </div>
           <div>
-            <label className="block text-[10px] text-blue-900 mb-0.5">Delay (s)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5">Delay (s)</label>
             <input
               type="number"
               min="0"
@@ -707,9 +771,23 @@ export function ElementInspectorPanel({
         </div>
       </CollapsibleSection>
 
-      <p className="text-[10px] text-blue-800/80 border-t border-blue-200/80 pt-2">
+      <p className="text-[10px] text-burgundy-800/80 border-t border-champagne-200 pt-2">
         Tip: Double-click any text on the canvas to edit inline. Drag or use Arrow keys (Shift = 10px) to nudge.
       </p>
+
+      {/* Photo Crop Editor Modal */}
+      {showCropEditor && customElement?.kind === 'image' && customElement.content && (
+        <PhotoCropEditor
+          imageDataUrl={customElement.content}
+          onSave={handleCropSave}
+          onCancel={() => setShowCropEditor(false)}
+          aspectRatio={style.frameShape === 'circle' ? 1 : style.frameShape === 'oval' ? 4/5 : 3/4}
+          initialScale={style.scale}
+          initialRotation={style.rotate}
+          initialFlipX={style.flipX}
+          initialFlipY={style.flipY}
+        />
+      )}
     </div>
   );
 }

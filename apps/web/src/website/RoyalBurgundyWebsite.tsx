@@ -156,7 +156,7 @@ function ResizeHandle({
         window.addEventListener('pointerup', onUp);
       }}
       title="Drag to resize (Shift: lock aspect, Alt: from center)"
-      className={`pointer-events-auto absolute w-3 h-3 bg-white border-2 border-[#286fd1] rounded-sm shadow ${pos.cursor}`}
+      className={`pointer-events-auto absolute w-3 h-3 bg-white border-2 border-[#C8A45D] rounded-sm shadow ${pos.cursor}`}
       style={{
         left: pos.x,
         top: pos.y,
@@ -1239,7 +1239,7 @@ export function RoyalBurgundyWebsite({
           {guides.x.map((gx, i) => (
             <div
               key={`guide-x-${i}`}
-              className="absolute top-0 bottom-0 w-px bg-[#286fd1]/60 pointer-events-none z-20"
+              className="absolute top-0 bottom-0 w-px bg-[#C8A45D]/60 pointer-events-none z-20"
               style={{ left: `${gx}px` }}
               onDoubleClick={() => {
                 const newX = guides.x.filter((_, idx) => idx !== i);
@@ -1250,7 +1250,7 @@ export function RoyalBurgundyWebsite({
           {guides.y.map((gy, i) => (
             <div
               key={`guide-y-${i}`}
-              className="absolute left-0 right-0 h-px bg-[#286fd1]/60 pointer-events-none z-20"
+              className="absolute left-0 right-0 h-px bg-[#C8A45D]/60 pointer-events-none z-20"
               style={{ top: `${gy}px` }}
               onDoubleClick={() => {
                 const newY = guides.y.filter((_, idx) => idx !== i);
@@ -1272,7 +1272,7 @@ export function RoyalBurgundyWebsite({
       {isEditMode && selectedElementId && selBox && !content.elementStyles?.[selectedElementId]?.locked && (
         <div
           aria-hidden="true"
-          className="absolute pointer-events-none z-30 border-2 border-[#286fd1] rounded"
+          className="absolute pointer-events-none z-30 border-2 border-[#C8A45D] rounded"
           style={{
             left: `${selBox.left}px`,
             top: `${selBox.top}px`,
@@ -1299,7 +1299,7 @@ export function RoyalBurgundyWebsite({
               window.addEventListener('pointerup', onUp);
             }}
             title="Drag horizontally to rotate"
-            className="pointer-events-auto absolute -top-6 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#286fd1] shadow cursor-grab"
+            className="pointer-events-auto absolute -top-6 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#C8A45D] shadow cursor-grab"
           />
           {/* 8-Point Resize Handles */}
           {(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br'] as const).map((handle) => (

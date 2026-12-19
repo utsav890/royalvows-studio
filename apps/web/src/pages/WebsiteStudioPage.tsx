@@ -577,11 +577,17 @@ export function WebsiteStudioPage() {
                 }}
                 aria-label="Select project"
               >
-                {allProjects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title}
-                  </option>
-                ))}
+                {allProjects.map((p) => {
+                  const hasDup = allProjects.filter((o) => o.title === p.title).length > 1;
+                  const label = hasDup
+                    ? `${p.title} · ${p.template_id.replace(/-/g, ' ')} (${p.id.slice(0, 4)})`
+                    : p.title;
+                  return (
+                    <option key={p.id} value={p.id}>
+                      {label}
+                    </option>
+                  );
+                })}
               </select>
               <button
                 type="button"

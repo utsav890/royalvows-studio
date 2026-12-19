@@ -962,7 +962,7 @@ export const DEFAULT_SECTIONS: WebsiteSectionMeta[] = [
   { id: 'venue', label: 'Venue & Location', enabled: true },
   { id: 'countdown', label: 'Countdown', enabled: true },
   { id: 'family', label: 'Family Invitation', enabled: true },
-  { id: 'footer', label: 'Footer / RSVP', enabled: true },
+  { id: 'footer', label: 'Grand Closing', enabled: true },
 ];
 
 export const DEFAULT_MOMENTS = [
@@ -1065,7 +1065,9 @@ export function buildInitialWebsiteState(
     moments: DEFAULT_MOMENTS,
     events: mappedEvents,
     mapUrl: `https://maps.google.com/?q=${encodeURIComponent(
-      `${project.venue_name || 'Royal Palace'} ${project.venue_address || ''}`.trim()
+      project.venue_name && project.venue_address
+        ? `${project.venue_name} ${project.venue_address}`
+        : 'Taj Lake Palace, Lake Pichola, Udaipur, Rajasthan'
     )}`,
     brideFamily: `The Family of ${project.bride_name || 'Bride'}`,
     groomFamily: `The Family of ${project.groom_name || 'Groom'}`,
