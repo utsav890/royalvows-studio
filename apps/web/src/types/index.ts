@@ -69,6 +69,8 @@ export interface WebsiteSectionMeta {
   borderStyle?: 'none' | 'subtle' | 'hairline' | 'gold-double';
   animationStyle?: 'none' | 'fade-up' | 'zoom-in';
   padding?: 'compact' | 'comfortable' | 'spacious';
+  layoutMode?: 'stack' | 'horizontal' | 'grid';
+  contentAlign?: 'left' | 'center' | 'right';
   componentKind?: 'card' | 'quote' | 'timeline' | 'divider' | 'highlight';
   badgeText?: string;
 }
@@ -401,6 +403,9 @@ export interface ElementStyleConfig {
   textOverride?: string;
   entranceAnim?: 'none' | 'fade-up' | 'scale-in' | 'slide-left' | 'slide-right' | 'blur-reveal';
   animDelay?: number;
+  width?: number;
+  height?: number;
+  objectFit?: 'cover' | 'contain' | 'fill';
 }
 
 export interface CanvasOverlayElement {

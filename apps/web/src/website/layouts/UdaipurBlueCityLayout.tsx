@@ -436,23 +436,23 @@ export function UdaipurBlueCityLayout({
         key="couple"
         data-rv-section="couple"
         {...sectionClick('couple')}
-        className={`relative px-6 py-16 sm:py-24 text-center rv-reveal ${doubleBorderClass} ${sectionClick('couple').className || ''}`}
-        style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
+        className={`relative px-6 py-12 sm:py-16 text-center rv-reveal ${doubleBorderClass} ${sectionClick('couple').className || ''}`}
+        style={{ backgroundColor: '#F8F3E8', borderColor: '#C8A45D' }}
       >
         <div className="max-w-2xl mx-auto">
           <FloralVineBorder />
 
-          <p data-rv-drag="couple-announcement" className="text-xs uppercase tracking-[0.24em] font-semibold mt-5 mb-2" style={{ color: '#286fd1' }}>
+          <p data-rv-drag="couple-announcement" className="text-xs uppercase tracking-[0.2em] leading-relaxed font-semibold mt-4 mb-2 px-2 break-words" style={{ color: '#173F73' }}>
             {content.announcement || 'Together with their families'}
           </p>
           <h1
             data-rv-drag="couple-names"
-            className="text-4xl sm:text-5xl font-semibold italic leading-tight mb-3"
-            style={{ ...headingFont, color: '#0f1c30' }}
+            className="text-4xl sm:text-5xl font-semibold italic leading-tight mb-3 px-2 break-words"
+            style={{ ...headingFont, color: '#102747' }}
           >
-            {groom} <span style={{ color: '#d4af37' }}>&amp;</span> {bride}
+            {groom} <span style={{ color: '#C8A45D' }}>&amp;</span> {bride}
           </h1>
-          <p data-rv-drag="couple-subtitle" className="text-sm text-[#0f1c30]/75 mb-7 max-w-md mx-auto">
+          <p data-rv-drag="couple-subtitle" className="text-sm text-[#102747]/80 mb-6 max-w-md mx-auto leading-relaxed px-2 break-words">
             {content.blessingSubtitle || 'Request the honour of your presence as we begin our forever in the City of Lakes.'}
           </p>
 
@@ -523,7 +523,7 @@ export function UdaipurBlueCityLayout({
       >
         <div className={`grid grid-cols-1 ${isMobilePreview ? '' : 'md:grid-cols-12'}`}>
           {/* ~3/5 Left: Palace/Mandap Artwork or Featured Event Photo */}
-          <div data-rv-drag="events-artwork" className={`${isMobilePreview ? '' : 'md:col-span-7'} relative overflow-hidden min-h-[340px] sm:min-h-[500px]`}>
+          <div data-rv-drag="events-artwork" className={`${isMobilePreview ? '' : 'md:col-span-7'} relative overflow-hidden min-h-[300px] sm:min-h-[420px]`}>
             <img
               src={primaryEvent.imageUrl || '/assets/templates/udaipur-mandap-bg.jpg'}
               alt={primaryEvent.name}
@@ -611,7 +611,7 @@ export function UdaipurBlueCityLayout({
         key="moments"
         data-rv-section="moments"
         {...sectionClick('moments')}
-        className={`relative px-4 sm:px-8 py-20 sm:py-28 text-center rv-reveal ${sectionClick('moments').className || ''}`}
+        className={`relative px-4 sm:px-8 py-14 sm:py-20 text-center rv-reveal ${sectionClick('moments').className || ''}`}
         style={{ backgroundColor: '#0f1c30', color: '#faf6ef', overflowX: 'clip' }}
       >
         <div className="max-w-5xl mx-auto">

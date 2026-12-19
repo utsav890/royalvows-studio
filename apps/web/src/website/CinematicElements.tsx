@@ -694,7 +694,19 @@ export function CustomThemeSection({
   onSelect?: () => void;
 }) {
   const secPad =
-    section.padding === 'compact' ? 'py-8' : section.padding === 'spacious' ? 'py-20' : padClass;
+    section.padding === 'compact' ? 'py-8' : section.padding === 'spacious' ? 'py-16 sm:py-20' : padClass;
+  const alignClass =
+    section.contentAlign === 'left'
+      ? 'text-left'
+      : section.contentAlign === 'right'
+        ? 'text-right'
+        : 'text-center';
+  const layoutClass =
+    section.layoutMode === 'horizontal'
+      ? 'flex flex-col sm:flex-row items-center gap-6'
+      : section.layoutMode === 'grid'
+        ? 'grid grid-cols-1 sm:grid-cols-2 gap-6 items-center'
+        : '';
   const secBorder =
     section.borderStyle === 'gold-double'
       ? 'border-y-4 border-double'
@@ -723,7 +735,7 @@ export function CustomThemeSection({
         e.stopPropagation();
         onSelect();
       }}
-      className={`relative rv-reveal ${secPad} ${secBorder} px-6 text-center ${
+      className={`relative rv-reveal ${secPad} ${secBorder} px-6 ${alignClass} ${
         onSelect
           ? `cursor-pointer transition-all ${
               isSelected
@@ -767,7 +779,7 @@ export function CustomThemeSection({
         <div
           className={`relative z-10 max-w-2xl mx-auto p-8 rounded-2xl border shadow-sm ${
             kind === 'highlight' || isDarkBg ? 'bg-black/25 backdrop-blur-sm' : 'bg-white/92'
-          } ${kind === 'timeline' ? 'border-l-4 text-left' : ''}`}
+          } ${kind === 'timeline' ? 'border-l-4 text-left' : ''} ${layoutClass}`}
           style={{ borderColor: accentBorder }}
         >
           {section.badgeText && (

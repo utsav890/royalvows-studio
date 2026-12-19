@@ -40,25 +40,10 @@ interface CanvaFloatingToolbarProps {
   onDuplicateSection: () => void;
   onAddPageBelow: () => void;
   onRemoveSection: () => void;
-}
-
-interface CanvaFloatingToolbarProps {
-  selectedElementId: string | null;
-  elementStyle?: ElementStylePatch;
-  activeSectionMeta: WebsiteSectionMeta | null;
-  canMoveUp: boolean;
-  canMoveDown: boolean;
-  onUpdateElementStyle: (patch: ElementStylePatch) => void;
-  onResetElement: () => void;
-  onMoveSection: (dir: -1 | 1) => void;
-  onDuplicateSection: () => void;
-  onAddPageBelow: () => void;
-  onRemoveSection: () => void;
-  /** Position of the selected element in document coordinates */
-  elementPosition?: { x: number; y: number; width: number; height: number } | null;
-  /** Viewport dimensions for edge detection */
-  viewportWidth?: number;
-  viewportHeight?: number;
+  /** Position of the selected element in document coordinates (from selBox) */
+  elementPosition?: { left: number; top: number; width: number; height: number } | null;
+  /** Current zoom level (0-200) */
+  zoom?: number;
 }
 
 export function CanvaFloatingToolbar({
@@ -73,68 +58,13 @@ export function CanvaFloatingToolbar({
   onDuplicateSection,
   onAddPageBelow,
   onRemoveSection,
-  elementPosition,
-  viewportWidth = 1200,
-  viewportHeight = 800,
 }: CanvaFloatingToolbarProps) {
   if (!selectedElementId && !activeSectionMeta) return null;
-
-  // Calculate toolbar position to avoid overlapping the selected element
-  const toolbarHeight = 60; // approximate height
-  const toolbarWidth = 800; // approximate width
-  const offset = 16; // gap between element and toolbar
-
-  let toolbarStyle: React.CSSProperties = {
-    position: 'fixed',
-    top: 16,
-    left: '50%',
-    transform: 'translateX(-50%)',
-    zIndex: 50,
-    maxWidth: 'calc(100vw - 32px)',
-  };
-
-  if (elementPosition && selectedElementId) {
-    // Try to position below the element
-    const elementBottom = elementPosition.y + elementPosition.height + offset;
-    const elementTop = elementPosition.y - toolbarHeight - offset;
-    const elementLeft = elementPosition.x;
-
-    // Check if there's space below
-    const spaceBelow = viewportHeight - elementBottom;
-    const spaceAbove = elementTop;
-
-    if (spaceBelow >= toolbarHeight) {
-      // Position below element
-      toolbarStyle = {
-        ...toolbarStyle,
-        top: Math.min(elementBottom, viewportHeight - toolbarHeight - 16),
-        left: Math.max(16, Math.min(elementLeft, viewportWidth - toolbarWidth - 16)),
-        transform: 'none',
-      };
-    } else if (spaceAbove >= toolbarHeight) {
-      // Position above element
-      toolbarStyle = {
-        ...toolbarStyle,
-        top: Math.max(16, elementTop),
-        left: Math.max(16, Math.min(elementLeft, viewportWidth - toolbarWidth - 16)),
-        transform: 'none',
-      };
-    } else {
-      // Fallback to top center
-      toolbarStyle = {
-        ...toolbarStyle,
-        top: 16,
-        left: '50%',
-        transform: 'translateX(-50%)',
-      };
-    }
-  }
 
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      style={toolbarStyle}
-      className="z-50 flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur border border-champagne-300 shadow-md text-[11px] max-w-full"
+      className="sticky top-0 z-30 mb-2.5 w-full max-w-4xl flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur border border-champagne-300 shadow-sm text-[11px]"
     >
       {selectedElementId ? (
         <>
