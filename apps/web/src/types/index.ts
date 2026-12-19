@@ -424,8 +424,11 @@ export interface ElementStyleConfig {
   textDecoration?: 'none' | 'underline' | 'line-through';
   objectFit?: 'cover' | 'contain' | 'fill';
   aspectLocked?: boolean;
+  /** Responsive tablet overrides (applied on tablet viewports without modifying desktop or mobile) */
+  tablet?: Partial<Omit<ElementStyleConfig, 'mobile' | 'tablet'>>;
+  tabletPosition?: { x: number; y: number };
   /** Responsive mobile overrides (applied only on mobile viewports without modifying desktop) */
-  mobile?: Partial<Omit<ElementStyleConfig, 'mobile'>>;
+  mobile?: Partial<Omit<ElementStyleConfig, 'mobile' | 'tablet'>>;
   mobilePosition?: { x: number; y: number };
 }
 

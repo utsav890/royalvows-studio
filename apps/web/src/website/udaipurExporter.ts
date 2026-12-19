@@ -848,15 +848,6 @@ export function generateUdaipurStandaloneHtml(
       tick(); setInterval(tick, 1000);
     })();
     (function(){
-      var f = document.getElementById('ud-rsvp-form');
-      if (!f) return;
-      f.addEventListener('submit', function(e){
-        e.preventDefault();
-        var name = document.getElementById('ud-rsvp-name').value || 'Guest';
-        f.innerHTML = '<p style="font-weight:600;color:#286fd1">Thank you, ' + name.replace(/</g,'&lt;') + '! Your RSVP has been noted.</p>';
-      });
-    })();
-    (function(){
       var rsvpSec = document.getElementById('udaipur-rsvp');
       var floatBtn = document.querySelector('.ud-float-rsvp');
       if (!rsvpSec || !floatBtn || !('IntersectionObserver' in window)) return;

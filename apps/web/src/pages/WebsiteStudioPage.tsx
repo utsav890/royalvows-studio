@@ -4068,6 +4068,21 @@ export function WebsiteStudioPage() {
                   designDoc={toDesignDocument(project, theme, content)}
                   viewport={previewMode}
                   onUpdateSection={updateSelectedSectionMeta}
+                  onAddElement={(el) => {
+                    commitChange((s) => ({
+                      ...s,
+                      content: {
+                        ...s.content,
+                        canvasElements: [...(s.content.canvasElements || []), el],
+                        elementPositions: {
+                          ...(s.content.elementPositions || {}),
+                          [el.id]: { x: el.x, y: el.y },
+                        },
+                      },
+                    }));
+                    setSelectedElementId(el.id);
+                    success('Element added', `Added "${el.label}" to ${activeSectionMeta.label}.`);
+                  }}
                   onApplySyncedPatches={(stylePatches, positionPatches, textOverrides, vp) => {
                     commitChange((s) => {
                       const nextStyles = { ...(s.content.elementStyles || {}) };
@@ -4077,6 +4092,8 @@ export function WebsiteStudioPage() {
                         const prev = nextStyles[elId] || {};
                         if (vp === 'mobile') {
                           nextStyles[elId] = { ...prev, mobile: { ...(prev.mobile || {}), ...patch } };
+                        } else if (vp === 'tablet') {
+                          nextStyles[elId] = { ...prev, tablet: { ...(prev.tablet || {}), ...patch } };
                         } else {
                           nextStyles[elId] = { ...prev, ...patch };
                         }
@@ -4086,6 +4103,9 @@ export function WebsiteStudioPage() {
                         if (vp === 'mobile') {
                           const prev = nextStyles[elId] || {};
                           nextStyles[elId] = { ...prev, mobilePosition: pos };
+                        } else if (vp === 'tablet') {
+                          const prev = nextStyles[elId] || {};
+                          nextStyles[elId] = { ...prev, tabletPosition: pos };
                         } else {
                           nextPos[elId] = pos;
                         }

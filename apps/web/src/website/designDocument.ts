@@ -40,15 +40,20 @@ export interface DesignDocumentV1 {
   updatedAt: string;
 }
 
+export type DesignViewport = 'desktop' | 'tablet' | 'mobile';
+
 /**
  * Resolve effective element style for a given viewport.
- * Desktop uses base style; Mobile merges `style.mobile` over base without mutating desktop.
+ * Desktop uses base style; Tablet merges `style.tablet`; Mobile merges `style.mobile` over base without mutating desktop.
  */
 export function resolveElementStyle(
   style: ElementStyleConfig | undefined,
-  viewport: 'desktop' | 'mobile'
+  viewport: DesignViewport
 ): ElementStyleConfig {
   const base: ElementStyleConfig = style ? { ...style } : {};
+  if (viewport === 'tablet' && base.tablet) {
+    return { ...base, ...base.tablet };
+  }
   if (viewport === 'mobile' && base.mobile) {
     return { ...base, ...base.mobile };
   }
@@ -59,8 +64,11 @@ export function resolveElementStyle(
 export function resolveElementPosition(
   pos: { x: number; y: number } | undefined,
   style: ElementStyleConfig | undefined,
-  viewport: 'desktop' | 'mobile'
+  viewport: DesignViewport
 ): { x: number; y: number } {
+  if (viewport === 'tablet' && style?.tabletPosition) {
+    return { ...style.tabletPosition };
+  }
   if (viewport === 'mobile' && style?.mobilePosition) {
     return { ...style.mobilePosition };
   }
@@ -165,7 +173,7 @@ export function elementStyleToCssDeclarations(
 export function generateSectionCssFromDocument(
   sectionId: string,
   doc: DesignDocumentV1,
-  viewport: 'desktop' | 'mobile' = 'desktop'
+  viewport: DesignViewport = 'desktop'
 ): string {
   const blocks: string[] = [];
   const prefix = sectionId.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -207,19 +215,25 @@ export function generateSectionHtmlFromDocument(section: WebsiteSectionMeta): st
   return parts.join('\n');
 }
 
-/** Generate responsive @media (max-width: 640px) CSS rules for standalone HTML/ZIP exports. */
+/** Generate responsive @media CSS rules for Tablet (<=1024px) & Mobile (<=640px) overrides in standalone exports. */
 export function generateMobileOverridesCss(
   elementStyles: Record<string, ElementStyleConfig> | undefined
 ): string {
   if (!elementStyles) return '';
-  const rules: string[] = [];
+  const tabletRules: string[] = [];
+  const mobileRules: string[] = [];
   Object.entries(elementStyles).forEach(([id, st]) => {
-    if (!st.mobile && !st.mobilePosition) return;
-    const decls = elementStyleToCssDeclarations(st.mobile || {}, st.mobilePosition);
-    if (decls.length > 0) {
-      rules.push(`  [data-rv-drag="${id}"] { ${decls.join(' ')} }`);
+    if (st.tablet || st.tabletPosition) {
+      const decls = elementStyleToCssDeclarations(st.tablet || {}, st.tabletPosition);
+      if (decls.length > 0) tabletRules.push(`  [data-rv-drag="${id}"] { ${decls.join(' ')} }`);
+    }
+    if (st.mobile || st.mobilePosition) {
+      const decls = elementStyleToCssDeclarations(st.mobile || {}, st.mobilePosition);
+      if (decls.length > 0) mobileRules.push(`  [data-rv-drag="${id}"] { ${decls.join(' ')} }`);
     }
   });
-  if (rules.length === 0) return '';
-  return `@media (max-width: 640px) {\n${rules.join('\n')}\n}`;
+  const blocks: string[] = [];
+  if (tabletRules.length > 0) blocks.push(`@media (max-width: 1024px) {\n${tabletRules.join('\n')}\n}`);
+  if (mobileRules.length > 0) blocks.push(`@media (max-width: 640px) {\n${mobileRules.join('\n')}\n}`);
+  return blocks.join('\n');
 }

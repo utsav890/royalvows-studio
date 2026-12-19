@@ -1,11 +1,25 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
-import { Crown, Eye, Search, Sparkles, Monitor, Smartphone, X, Globe, Clapperboard, Loader2 } from 'lucide-react';
+import {
+  Crown,
+  Eye,
+  Search,
+  Sparkles,
+  Monitor,
+  Smartphone,
+  X,
+  Globe,
+  Clapperboard,
+  Loader2,
+  Heart,
+  Filter,
+  LayoutGrid,
+} from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { buildInitialWebsiteState, THEME_PRESETS } from '@/website/defaults';
-import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
+import { TEMPLATE_REGISTRY, getTemplateTags, getTemplateCollections, type TemplateDefinition } from '@/website/templates/registry';
 import { useToast } from '@/components/Toast';
 import type { Template, Project } from '@/types';
 
@@ -27,7 +41,61 @@ const SAMPLE_PROJECT: Project = {
   updated_at: new Date().toISOString(),
 };
 
-const CATEGORIES = ['All', 'Storybook', 'Featured', 'Royal', 'Floral', 'Minimal', 'Traditional', 'Regional'];
+const CATEGORIES = [
+  'All Templates',
+  'Storybook Invitations',
+  'Royal Indian',
+  'Rajasthani',
+  'Floral',
+  'Traditional',
+  'Minimal',
+  'Modern',
+  'Cinematic',
+  'Luxury',
+  'Favorites',
+  'Recent',
+] as const;
+
+const COLLECTIONS = [
+  'All Collections',
+  'Storybook Wedding Collection',
+  'Royal Rajasthan Collection',
+  'Floral Romance Collection',
+  'Minimal Luxury Collection',
+  'Modern Indian Collection',
+] as const;
+
+const SORT_OPTIONS = [
+  { value: 'featured', label: 'Featured' },
+  { value: 'recent', label: 'Recently Used' },
+  { value: 'alpha', label: 'A – Z' },
+] as const;
+
+const LAYOUTS = [
+  { value: 'all', label: 'All Layouts' },
+  { value: 'udaipur-blue-city', label: 'Udaipur Blue City' },
+  { value: 'classic-arch', label: 'Classic Arch' },
+  { value: 'royal-framed', label: 'Royal Framed' },
+  { value: 'editorial-split', label: 'Editorial Split' },
+  { value: 'modern-minimal', label: 'Modern Minimal' },
+] as const;
+
+function readStorageArray<T>(key: string, fallback: T[]): T[] {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T[]) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorageArray<T>(key: string, value: T[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore
+  }
+}
 
 export function TemplateGalleryPage() {
   const navigate = useNavigate();
@@ -38,20 +106,30 @@ export function TemplateGalleryPage() {
   });
 
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState<string>('All Templates');
+  const [collection, setCollection] = useState<string>('All Collections');
+  const [layoutFilter, setLayoutFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'featured' | 'recent' | 'alpha'>('featured');
+  const [colorFilter, setColorFilter] = useState<string>('');
+  const [favorites, setFavorites] = useState<string[]>(() => readStorageArray('rv_fav_templates_gallery', []));
+  const [recentIds, setRecentIds] = useState<string[]>(() => readStorageArray('rv_recent_templates_gallery', []));
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [openingInStudio, setOpeningInStudio] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
 
   const openInStudio = async (templateId: string) => {
     setOpeningInStudio(templateId);
     try {
+      const tplName = TEMPLATE_REGISTRY[templateId]?.name || templateId.replace(/-/g, ' ');
+      const shortId = String(Date.now()).slice(-4);
       const project = await api.createProject({
-        title: 'New Invitation',
+        title: `${tplName} · #${shortId}`,
         template_id: templateId,
         language: 'bilingual',
         project_type: 'website',
       });
+      recordRecent(templateId);
       navigate(`/projects/${project.id}/studio`);
     } catch (err) {
       console.error('Failed to create project:', err);
@@ -59,6 +137,22 @@ export function TemplateGalleryPage() {
     } finally {
       setOpeningInStudio(null);
     }
+  };
+
+  const recordRecent = (id: string) => {
+    setRecentIds((prev) => {
+      const next = [id, ...prev.filter((x) => x !== id)].slice(0, 8);
+      writeStorageArray('rv_recent_templates_gallery', next);
+      return next;
+    });
+  };
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      writeStorageArray('rv_fav_templates_gallery', next);
+      return next;
+    });
   };
 
   const getTemplateCategory = (t: Template & { category?: string; featured?: boolean }) => {
@@ -102,23 +196,56 @@ export function TemplateGalleryPage() {
   }, [templates]);
 
   const filteredTemplates = useMemo(() => {
-    return mergedTemplates.filter((t) => {
+    const q = search.trim().toLowerCase();
+    const list = mergedTemplates.filter((t) => {
       const cat = getTemplateCategory(t);
-      const matchesCat =
-        category === 'All' ||
-        (category === 'Featured' && t.featured) ||
-        cat.toLowerCase() === category.toLowerCase();
-      const q = search.trim().toLowerCase();
-      const matchesSearch =
-        !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
-      return matchesCat && matchesSearch;
+      const tags = getTemplateTags(TEMPLATE_REGISTRY[t.id] || { id: t.id, category: cat, featured: t.featured } as TemplateDefinition);
+      const cols = getTemplateCollections(TEMPLATE_REGISTRY[t.id] || { id: t.id, category: cat, featured: t.featured } as TemplateDefinition);
+      const matchSearch =
+        !q ||
+        t.name.toLowerCase().includes(q) ||
+        t.description.toLowerCase().includes(q) ||
+        tags.some((tag) => tag.toLowerCase().includes(q));
+      const matchCat =
+        category === 'All Templates' ||
+        (category === 'Favorites' && favorites.includes(t.id)) ||
+        (category === 'Recent' && recentIds.includes(t.id)) ||
+        tags.includes(category);
+      const matchCol = collection === 'All Collections' || cols.includes(collection);
+      const matchLayout = layoutFilter === 'all' || (TEMPLATE_REGISTRY[t.id]?.layoutVariant === layoutFilter);
+      const matchColor = !colorFilter || (TEMPLATE_REGISTRY[t.id]?.theme.primaryColor === colorFilter || TEMPLATE_REGISTRY[t.id]?.theme.secondaryColor === colorFilter);
+      return matchSearch && matchCat && matchCol && matchLayout && matchColor;
     });
-  }, [mergedTemplates, category, search]);
+
+    if (sortBy === 'alpha') {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortBy === 'recent') {
+      return [...list].sort((a, b) => {
+        const ia = recentIds.indexOf(a.id);
+        const ib = recentIds.indexOf(b.id);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+    }
+    return [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
+  }, [mergedTemplates, search, category, collection, layoutFilter, sortBy, colorFilter, favorites, recentIds]);
 
   const featuredTemplates = useMemo(
     () => mergedTemplates.filter((t) => t.featured),
     [mergedTemplates]
   );
+
+  const uniqueColors = useMemo(() => {
+    const colors = new Set<string>();
+    mergedTemplates.forEach((t) => {
+      const reg = TEMPLATE_REGISTRY[t.id];
+      if (reg) {
+        colors.add(reg.theme.primaryColor);
+        colors.add(reg.theme.secondaryColor);
+      }
+    });
+    return Array.from(colors);
+  }, [mergedTemplates]);
 
   if (isLoading) {
     return (
@@ -144,6 +271,7 @@ export function TemplateGalleryPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
+      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="font-heading text-3xl font-semibold text-burgundy-950">Template Gallery</h1>
@@ -152,25 +280,132 @@ export function TemplateGalleryPage() {
           </p>
         </div>
 
-        <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-champagne-500 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            className="input-field pl-9 py-2 text-sm"
-            placeholder="Search templates..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-champagne-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              className="input-field pl-9 py-2 text-sm"
+              placeholder="Search templates, Rajasthani, floral..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowFilters(!showFilters)}
+            className={`btn-secondary flex items-center gap-1.5 ${showFilters ? 'bg-burgundy-100 border-burgundy-300' : ''}`}
+          >
+            <Filter className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Filters</span>
+          </button>
         </div>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="flex flex-wrap gap-2">
+      {/* Expandable Filters Panel */}
+      <div className={`${showFilters ? 'block' : 'hidden'} animate-slide-down`}>
+        <div className="card-premium p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-heading text-lg font-semibold text-burgundy-950">Filters</h3>
+            <button
+              type="button"
+              onClick={() => {
+                setCategory('All Templates');
+                setCollection('All Collections');
+                setLayoutFilter('all');
+                setColorFilter('');
+              }}
+              className="text-xs text-burgundy-700 hover:underline"
+            >
+              Clear All
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Category */}
+            <div>
+              <label className="block text-xs font-medium text-burgundy-900 mb-1">Category</label>
+              <select
+                className="input-field py-1.5 text-xs"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Collection */}
+            <div>
+              <label className="block text-xs font-medium text-burgundy-900 mb-1">Collection</label>
+              <select
+                className="input-field py-1.5 text-xs"
+                value={collection}
+                onChange={(e) => setCollection(e.target.value)}
+              >
+                {COLLECTIONS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Layout */}
+            <div>
+              <label className="block text-xs font-medium text-burgundy-900 mb-1">Layout</label>
+              <select
+                className="input-field py-1.5 text-xs"
+                value={layoutFilter}
+                onChange={(e) => setLayoutFilter(e.target.value)}
+              >
+                {LAYOUTS.map((l) => (
+                  <option key={l.value} value={l.value}>{l.label}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Color */}
+            <div>
+              <label className="block text-xs font-medium text-burgundy-900 mb-1">Primary Color</label>
+              <select
+                className="input-field py-1.5 text-xs"
+                value={colorFilter}
+                onChange={(e) => setColorFilter(e.target.value)}
+              >
+                <option value="">Any Color</option>
+                {uniqueColors.map((c) => (
+                  <option key={c} value={c} style={{ backgroundColor: c, color: '#fff' }}>
+                    {' '}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Sort */}
+          <div>
+            <label className="block text-xs font-medium text-burgundy-900 mb-1">Sort By</label>
+            <select
+              className="input-field py-1.5 text-xs max-w-xs"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'featured' | 'recent' | 'alpha')}
+            >
+              {SORT_OPTIONS.map((s) => (
+                <option key={s.value} value={s.value}>{s.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Category Filter Pills - always visible on mobile */}
+      <div className="hidden sm:flex flex-wrap gap-2">
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
             onClick={() => setCategory(cat)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
+            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
               category === cat
                 ? 'bg-burgundy-950 text-ivory-50'
                 : 'bg-white border border-champagne-200 text-dark-brown-700 hover:bg-champagne-50'
@@ -182,7 +417,7 @@ export function TemplateGalleryPage() {
       </div>
 
       {/* Featured Highlight */}
-      {category === 'All' && !search.trim() && featuredTemplates.length > 0 && (
+      {category === 'All Templates' && !search.trim() && featuredTemplates.length > 0 && (
         <section className="space-y-3">
           <h2 className="font-heading text-xl font-semibold text-burgundy-950 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-antique-gold-950" />
@@ -195,6 +430,8 @@ export function TemplateGalleryPage() {
                 template={template}
                 onPreview={() => setPreviewTemplate(template)}
                 onOpenInStudio={openInStudio}
+                isFavorite={favorites.includes(template.id)}
+                onToggleFavorite={() => toggleFavorite(template.id)}
               />
             ))}
           </div>
@@ -204,18 +441,28 @@ export function TemplateGalleryPage() {
       {/* All Filtered Templates */}
       <section className="space-y-3">
         <h2 className="font-heading text-xl font-semibold text-burgundy-950">
-          {category === 'All' ? 'All Templates' : `${category} Templates`} ({filteredTemplates.length})
+          {category === 'All Templates' ? 'All Templates' : `${category} Templates`} ({filteredTemplates.length})
         </h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredTemplates.map((template) => (
-            <TemplateCard
-              key={template.id}
-              template={template}
-              onPreview={() => setPreviewTemplate(template)}
-              onOpenInStudio={openInStudio}
-            />
-          ))}
-        </div>
+        {filteredTemplates.length === 0 ? (
+          <div className="p-8 text-center rounded-xl border border-dashed border-champagne-300 text-champagne-600">
+            <LayoutGrid className="w-10 h-10 mx-auto mb-2 text-champagne-400" />
+            <p className="font-medium">No templates match your filters.</p>
+            <p className="text-xs mt-1">Try adjusting your search or filters.</p>
+          </div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredTemplates.map((template) => (
+              <TemplateCard
+                key={template.id}
+                template={template}
+                onPreview={() => setPreviewTemplate(template)}
+                onOpenInStudio={openInStudio}
+                isFavorite={favorites.includes(template.id)}
+                onToggleFavorite={() => toggleFavorite(template.id)}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Dedicated Full-Screen Template Preview Modal */}
@@ -280,7 +527,13 @@ export function TemplateGalleryPage() {
           </header>
 
           <div className="flex-1 overflow-y-auto p-6 flex justify-center bg-champagne-100/60">
-            <div className={previewDevice === 'mobile' ? 'w-[390px] max-w-full' : 'w-full max-w-4xl'}>
+            <div
+              className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative ${
+                previewDevice === 'mobile'
+                  ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
+                  : 'w-full max-w-4xl'
+              }`}
+            >
               <RoyalBurgundyWebsite
                 project={{ ...SAMPLE_PROJECT, template_id: previewTemplate.id }}
                 theme={previewPreset || previewState.theme}
@@ -299,31 +552,75 @@ function TemplateCard({
   template,
   onPreview,
   onOpenInStudio,
+  isFavorite,
+  onToggleFavorite,
 }: {
   template: Template;
   onPreview: () => void;
   onOpenInStudio: (templateId: string) => void;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
 }) {
-  const primary = template.color_config?.primary || '#0F4C5C';
-  const secondary = template.color_config?.secondary || '#C5A059';
-  const background = template.color_config?.background || '#FBF7F0';
-  const accent = template.color_config?.accent || '#E6F0F2';
+  const reg = TEMPLATE_REGISTRY[template.id];
+  const primary = template.color_config?.primary || reg?.theme.primaryColor || '#0F4C5C';
+  const secondary = template.color_config?.secondary || reg?.theme.secondaryColor || '#C5A059';
+  const background = template.color_config?.background || reg?.theme.backgroundColor || '#FBF7F0';
+  const accent = template.color_config?.accent || reg?.theme.accentColor || '#E6F0F2';
+
+  // Use actual template preview image if available
+  const previewImage = template.preview_image || (reg ? `/assets/templates/${reg.id}-preview.jpg` : null);
 
   return (
     <article className="card-premium overflow-hidden group flex flex-col">
-      <div
-        className="relative aspect-[4/3] overflow-hidden flex flex-col items-center justify-center p-5 text-center"
-        style={{ background: `linear-gradient(160deg, ${primary} 0%, ${background} 100%)` }}
-      >
-        <div
-          className="w-full h-full rounded-t-[120px] rounded-b-xl border-2 flex flex-col items-center justify-center p-4"
-          style={{ borderColor: secondary, backgroundColor: `${primary}e6` }}
-        >
-          <Crown className="w-9 h-9 mb-2" style={{ color: secondary }} aria-hidden="true" />
-          <p className="font-heading text-xl font-semibold text-ivory-50">{template.name}</p>
-          <p className="text-[10px] tracking-[0.2em] uppercase mt-1" style={{ color: secondary }}>
-            Ananya &amp; Aarav
-          </p>
+      <div className="relative aspect-[4/3] overflow-hidden">
+        {previewImage ? (
+          <img
+            src={previewImage}
+            alt={`${template.name} preview`}
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+          />
+        ) : (
+          <div
+            className="w-full h-full flex flex-col items-center justify-center p-5 text-center"
+            style={{ background: `linear-gradient(160deg, ${primary} 0%, ${background} 100%)` }}
+          >
+            <div
+              className="w-full h-full rounded-t-[120px] rounded-b-xl border-2 flex flex-col items-center justify-center p-4"
+              style={{ borderColor: secondary, backgroundColor: `${primary}e6` }}
+            >
+              <Crown className="w-9 h-9 mb-2" style={{ color: secondary }} aria-hidden="true" />
+              <p className="font-heading text-xl font-semibold text-ivory-50">{template.name}</p>
+              <p className="text-[10px] tracking-[0.2em] uppercase mt-1" style={{ color: secondary }}>
+                Ananya &amp; Aarav
+              </p>
+            </div>
+          </div>
+        )}
+        <div className="absolute top-2 right-2 flex items-center gap-1">
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onToggleFavorite(); }}
+            title={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
+            className="p-1.5 rounded-full bg-white/90 hover:bg-white shadow-sm transition-colors"
+          >
+            <Heart
+              className={`w-4 h-4 ${isFavorite ? 'fill-rose-600 text-rose-600' : 'text-dark-brown-600'}`}
+            />
+          </button>
+        </div>
+        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between px-2">
+          <span
+            className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-white/90 backdrop-blur-sm"
+            style={{ color: primary }}
+          >
+            {reg?.category || 'Template'}
+          </span>
+          {reg?.featured && (
+            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-antique-gold-950 text-ivory-50">
+              Featured
+            </span>
+          )}
         </div>
       </div>
 
@@ -346,29 +643,26 @@ function TemplateCard({
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-3 mt-auto border-t border-champagne-100">
-          <button onClick={onPreview} className="btn-secondary py-2 px-3 text-xs">
+          <button onClick={onPreview} className="btn-secondary py-2 px-3 text-xs flex items-center justify-center gap-1">
             <Eye className="w-3.5 h-3.5" />
             Preview
           </button>
           <button
             onClick={() => onOpenInStudio(template.id)}
-            className="btn-primary py-2 px-3 text-xs text-center"
+            className="btn-primary py-2 px-3 text-xs flex items-center justify-center gap-1"
           >
-            <Globe className="w-3.5 h-3.5 mr-1" />
+            <Globe className="w-3.5 h-3.5" />
             Open in Studio
           </button>
         </div>
         <div className="grid grid-cols-2 gap-2 pt-1">
           <NavLink
             to={`/projects/new?template=${template.id}&type=video`}
-            className="btn-secondary py-2 px-3 text-xs text-center"
+            className="btn-secondary py-2 px-3 text-xs text-center flex items-center justify-center gap-1"
           >
-            <Clapperboard className="w-3.5 h-3.5 mr-1" />
+            <Clapperboard className="w-3.5 h-3.5" />
             Generate Video
           </NavLink>
-          <button onClick={() => onPreview()} className="btn-ghost py-2 px-3 text-xs text-center">
-            Preview
-          </button>
         </div>
       </div>
     </article>

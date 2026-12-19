@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
-import { Code2, RefreshCw, ArrowDownToLine, AlertTriangle, CheckCircle2, Smartphone, Monitor } from 'lucide-react';
-import type { ElementStyleConfig, WebsiteSectionMeta } from '@/types';
-import type { DesignDocumentV1 } from '@/website/designDocument';
+import { useMemo, useState } from 'react';
+import { Code2, RefreshCw, ArrowDownToLine, AlertTriangle, CheckCircle2, Smartphone, Monitor, Tablet, Plus } from 'lucide-react';
+import type { CanvasOverlayElement, ElementStyleConfig, WebsiteSectionMeta } from '@/types';
+import type { DesignDocumentV1, DesignViewport } from '@/website/designDocument';
 import {
   generateSectionCssFromDocument,
   generateSectionHtmlFromDocument,
@@ -11,23 +11,26 @@ import { parseAndValidateCss, parseAndValidateHtml } from '@/website/codeSync';
 interface TwoWayCodePanelProps {
   section: WebsiteSectionMeta;
   designDoc: DesignDocumentV1;
-  viewport: 'desktop' | 'mobile';
+  viewport: DesignViewport;
   onUpdateSection: (patch: Partial<WebsiteSectionMeta>) => void;
+  onAddElement?: (el: CanvasOverlayElement) => void;
   onApplySyncedPatches: (
     stylePatches: Record<string, Partial<ElementStyleConfig>>,
     positionPatches: Record<string, { x: number; y: number }>,
     textOverrides: Record<string, string>,
-    viewport: 'desktop' | 'mobile'
+    viewport: DesignViewport
   ) => void;
 }
 
 export function TwoWayCodePanel({
   section,
   designDoc,
-  viewport,
+  viewport: initialViewport,
   onUpdateSection,
+  onAddElement,
   onApplySyncedPatches,
 }: TwoWayCodePanelProps) {
+  const [codeViewport, setCodeViewport] = useState<DesignViewport>(initialViewport);
   const cssVal = section.customCss || '';
   const htmlVal = section.customHtml || '';
 
@@ -35,7 +38,7 @@ export function TwoWayCodePanel({
   const htmlCheck = useMemo(() => parseAndValidateHtml(htmlVal), [htmlVal]);
 
   const handleGenerateFromCanvas = () => {
-    const genCss = generateSectionCssFromDocument(section.id, designDoc, viewport);
+    const genCss = generateSectionCssFromDocument(section.id, designDoc, codeViewport);
     const genHtml = generateSectionHtmlFromDocument(section);
     onUpdateSection({
       customCss: genCss || cssVal,
@@ -49,8 +52,30 @@ export function TwoWayCodePanel({
       cssCheck.stylePatches,
       cssCheck.positionPatches,
       htmlCheck.textOverrides,
-      viewport
+      codeViewport
     );
+  };
+
+  const addQuickElement = (kind: 'heading' | 'text' | 'button' | 'card') => {
+    if (!onAddElement) return;
+    const id = `${section.id}-${kind}-${Date.now().toString().slice(-4)}`;
+    const defaults: Record<typeof kind, { label: string; content: string; elKind: CanvasOverlayElement['kind'] }> = {
+      heading: { label: 'Heading', content: 'New Royal Heading', elKind: 'text' },
+      text: { label: 'Paragraph', content: 'Add your wedding note or message here.', elKind: 'text' },
+      button: { label: 'Button', content: 'View Details', elKind: 'text' },
+      card: { label: 'Card Box', content: 'Highlighted celebration detail', elKind: 'text' },
+    };
+    const d = defaults[kind];
+    onAddElement({
+      id,
+      sectionId: section.id,
+      kind: d.elKind,
+      label: d.label,
+      content: d.content,
+      x: 40,
+      y: 40,
+      width: kind === 'button' ? 160 : 280,
+    });
   };
 
   const syncableCount =
@@ -65,17 +90,50 @@ export function TwoWayCodePanel({
           <Code2 className="w-3.5 h-3.5 text-antique-gold-950" />
           Two-Way Code Mode
         </span>
-        <span
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-            viewport === 'mobile'
-              ? 'bg-amber-100 text-amber-800 border border-amber-200'
-              : 'bg-blue-50 text-blue-800 border border-blue-200'
-          }`}
-        >
-          {viewport === 'mobile' ? <Smartphone className="w-3 h-3" /> : <Monitor className="w-3 h-3" />}
-          {viewport === 'mobile' ? 'Mobile' : 'Desktop'}
-        </span>
       </div>
+
+      {/* 3-way Desktop / Tablet / Mobile breakpoint switcher */}
+      <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-champagne-100 border border-champagne-200">
+        {([
+          { id: 'desktop' as const, label: 'Desktop', Icon: Monitor },
+          { id: 'tablet' as const, label: 'Tablet', Icon: Tablet },
+          { id: 'mobile' as const, label: 'Mobile', Icon: Smartphone },
+        ]).map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setCodeViewport(id)}
+            className={`inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-md text-[10px] font-semibold transition-colors ${
+              codeViewport === id
+                ? 'bg-white text-burgundy-950 shadow-sm'
+                : 'text-dark-brown-600 hover:text-burgundy-950'
+            }`}
+          >
+            <Icon className="w-3 h-3" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Structural Quick-Add Elements */}
+      {onAddElement && (
+        <div className="space-y-1">
+          <span className="text-[10px] font-semibold text-dark-brown-700">Add Structural Element</span>
+          <div className="grid grid-cols-4 gap-1">
+            {(['heading', 'text', 'button', 'card'] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => addQuickElement(kind)}
+                className="inline-flex items-center justify-center gap-0.5 py-1 px-1 rounded-md border border-champagne-300 bg-white hover:bg-champagne-50 text-[10px] font-semibold text-burgundy-950 capitalize"
+              >
+                <Plus className="w-2.5 h-2.5" />
+                {kind}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Two-way sync action bar */}
       <div className="grid grid-cols-2 gap-1.5">
@@ -104,7 +162,7 @@ export function TwoWayCodePanel({
       <div className="space-y-1">
         <div className="flex items-center justify-between">
           <label className="text-[10px] font-semibold text-dark-brown-700">
-            Section CSS ({viewport})
+            Section CSS ({codeViewport})
           </label>
           {cssVal.trim() && cssCheck.valid && (
             <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-emerald-700">
