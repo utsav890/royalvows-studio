@@ -21,7 +21,7 @@
   }
 
   body {
-    @apply font-body text-dark-brown-900 bg-ivory-50 antialiased;
+    @apply font-body text-dark-brown-900 bg-ivory-50 antialiased overflow-x-hidden;
   }
 
   h1,
@@ -177,8 +177,7 @@
     border-radius: 4px;
   }
   [data-rv-edit-mode="1"] [data-rv-drag][data-rv-selected="1"] {
-    outline: 2px solid #286fd1;
-    outline-offset: 4px;
+    outline: none;
     border-radius: 6px;
   }
   [data-rv-edit-mode="1"] [data-rv-drag]:active {
@@ -201,8 +200,7 @@
     border-radius: 4px;
   }
   [data-rv-edit-mode="1"] [data-rv-drag][data-rv-selected="1"] {
-    outline: 2px solid #286fd1;
-    outline-offset: 4px;
+    outline: none;
     border-radius: 6px;
   }
   [data-rv-edit-mode="1"] [data-rv-drag]:active {

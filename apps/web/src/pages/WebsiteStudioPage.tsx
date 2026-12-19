@@ -613,7 +613,7 @@ export function WebsiteStudioPage() {
           </span>
         </div>
 
-        <div className="flex flex-wrap xl:flex-nowrap items-center gap-1">
+        <div className="flex items-center flex-nowrap gap-1 min-w-0 overflow-x-auto ml-auto">
           <button
             onClick={handleUndo}
             disabled={history.length === 0}
@@ -835,49 +835,51 @@ export function WebsiteStudioPage() {
             </button>
           )}
 
-          <button
-            onClick={() => setShowReelModal(true)}
-            className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
-            title="Convert edited template into an animated Instagram/WhatsApp Reel"
-          >
-            <Clapperboard className="w-3.5 h-3.5" />
-            <span className="hidden 2xl:inline">Convert to Reel</span>
-            <span className="hidden sm:inline 2xl:hidden">Reel</span>
-          </button>
-          <button
-            onClick={() => setShowAnimationStudio(true)}
-            className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#e6c35c] hover:bg-[#d4af37] text-[#4f0e1c] border border-[#b8922d] shadow-[0_0_10px_rgba(212,175,55,0.3)] transition-all shrink-0"
-            title="Open Animation Studio — Auto-animate your invitation"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Animate</span>
-          </button>
-          <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-2.5 text-xs shrink-0" title="Open standalone preview">
-            <Eye className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Preview</span>
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="btn-secondary py-1.5 px-2.5 text-xs shrink-0"
-            title="Save (Ctrl+S)"
-          >
-            {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">Save</span>
-          </button>
-          <button
-            onClick={handlePublish}
-            disabled={isPublishing}
-            className="btn-secondary py-1.5 px-2.5 text-xs shrink-0"
-            title="Publish guest invitation"
-          >
-            {isPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
-            <span className="hidden xl:inline">Publish</span>
-          </button>
-          <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3 text-xs shrink-0">
-            <Download className="w-3.5 h-3.5" />
-            Export
-          </button>
+          <div className="flex items-center gap-1 flex-nowrap shrink-0 ml-1 pl-1 border-l border-champagne-200">
+            <button
+              onClick={() => setShowReelModal(true)}
+              className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
+              title="Convert edited template into an animated Instagram/WhatsApp Reel"
+            >
+              <Clapperboard className="w-3.5 h-3.5" />
+              <span className="hidden 2xl:inline">Convert to Reel</span>
+              <span className="hidden sm:inline 2xl:hidden">Reel</span>
+            </button>
+            <button
+              onClick={() => setShowAnimationStudio(true)}
+              className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#e6c35c] hover:bg-[#d4af37] text-[#4f0e1c] border border-[#b8922d] shadow-[0_0_10px_rgba(212,175,55,0.3)] transition-all shrink-0"
+              title="Open Animation Studio — Auto-animate your invitation"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Animate</span>
+            </button>
+            <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-2.5 text-xs shrink-0" title="Open standalone preview">
+              <Eye className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Preview</span>
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isSaving}
+              className="btn-secondary py-1.5 px-2.5 text-xs shrink-0"
+              title="Save (Ctrl+S)"
+            >
+              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">Save</span>
+            </button>
+            <button
+              onClick={handlePublish}
+              disabled={isPublishing}
+              className="btn-secondary py-1.5 px-2.5 text-xs shrink-0"
+              title="Publish guest invitation"
+            >
+              {isPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
+              <span className="hidden xl:inline">Publish</span>
+            </button>
+            <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3 text-xs shrink-0">
+              <Download className="w-3.5 h-3.5" />
+              Export
+            </button>
+          </div>
         </div>
       </header>
 

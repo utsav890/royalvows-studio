@@ -354,25 +354,27 @@ export function UdaipurBlueCityLayout({
       </div>
 
       {/* Center Couple Names inside Translucent Royal Banner */}
-      <div className="rv-hero-card relative z-10 max-w-xl mx-auto w-full mt-auto mb-6 px-5 py-6 rounded-2xl border backdrop-blur-md shadow-2xl"
+      <div
+        className="rv-hero-card relative z-10 max-w-xl mx-auto w-full mt-auto mb-6 px-5 py-6 rounded-2xl border backdrop-blur-md shadow-2xl overflow-x-clip"
         style={{
-          backgroundColor: 'rgba(11, 34, 66, 0.62)',
-          borderColor: 'rgba(232, 201, 122, 0.65)',
+          backgroundColor: 'rgba(11, 34, 66, 0.72)',
+          borderColor: 'rgba(232, 198, 122, 0.68)',
+          color: '#FAF5EC',
         }}
       >
         <p
           data-rv-drag="hero-announcement"
           className="text-[11px] uppercase tracking-[0.24em] font-medium mb-2"
-          style={{ color: '#E8C97A' }}
+          style={{ color: '#E8C67A' }}
         >
           {content.announcement || 'Together with their families'}
         </p>
         <h1
           data-rv-drag="hero-couple-names"
-          className="text-4xl sm:text-5xl md:text-6xl font-semibold italic leading-tight break-words"
-          style={{ ...headingFont, color: '#FBF6EC' }}
+          className="text-4xl sm:text-5xl md:text-6xl font-semibold italic leading-tight break-words max-w-full"
+          style={{ ...headingFont, color: '#FAF5EC' }}
         >
-          {groom} <span style={{ color: '#E8C97A' }}>&amp;</span> {bride}
+          {groom} <span style={{ color: '#E8C67A' }}>&amp;</span> {bride}
         </h1>
 
         <RoyalLotusDivider dark />
@@ -380,16 +382,16 @@ export function UdaipurBlueCityLayout({
         {/* Date & Venue Ribbon */}
         <div
           data-rv-drag="hero-date-ribbon"
-          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm font-medium mt-2"
-          style={{ color: '#FBF6EC' }}
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm font-medium mt-2 max-w-full"
+          style={{ color: '#FAF5EC' }}
         >
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5" style={{ color: '#E8C97A' }} />
+          <span className="inline-flex items-center gap-1.5" style={{ color: '#FAF5EC' }}>
+            <Calendar className="w-3.5 h-3.5" style={{ color: '#E8C67A' }} />
             {formattedDate}
           </span>
           {project.venue_name && (
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5" style={{ color: '#E8C97A' }} />
+            <span className="inline-flex items-center gap-1.5" style={{ color: '#FAF5EC' }}>
+              <MapPin className="w-3.5 h-3.5" style={{ color: '#E8C67A' }} />
               {project.venue_name}
             </span>
           )}

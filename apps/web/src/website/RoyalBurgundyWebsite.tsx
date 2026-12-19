@@ -538,36 +538,44 @@ export function RoyalBurgundyWebsite({
         el.removeAttribute('data-rv-selected');
       }
     });
-    if (isEditMode && selectedElementId) {
-      const selEl = root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`);
-      if (selEl) {
-        // Get the element's natural dimensions
-        const rect = selEl.getBoundingClientRect();
-        const rootRect = root.getBoundingClientRect();
-        
-        // Convert to document coordinates (pre-scale)
-        const docLeft = (rect.left - rootRect.left) / (zoom / 100);
-        const docTop = (rect.top - rootRect.top) / (zoom / 100);
-        const docWidth = rect.width / (zoom / 100);
-        const docHeight = rect.height / (zoom / 100);
-        
-        const newSelBox = {
-          left: docLeft,
-          top: docTop,
-          width: docWidth,
-          height: docHeight,
-        };
-        setSelBox(newSelBox);
-        onReportSelectionBox?.(newSelBox);
+    const updateSelBox = () => {
+      if (isEditMode && selectedElementId) {
+        const selEl = root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`);
+        if (selEl) {
+          const rect = selEl.getBoundingClientRect();
+          const rootRect = root.getBoundingClientRect();
+          const scaleX = root.offsetWidth > 0 ? rootRect.width / root.offsetWidth : (zoom / 100 || 1);
+          const scaleY = root.offsetHeight > 0 ? rootRect.height / root.offsetHeight : (zoom / 100 || 1);
+          const newSelBox = {
+            left: (rect.left - rootRect.left) / scaleX,
+            top: (rect.top - rootRect.top) / scaleY,
+            width: rect.width / scaleX,
+            height: rect.height / scaleY,
+          };
+          setSelBox(newSelBox);
+          onReportSelectionBox?.(newSelBox);
+        } else {
+          setSelBox(null);
+          onReportSelectionBox?.(null);
+        }
       } else {
         setSelBox(null);
         onReportSelectionBox?.(null);
       }
-    } else {
-      setSelBox(null);
-      onReportSelectionBox?.(null);
-    }
+    };
+    updateSelBox();
+    window.addEventListener('resize', updateSelBox);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSelBox) : null;
+    ro?.observe(root);
+    const selElForObs = isEditMode && selectedElementId
+      ? root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`)
+      : null;
+    if (selElForObs) ro?.observe(selElForObs);
     onReportElementIds?.(foundIds);
+    return () => {
+      window.removeEventListener('resize', updateSelBox);
+      ro?.disconnect();
+    };
   }, [
     content.elementPositions,
     content.elementStyles,
@@ -577,6 +585,7 @@ export function RoyalBurgundyWebsite({
     isEditMode,
     theme.layoutVariant,
     content.sections,
+    zoom,
   ]);
 
   // Apply per-page background image/color/gradient and overlay dim to every built-in [data-rv-section]
@@ -1143,14 +1152,14 @@ export function RoyalBurgundyWebsite({
         ['--rv-anim-duration-mult' as string]: String(durMult),
         backgroundColor: theme.backgroundColor,
         color: textColor,
-        overflowX: 'hidden',
+        overflowX: 'clip',
         width: '100%',
         maxWidth: '100%',
         zoom: isPreview && scale !== 1 ? scale : undefined,
       }}
     >
       {/* Inner wrapper spans full container width so text and Hindi glyphs never clip */}
-      <div className="min-h-full w-full">
+      <div className="min-h-full w-full max-w-full overflow-x-clip">
       {showGrid && isEditMode && (
         <div
           aria-hidden="true"
