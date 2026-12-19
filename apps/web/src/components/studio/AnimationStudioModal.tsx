@@ -18,6 +18,8 @@ import {
   Check,
   Volume2,
   VolumeX,
+  Monitor,
+  Smartphone,
 } from 'lucide-react';
 import type {
   AnimationSettings,
@@ -38,6 +40,7 @@ import {
 } from '@/website/animationPresets';
 import { createAnimationEngine } from '@/website/animationEngine';
 import { AnimationTimelinePanel } from './AnimationTimelinePanel';
+import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { buildTimelineForPreset } from '@/animation/AnimationPresets';
 import type { AnimationTimelineDocument } from '@/animation/AnimationTypes';
 import { DEFAULT_ANIMATION_STUDIO_CONFIG } from '@/website/defaults';
@@ -85,12 +88,15 @@ export function AnimationStudioModal({
   onPreviewAnimation,
   onReplayAnimation,
   onResetAnimations,
-  previewRootRef,
+  previewRootRef: _previewRootRef,
 }: AnimationStudioModalProps) {
   const [studioConfig, setStudioConfig] = useState<AnimationStudioConfig>(content.animationStudio || DEFAULT_ANIMATION_STUDIO_CONFIG);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [isAutoAnimating, setIsAutoAnimating] = useState(false);
   const [appliedBanner, setAppliedBanner] = useState<string | null>(null);
+  const [autoPlayNonce, setAutoPlayNonce] = useState(0);
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('mobile');
+  const modalPreviewRef = useRef<HTMLDivElement>(null);
   const [timelineDoc, setTimelineDoc] = useState<AnimationTimelineDocument>(() =>
     buildTimelineForPreset(
       content.animationStudio?.preset || 'royal-cinematic',
@@ -181,6 +187,7 @@ export function AnimationStudioModal({
     onApplyAnimations(mergedAnimations, newStudioConfig);
     setStudioConfig(newStudioConfig);
     setTimelineDoc(buildTimelineForPreset(activePreset, content, studioConfig.speed));
+    setAutoPlayNonce((n) => n + 1);
     setIsAutoAnimating(false);
     setIsPreviewing(true);
     setAppliedBanner(`Applied ${activePreset.replace(/-/g, ' ')} (${studioConfig.intensity}, ${studioConfig.speed}) — timeline ready!`);
@@ -266,163 +273,74 @@ export function AnimationStudioModal({
   if (!open) return null;
 
   const activePresetMeta = ANIMATION_PRESET_LABELS[activePreset] || ANIMATION_PRESET_LABELS['royal-cinematic'];
-  const groomInitial = (project.groom_name || 'G').trim().charAt(0) || 'G';
-  const brideInitial = (project.bride_name || 'B').trim().charAt(0) || 'B';
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label="Animation Studio"
     >
       {content.musicUrl && <audio ref={audioRef} src={content.musicUrl} loop preload="none" />}
 
-      <div className="bg-white rounded-3xl border border-antique-gold-200 max-w-5xl w-full overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-[380px_1fr] max-h-[92vh]">
-        {/* Left: Live Preview Stage */}
-        <div className="bg-neutral-950 p-4 flex flex-col items-center justify-center relative border-r border-antique-gold-200">
-          <div
-            className="relative w-full max-w-[340px] aspect-[9/16] rounded-[1.5rem] overflow-hidden shadow-2xl border-2 flex flex-col justify-between p-5 text-center select-none"
-            style={{
-              background: activePresetMeta.gradient,
-              borderColor: theme.secondaryColor,
-              color: '#faf6ef',
-            }}
-            ref={previewRootRef}
-            data-rv-section="hero"
-          >
-            {/* Floating Shimmer Particles */}
-            {!studioConfig.reducedMotion && (
-              <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                {[12, 28, 46, 67, 84].map((left, i) => (
-                  <span
-                    key={left}
-                    className="absolute w-1.5 h-1.5 rounded-full animate-pulse"
-                    style={{
-                      left: `${left}%`,
-                      top: `${15 + i * 16}%`,
-                      backgroundColor: theme.secondaryColor,
-                      opacity: 0.55,
-                      animationDuration: `${3 + i * 0.5}s`,
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-
-            {/* Top Progress Indicator */}
-            <div className="relative z-10 flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full border-2 flex items-center justify-center" style={{ borderColor: theme.secondaryColor }}>
-                  <Sparkles className="w-3 h-3" style={{ color: theme.secondaryColor }} />
-                </span>
-                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: theme.secondaryColor }}>
-                  {activePresetMeta.label}
-                </span>
+      <div className="bg-white rounded-3xl border border-antique-gold-200 max-w-6xl w-full overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-[460px_1fr] max-h-[92vh]">
+        {/* Left: Real Selected Template Live Preview Stage */}
+        <div className="bg-[#1B0D12] p-3 sm:p-4 flex flex-col border-r border-antique-gold-200 min-h-0 max-h-[92vh]">
+          {/* Preview Header Controls */}
+          <div className="flex items-center justify-between gap-2 mb-2.5 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-6 h-6 rounded-full border flex items-center justify-center shrink-0" style={{ borderColor: '#C8A45D' }}>
+                <Sparkles className="w-3 h-3 text-[#C8A45D]" />
+              </span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E8CFA0] truncate">
+                {activePresetMeta.label} · Live Template
+              </span>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-black/40 border border-white/15">
+                <button
+                  type="button"
+                  onClick={() => setPreviewDevice('mobile')}
+                  title="Mobile preview"
+                  className={`p-1 rounded ${previewDevice === 'mobile' ? 'bg-[#C8A45D] text-[#240B13]' : 'text-[#F8EBD5]/75 hover:text-white'}`}
+                >
+                  <Smartphone className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewDevice('desktop')}
+                  title="Desktop preview"
+                  className={`p-1 rounded ${previewDevice === 'desktop' ? 'bg-[#C8A45D] text-[#240B13]' : 'text-[#F8EBD5]/75 hover:text-white'}`}
+                >
+                  <Monitor className="w-3.5 h-3.5" />
+                </button>
               </div>
               {content.musicUrl && (
                 <button
                   type="button"
                   onClick={() => setIsMuted((m) => !m)}
-                  className="p-1.5 rounded-full bg-black/30 hover:bg-black/50 text-white"
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#F8EBD5]"
                   title={isMuted ? 'Unmute music' : 'Mute music'}
                 >
-                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
                 </button>
               )}
             </div>
+          </div>
 
-            {/* Preview Content */}
-            <div className="relative z-10 my-auto space-y-4 animate-fade-in">
-              <div
-                className="w-14 h-14 mx-auto rounded-full border-2 flex items-center justify-center text-xl shadow-lg"
-                style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(255,255,255,0.08)' }}
-              >
-                ॐ
-              </div>
-              <p data-rv-drag="hero-blessing" className="text-xs tracking-[0.22em] uppercase" style={{ color: theme.secondaryColor }}>
-                {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
-              </p>
-              <h3 className="text-xl font-semibold italic leading-tight" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
-                {content.announcement || 'Together with their families'}
-              </h3>
-              <p className="text-xs opacity-80">{content.blessingSubtitle}</p>
-
-              <div className="grid grid-cols-2 gap-3 items-center mt-2">
-                <div className="space-y-1">
-                  <div
-                    data-rv-drag="hero-groom-arch"
-                    className="w-20 h-24 mx-auto rounded-t-full overflow-hidden border-2 shadow-md bg-white/10 flex items-center justify-center"
-                    style={{ borderColor: theme.secondaryColor }}
-                  >
-                    {content.groomPhotoUrl ? (
-                      <img src={content.groomPhotoUrl} alt={project.groom_name} className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="text-lg font-semibold" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
-                        {groomInitial}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs font-semibold" style={{ color: theme.secondaryColor }}>
-                    {project.groom_name}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <div
-                    data-rv-drag="hero-bride-arch"
-                    className="w-20 h-24 mx-auto rounded-t-full overflow-hidden border-2 shadow-md bg-white/10 flex items-center justify-center"
-                    style={{ borderColor: theme.secondaryColor }}
-                  >
-                    {content.bridePhotoUrl ? (
-                      <img src={content.bridePhotoUrl} alt={project.bride_name} className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="text-lg font-semibold" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
-                        {brideInitial}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs font-semibold" style={{ color: theme.secondaryColor }}>
-                    {project.bride_name}
-                  </p>
-                </div>
-              </div>
-              <h3 data-rv-drag="hero-names" className="text-xl font-semibold italic" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
-                {project.groom_name} &amp; {project.bride_name}
-              </h3>
-
-              <div data-rv-drag="hero-date" className="pt-2 border-t" style={{ borderColor: `rgba(212,175,55,0.3)` }}>
-                <p className="text-[11px] uppercase tracking-[0.26em]" style={{ color: theme.secondaryColor }}>
-                  Save The Date
-                </p>
-                <h3 className="text-xl font-semibold" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif` }}>
-                  {project.wedding_date || '18 November 2026'}
-                </h3>
-                <p className="text-xs opacity-85">{project.wedding_time || '7:00 PM Onwards'}</p>
-              </div>
-            </div>
-
-            {/* Bottom Playback Controls */}
-            <div className="relative z-10 flex items-center justify-center gap-3 mt-4">
-              <button
-                type="button"
-                onClick={handleReplay}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-neutral-950 shadow-lg"
-                style={{ backgroundColor: theme.secondaryColor }}
-                disabled={!isPreviewing}
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Replay</span>
-              </button>
-              <button
-                type="button"
-                onClick={handlePreview}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white shadow-lg"
-                style={{ backgroundColor: theme.primaryColor }}
-                disabled={isPreviewing}
-              >
-                {isPreviewing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                <span>{isPreviewing ? 'Pause' : 'Preview'}</span>
-              </button>
+          {/* Scrollable Actual Selected Invitation Renderer */}
+          <div className="flex-1 min-h-[380px] max-h-[78vh] overflow-y-auto overflow-x-clip rounded-2xl border-2 border-[#C8A45D]/60 bg-white shadow-inner">
+            <div
+              ref={modalPreviewRef}
+              className={previewDevice === 'mobile' ? 'w-full max-w-[390px] mx-auto' : 'w-full'}
+            >
+              <RoyalBurgundyWebsite
+                project={project}
+                theme={theme}
+                content={content}
+                isPreview
+                isMobilePreview={previewDevice === 'mobile'}
+              />
             </div>
           </div>
         </div>
@@ -680,11 +598,12 @@ export function AnimationStudioModal({
               </p>
             )}
 
-            {/* Real Interactive RAF Timeline Editor */}
+            {/* Real Interactive RAF Timeline Editor wired directly to actual modal template preview */}
             <AnimationTimelinePanel
               doc={timelineDoc}
-              previewRootRef={previewRootRef}
+              previewRootRef={modalPreviewRef}
               onChange={setTimelineDoc}
+              autoPlayNonce={autoPlayNonce}
             />
 
             <div className="grid grid-cols-2 gap-2">

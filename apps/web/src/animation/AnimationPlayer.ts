@@ -26,13 +26,19 @@ export class AnimationPlayer {
   public setRoot(root: HTMLElement | null) {
     this.restoreAll();
     this.root = root;
-    this.renderFrame(this.currentTime);
+    if (this.playing || this.currentTime > 0) {
+      this.renderFrame(this.currentTime);
+    }
   }
 
   public setDocument(doc: AnimationTimelineDocument) {
     this.doc = doc;
     this.currentTime = Math.min(this.currentTime, this.getDuration());
-    this.renderFrame(this.currentTime);
+    if (!this.playing && this.currentTime === 0) {
+      this.restoreAll();
+    } else {
+      this.renderFrame(this.currentTime);
+    }
     this.emit();
   }
 

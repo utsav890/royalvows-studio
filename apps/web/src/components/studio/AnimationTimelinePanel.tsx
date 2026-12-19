@@ -8,12 +8,14 @@ interface AnimationTimelinePanelProps {
   doc: AnimationTimelineDocument;
   previewRootRef: React.RefObject<HTMLDivElement>;
   onChange: (next: AnimationTimelineDocument) => void;
+  autoPlayNonce?: number;
 }
 
 export function AnimationTimelinePanel({
   doc,
   previewRootRef,
   onChange,
+  autoPlayNonce = 0,
 }: AnimationTimelinePanelProps) {
   const playerRef = useRef<AnimationPlayer | null>(null);
   const [time, setTime] = useState(0);
@@ -43,6 +45,12 @@ export function AnimationTimelinePanel({
   useEffect(() => {
     playerRef.current?.setDocument(doc);
   }, [doc]);
+
+  useEffect(() => {
+    if (autoPlayNonce > 0 && playerRef.current) {
+      playerRef.current.replay();
+    }
+  }, [autoPlayNonce]);
 
   const updateTrack = (id: string, patch: Partial<AnimationTrack>) => {
     const nextTracks = doc.tracks.map((t) => (t.id === id ? { ...t, ...patch } : t));
@@ -117,29 +125,37 @@ export function AnimationTimelinePanel({
         </div>
       </div>
 
-      {/* Playhead Scrubber Ruler */}
-      <div className="space-y-1">
-        <div className="relative h-5 flex items-end text-[9px] font-mono text-[#E8CFA0]/75 select-none">
-          {rulerMarks.map((s) => (
-            <span
-              key={s}
-              style={{ left: `${Math.min(100, (s / duration) * 100)}%` }}
-              className="absolute -translate-x-1/2"
-            >
-              {s}s
-            </span>
-          ))}
+      {/* Playhead Scrubber Ruler (aligned with track lane column) */}
+      <div className="grid grid-cols-[120px_1fr_68px] items-center gap-2">
+        <span className="text-[9px] uppercase tracking-wider text-[#E8CFA0]/60 font-semibold pl-1">
+          Tracks
+        </span>
+        <div className="space-y-1">
+          <div className="relative h-4 flex items-end text-[9px] font-mono text-[#E8CFA0]/75 select-none">
+            {rulerMarks.map((s) => (
+              <span
+                key={s}
+                style={{ left: `${Math.min(100, (s / duration) * 100)}%` }}
+                className="absolute -translate-x-1/2"
+              >
+                {s}s
+              </span>
+            ))}
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={duration}
+            step={0.05}
+            value={time}
+            onChange={(e) => playerRef.current?.seek(Number(e.target.value))}
+            aria-label="Timeline playhead scrubber"
+            className="w-full accent-[#C8A45D] h-1.5 cursor-pointer"
+          />
         </div>
-        <input
-          type="range"
-          min={0}
-          max={duration}
-          step={0.05}
-          value={time}
-          onChange={(e) => playerRef.current?.seek(Number(e.target.value))}
-          aria-label="Timeline playhead scrubber"
-          className="w-full accent-[#C8A45D] h-1.5 cursor-pointer"
-        />
+        <span className="text-[9px] uppercase tracking-wider text-[#E8CFA0]/60 font-semibold text-right pr-1">
+          Effect
+        </span>
       </div>
 
       {/* Element Tracks */}
