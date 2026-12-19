@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
+import { DEFAULT_MOMENTS } from '@/website/defaults';
 import { FloatingPetals, CustomThemeSection } from '@/website/CinematicElements';
-import { MapPin, Calendar, Clock, Sparkles, Pencil, ChevronDown, Heart } from 'lucide-react';
+import { MapPin, Calendar, Clock, Pencil, ChevronDown } from 'lucide-react';
 
 interface LayoutProps {
   project: Project;
@@ -12,88 +13,165 @@ interface LayoutProps {
   onSelectSection?: (id: WebsiteSectionId) => void;
 }
 
-/* ── Palette: Udaipur Shadi Ka Ghar ───────────────────────────────────── */
-const DEEP_MAROON = '#641C2D';
-const ROYAL_BURGUNDY = '#3B101C';
-const ANTIQUE_GOLD = '#C6A15B';
-const GOLD_LIGHT = '#E6CFA0';
-const WARM_IVORY = '#F8F0E3';
-const SANDSTONE = '#D9BFA0';
-const MUTED_GREEN = '#68765A';
+/* ── Palette decoded from Recording 2026-12-18 223420.mp4 ─────────────── */
+const HAVELI_BLUE = '#3876D2';
+const HAVELI_DEEP = '#1D4682';
+const SANDSTONE_IVORY = '#FAF2E2';
+const WALL_CREAM = '#EFE1C8';
+const ANTIQUE_GOLD = '#D4A143';
+const GOLD_BRIGHT = '#F3D882';
+const MARIGOLD = '#F58220';
+const WOOD_DARK = '#4A2B1B';
+const INK = '#162844';
 
-/** Delicate Mewari lotus & filigree divider */
-function MewariDivider({ dark = false }: { dark?: boolean }) {
-  const line = dark ? GOLD_LIGHT : ANTIQUE_GOLD;
-  const petal = dark ? SANDSTONE : DEEP_MAROON;
+/** Marigold & Mango-Leaf Toran Garland SVG */
+function ToranGarlandSvg() {
+  const pts = [30, 62, 96, 130, 166, 200, 234, 270, 304, 338, 370];
   return (
-    <div className="flex items-center justify-center gap-3 w-full max-w-xs mx-auto my-3 pointer-events-none" aria-hidden="true">
-      <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${line})` }} />
-      <svg viewBox="0 0 44 24" className="w-10 h-5 shrink-0">
-        <path d="M22,2 C26,9 28,14 22,21 C16,14 18,9 22,2 Z" fill={line} />
-        <path d="M22,21 C13,17 8,12 9,7 C15,9 19,15 22,21 Z" fill={petal} opacity="0.88" />
-        <path d="M22,21 C31,17 36,12 35,7 C29,9 25,15 22,21 Z" fill={petal} opacity="0.88" />
-        <circle cx="22" cy="22" r="1.5" fill={line} />
-      </svg>
-      <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${line}, transparent)` }} />
-    </div>
-  );
-}
-
-/** Traditional Rajasthani corner jharokha ornament */
-function JharokhaCorner({ position, dark = false }: { position: 'tl' | 'tr' | 'bl' | 'br'; dark?: boolean }) {
-  const stroke = dark ? GOLD_LIGHT : ANTIQUE_GOLD;
-  const dot = dark ? SANDSTONE : DEEP_MAROON;
-  const flip =
-    position === 'tl'
-      ? ''
-      : position === 'tr'
-        ? 'scale-x-[-1]'
-        : position === 'bl'
-          ? 'scale-y-[-1]'
-          : 'scale-x-[-1] scale-y-[-1]';
-  const pos =
-    position === 'tl'
-      ? 'top-2.5 left-2.5'
-      : position === 'tr'
-        ? 'top-2.5 right-2.5'
-        : position === 'bl'
-          ? 'bottom-2.5 left-2.5'
-          : 'bottom-2.5 right-2.5';
-  return (
-    <svg viewBox="0 0 40 40" className={`absolute w-8 h-8 pointer-events-none opacity-85 ${pos} ${flip}`} aria-hidden="true">
-      <path d="M2,38 L2,16 Q2,2 16,2 L38,2" fill="none" stroke={stroke} strokeWidth="1.6" />
-      <path d="M7,33 L7,17 Q7,7 17,7 L33,7" fill="none" stroke={dot} strokeWidth="0.9" opacity="0.55" />
-      <circle cx="7" cy="7" r="2.2" fill={stroke} />
+    <svg viewBox="0 0 400 54" className="w-full max-w-md mx-auto block pointer-events-none" aria-hidden="true">
+      <path d="M8,6 Q104,48 200,14 Q296,48 392,6" fill="none" stroke="#2F6F3E" strokeWidth="3" strokeLinecap="round" />
+      {pts.map((cx, i) => {
+        const cy = i === 5 ? 16 : i < 5 ? 14 + Math.sin((i / 4) * Math.PI) * 18 : 14 + Math.sin(((10 - i) / 4) * Math.PI) * 18;
+        return (
+          <g key={cx}>
+            <circle cx={cx} cy={cy} r={8} fill={i % 2 === 0 ? MARIGOLD : '#FBBF24'} stroke="#D95E0E" strokeWidth="1" />
+            <circle cx={cx} cy={cy} r={3.5} fill="#FEF08A" />
+          </g>
+        );
+      })}
     </svg>
   );
 }
 
-/** Studio-only hover edit indicator (never rendered in Preview or Published site) */
+/** Glowing String Fairy Lights SVG for "Our Moments" blue wall */
+function StringLightsSvg() {
+  const bulbs = [24, 68, 114, 162, 212, 260, 308, 356, 404, 452, 498, 544, 588];
+  return (
+    <svg viewBox="0 0 612 68" className="w-full block pointer-events-none" aria-hidden="true">
+      <path
+        d="M0,12 Q153,60 306,16 Q459,60 612,12"
+        fill="none"
+        stroke="rgba(255,248,220,0.72)"
+        strokeWidth="1.6"
+      />
+      {bulbs.map((x, idx) => {
+        const t = idx <= 6 ? idx / 6 : (12 - idx) / 6;
+        const y = 14 + Math.sin(t * Math.PI) * 26;
+        return (
+          <g key={x}>
+            <circle cx={x} cy={y + 4} r="8" fill="#FEF08A" opacity="0.28" />
+            <circle cx={x} cy={y + 4} r="3.4" fill="#FFFDF2" />
+            <rect x={x - 1.5} y={y - 2} width="3" height="3.5" fill="#9A7228" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Carved Golden Rajasthani Mirror / Window Frame for Groom & Bride */
+function GoldenWindowFrame({
+  name,
+  role,
+  photoUrl,
+  fallbackUrl,
+  dragId,
+}: {
+  name: string;
+  role: string;
+  photoUrl?: string;
+  fallbackUrl: string;
+  dragId: string;
+}) {
+  return (
+    <div data-rv-drag={dragId} className="flex flex-col items-center w-full max-w-[235px] mx-auto">
+      <div className="relative w-full aspect-[3/4] flex items-center justify-center">
+        <svg viewBox="0 0 240 310" className="absolute inset-0 w-full h-full pointer-events-none drop-shadow-[0_14px_24px_rgba(12,28,58,0.38)]" aria-hidden="true">
+          <defs>
+            <linearGradient id={`shadiWin-${role}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={GOLD_BRIGHT} />
+              <stop offset="48%" stopColor={ANTIQUE_GOLD} />
+              <stop offset="100%" stopColor="#8F671B" />
+            </linearGradient>
+          </defs>
+          {/* Outer carved wood-gold rectangle frame */}
+          <rect x="8" y="8" width="224" height="294" rx="10" fill={`url(#shadiWin-${role})`} stroke={WOOD_DARK} strokeWidth="2.5" />
+          {/* Inner scalloped mirror cutout border */}
+          <path
+            d="M22,288 L22,86 Q22,56 48,46 Q68,26 98,24 Q112,14 120,11 Q128,14 142,24 Q172,26 192,46 Q218,56 218,86 L218,288 Z"
+            fill={SANDSTONE_IVORY}
+            stroke="#FFF4CC"
+            strokeWidth="2"
+          />
+          {/* Small marigold dots draping top edge */}
+          {[46, 68, 92, 120, 148, 172, 194].map((x, i) => (
+            <circle key={x} cx={x} cy={i === 3 ? 22 : 28 + Math.abs(i - 3) * 3} r="5.5" fill={i % 2 === 0 ? MARIGOLD : '#FBBF24'} stroke="#C9560A" strokeWidth="0.9" />
+          ))}
+        </svg>
+
+        <div
+          className="relative z-10 w-[78%] h-[78%] mt-6 overflow-hidden bg-[#EFE1C8]"
+          style={{ borderRadius: '84px 84px 6px 6px' }}
+        >
+          <img
+            src={photoUrl || fallbackUrl}
+            alt={name}
+            className="w-full h-full object-cover object-top"
+          />
+        </div>
+      </div>
+
+      {/* Golden Nameplate */}
+      <div
+        className="relative z-20 -mt-3 px-5 py-1.5 rounded-full border-2 shadow-lg text-center"
+        style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT} 0%, ${ANTIQUE_GOLD} 100%)`, borderColor: WOOD_DARK }}
+      >
+        <p className="text-[9px] uppercase tracking-[0.24em] font-bold" style={{ color: WOOD_DARK }}>
+          {role}
+        </p>
+      </div>
+      <h3 className="mt-2 text-2xl font-semibold italic drop-shadow-sm" style={{ color: '#FAF5EC' }}>
+        {name}
+      </h3>
+    </div>
+  );
+}
+
+/** Decorative Brass Urli Bowl with Floating Marigold Petals (centerpiece from frame_04) */
+function BrassUrliSvg() {
+  return (
+    <svg viewBox="0 0 120 110" className="w-24 sm:w-28 mx-auto drop-shadow-[0_12px_18px_rgba(12,28,58,0.45)] pointer-events-none" aria-hidden="true">
+      {/* Table legs */}
+      <rect x="26" y="70" width="8" height="36" fill="#6F4423" rx="2" />
+      <rect x="86" y="70" width="8" height="36" fill="#6F4423" rx="2" />
+      <rect x="18" y="64" width="84" height="8" fill="#8C5930" rx="2" />
+      {/* Brass bowl */}
+      <ellipse cx="60" cy="40" rx="44" ry="12" fill={ANTIQUE_GOLD} stroke="#7A5612" strokeWidth="1.5" />
+      <path d="M18,40 Q24,66 60,66 Q96,66 102,40 Z" fill="url(#urliGrad)" stroke="#7A5612" strokeWidth="1.5" />
+      <defs>
+        <linearGradient id="urliGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#9A7120" />
+          <stop offset="50%" stopColor={GOLD_BRIGHT} />
+          <stop offset="100%" stopColor="#9A7120" />
+        </linearGradient>
+      </defs>
+      {/* Floating marigold & rose flowers */}
+      <ellipse cx="60" cy="40" rx="37" ry="8" fill="#D97724" opacity="0.55" />
+      {[36, 48, 60, 72, 84, 54, 66].map((cx, i) => (
+        <circle key={i} cx={cx} cy={i >= 5 ? 37 : 41} r="5" fill={i % 2 === 0 ? '#FBBF24' : '#F97316'} />
+      ))}
+    </svg>
+  );
+}
+
+/** Studio-only hover edit indicator */
 function EditChip({ label }: { label: string }) {
   return (
-    <span className="opacity-0 group-hover/sec:opacity-100 transition-opacity absolute top-3 right-3 z-30 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#3B101C]/90 text-[#F8F0E3] border border-[#C6A15B] shadow-md pointer-events-none">
+    <span className="opacity-0 group-hover/sec:opacity-100 transition-opacity absolute top-3 right-3 z-30 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#162844]/90 text-[#FAF5EC] border border-[#D4A143] shadow-md pointer-events-none">
       <Pencil className="w-2.5 h-2.5" />
       {label}
     </span>
   );
-}
-
-/** Unique event card palette keyed by ceremony name */
-function getCelebrationTheme(name: string) {
-  const n = name.toLowerCase();
-  if (n.includes('haldi')) {
-    return { bg: '#FDF4E1', accent: '#B8761A', border: '#D4A14B', badge: 'Auspicious Morning' };
-  }
-  if (n.includes('mehendi') || n.includes('mehndi')) {
-    return { bg: '#EEF1EA', accent: MUTED_GREEN, border: '#8A987B', badge: 'Henna & Folk' };
-  }
-  if (n.includes('sangeet')) {
-    return { bg: ROYAL_BURGUNDY, accent: GOLD_LIGHT, border: ANTIQUE_GOLD, badge: 'Starlit Soirée', dark: true };
-  }
-  if (n.includes('reception')) {
-    return { bg: '#F4EAE0', accent: DEEP_MAROON, border: SANDSTONE, badge: 'Evening Banquet' };
-  }
-  return { bg: DEEP_MAROON, accent: GOLD_LIGHT, border: ANTIQUE_GOLD, badge: 'Sacred Ceremony', dark: true };
 }
 
 export function UdaipurShadiKaGharLayout({
@@ -105,19 +183,14 @@ export function UdaipurShadiKaGharLayout({
   onSelectSection,
 }: LayoutProps) {
   const isStudio = Boolean(onSelectSection);
+  const moments = content.moments && content.moments.length > 0 ? content.moments : DEFAULT_MOMENTS;
   const [timeLeft, setTimeLeft] = useState({ days: '00', hours: '00', mins: '00', secs: '00' });
 
   const groom = project.groom_name?.trim() || 'Groom';
   const bride = project.bride_name?.trim() || 'Bride';
-  const monogram = `${groom.charAt(0).toUpperCase()} & ${bride.charAt(0).toUpperCase()}`;
-
-  const primary = theme.primaryColor || DEEP_MAROON;
-  const burgundy = ROYAL_BURGUNDY;
-  const gold = theme.secondaryColor || ANTIQUE_GOLD;
-  const ivory = theme.backgroundColor || WARM_IVORY;
-
   const headingFont = { fontFamily: `'${theme.headingFont || 'Cormorant Garamond'}', Georgia, serif` };
   const blessingFont = { fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', 'Tiro Devanagari Hindi', serif` };
+  const scriptFont = { fontFamily: `'Great Vibes', 'Dancing Script', cursive` };
   const bodyFont = { fontFamily: `'${theme.bodyFont || 'DM Sans'}', system-ui, sans-serif` };
 
   useEffect(() => {
@@ -154,158 +227,97 @@ export function UdaipurShadiKaGharLayout({
             onSelectSection(id);
           },
           className: `group/sec relative cursor-pointer transition-all ${
-            selectedSection === id ? 'ring-2 ring-inset ring-[#C6A15B]' : ''
+            selectedSection === id ? 'ring-2 ring-inset ring-[#D4A143]' : ''
           }`,
         }
       : { className: 'relative' };
 
   const scrollTo = (id: WebsiteSectionId) => {
-    const el = document.querySelector(`[data-rv-section="${id}"]`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelector(`[data-rv-section="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const sectionMap: Partial<Record<WebsiteSectionId, JSX.Element>> = {};
 
-  /* ── PAGE 1: Royal Welcome (Hero) ────────────────────────────────────── */
+  /* ── SCENE 1: "शादी का घर" Haveli Courtyard Entrance (frame_01 & 02) ── */
   sectionMap.hero = (
     <section
       key="hero"
       data-rv-section="hero"
       {...sectionClick('hero')}
       className={`relative min-h-[600px] sm:min-h-[680px] px-4 sm:px-8 pt-10 pb-14 text-center overflow-x-clip flex flex-col items-center justify-between ${sectionClick('hero').className}`}
-      style={{
-        background: `radial-gradient(circle at 50% 20%, ${primary} 0%, ${burgundy} 85%)`,
-        color: ivory,
-      }}
+      style={{ background: `linear-gradient(180deg, #BBD7F0 0%, ${HAVELI_BLUE} 100%)` }}
     >
-      {isStudio && <EditChip label="Edit Royal Welcome" />}
+      {isStudio && <EditChip label="Edit Haveli Entrance" />}
 
-      {/* Palace backdrop with slow subtle reveal */}
       <img
         src={content.heroBgUrl || '/assets/templates/udaipur-courtyard-bg.jpg'}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-center opacity-28 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
       />
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(180deg, rgba(59,16,28,0.68) 0%, rgba(100,28,45,0.52) 48%, rgba(59,16,28,0.92) 100%)',
+            'linear-gradient(180deg, rgba(220,238,252,0.72) 0%, rgba(250,242,226,0.18) 46%, rgba(22,40,68,0.58) 100%)',
         }}
       />
 
       <FloatingPetals
         enabled={content.enableFloatingPetals !== false}
-        variant={content.animations?.ambientParticles || 'gold-sparkles'}
+        variant={content.animations?.ambientParticles || 'marigold-petals'}
       />
 
-      {/* Top Sanskrit Blessing */}
-      <div className="rv-hero-card relative z-10 pt-2">
-        <p
-          data-rv-drag="shadi-hero-blessing"
-          className="text-base sm:text-lg tracking-wider"
-          style={{ ...blessingFont, color: GOLD_LIGHT }}
+      {/* Top "शादी का घर" Wooden-Gold Signboard */}
+      <div className="rv-hero-card relative z-10 max-w-md w-full mx-auto">
+        <div
+          data-rv-drag="shadi-signboard"
+          className="inline-block px-7 py-2 rounded-lg border-2 shadow-xl"
+          style={{
+            background: `linear-gradient(135deg, ${GOLD_BRIGHT} 0%, ${ANTIQUE_GOLD} 100%)`,
+            borderColor: WOOD_DARK,
+          }}
         >
-          {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
-        </p>
-        <p
-          data-rv-drag="shadi-hero-tagline"
-          className="mt-1 text-[10px] uppercase tracking-[0.34em] font-semibold"
-          style={{ color: SANDSTONE }}
-        >
-          {content.heroLocationLabel || 'Udaipur · Shadi Ka Ghar'}
-        </p>
-      </div>
-
-      {/* Ornate Cusped Mewari Arch Centerpiece */}
-      <div className="rv-hero-card relative z-10 w-full max-w-md mx-auto my-6 px-7 py-12 flex flex-col items-center">
-        <svg
-          viewBox="0 0 360 440"
-          className="absolute inset-0 w-full h-full pointer-events-none drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)]"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="shadiGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={GOLD_LIGHT} />
-              <stop offset="50%" stopColor={gold} />
-              <stop offset="100%" stopColor="#8A692C" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M18,424 L18,162 Q18,116 44,94 Q62,62 94,50 Q116,24 148,18 Q168,6 180,3 Q192,6 212,18 Q244,24 266,50 Q298,62 316,94 Q342,116 342,162 L342,424 Z"
-            fill="rgba(59,16,28,0.58)"
-            stroke="url(#shadiGoldGrad)"
-            strokeWidth="3.5"
-          />
-          <path
-            d="M28,414 L28,165 Q28,124 52,104 Q70,74 100,62 Q122,38 152,32 Q170,20 180,17 Q190,20 208,32 Q238,38 260,62 Q290,74 308,104 Q332,124 332,165 L332,414 Z"
-            fill="none"
-            stroke={gold}
-            strokeWidth="1"
-            strokeDasharray="4 4"
-            opacity="0.75"
-          />
-        </svg>
-
-        <div className="relative z-10 flex flex-col items-center">
-          <div
-            data-rv-drag="shadi-hero-crest"
-            className="w-12 h-12 rounded-full border-2 flex items-center justify-center mb-4 shadow-lg"
-            style={{ borderColor: gold, backgroundColor: primary, color: GOLD_LIGHT, ...headingFont }}
-          >
-            <span className="text-xs font-semibold italic">{monogram}</span>
-          </div>
-
-          <p
-            data-rv-drag="shadi-hero-announcement"
-            className="text-[11px] uppercase tracking-[0.26em] font-medium mb-3 max-w-xs"
-            style={{ color: SANDSTONE }}
-          >
-            {content.announcement || 'Together with our families'}
+          <p className="text-xl sm:text-2xl font-bold tracking-wide" style={{ ...blessingFont, color: WOOD_DARK }}>
+            {content.hindiBlessing || 'शादी का घर'}
           </p>
-
-          <h1
-            data-rv-drag="shadi-hero-names"
-            className="text-4xl sm:text-5xl font-semibold italic leading-tight break-words"
-            style={{ ...headingFont, color: ivory }}
-          >
-            <span style={{ color: ivory }}>{groom}</span>
-            <span className="block text-2xl sm:text-3xl my-1" style={{ color: gold }}>
-              &amp;
-            </span>
-            <span style={{ color: ivory }}>{bride}</span>
-          </h1>
-
-          <MewariDivider dark />
-
-          <div data-rv-drag="shadi-hero-date" className="space-y-1 text-xs sm:text-sm" style={{ color: GOLD_LIGHT }}>
-            <p className="inline-flex items-center gap-1.5 font-medium">
-              <Calendar className="w-3.5 h-3.5" style={{ color: gold }} />
-              {formattedDate}
-              {project.wedding_time ? ` · ${project.wedding_time}` : ''}
-            </p>
-            {project.venue_name && (
-              <p className="flex items-center justify-center gap-1.5 text-xs" style={{ color: SANDSTONE }}>
-                <MapPin className="w-3.5 h-3.5" style={{ color: gold }} />
-                {project.venue_name}
-              </p>
-            )}
-          </div>
         </div>
+        <ToranGarlandSvg />
       </div>
 
-      {/* Scroll Cue */}
+      {/* Center Royal Couple Banner */}
+      <div
+        className="rv-hero-card relative z-10 max-w-lg w-full mx-auto mt-auto mb-6 px-6 py-6 rounded-2xl border-2 backdrop-blur-md shadow-2xl"
+        style={{
+          backgroundColor: 'rgba(29, 70, 130, 0.78)',
+          borderColor: GOLD_BRIGHT,
+          color: '#FAF5EC',
+        }}
+      >
+        <p data-rv-drag="shadi-hero-announcement" className="text-[11px] uppercase tracking-[0.24em] font-medium mb-1.5" style={{ color: GOLD_BRIGHT }}>
+          {content.announcement || 'Together with our families'}
+        </p>
+        <h1 data-rv-drag="shadi-hero-names" className="text-4xl sm:text-5xl font-semibold italic leading-tight" style={{ ...headingFont, color: '#FAF5EC' }}>
+          <span style={{ color: '#FAF5EC' }}>{groom}</span>{' '}
+          <span style={{ color: GOLD_BRIGHT }}>&amp;</span>{' '}
+          <span style={{ color: '#FAF5EC' }}>{bride}</span>
+        </h1>
+        <p data-rv-drag="shadi-hero-date" className="mt-2.5 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5" style={{ color: '#FAF5EC' }}>
+          <Calendar className="w-3.5 h-3.5" style={{ color: GOLD_BRIGHT }} />
+          {formattedDate}
+          {project.venue_name ? ` · ${project.venue_name}` : ''}
+        </p>
+      </div>
+
       <button
         type="button"
         onClick={(e) => {
           e.stopPropagation();
           scrollTo('couple');
         }}
-        className="relative z-10 inline-flex flex-col items-center gap-0.5 text-[10px] uppercase tracking-[0.26em] transition-colors hover:text-[#E6CFA0]"
-        style={{ color: SANDSTONE }}
+        className="relative z-10 inline-flex flex-col items-center gap-0.5 text-[10px] uppercase tracking-[0.26em] text-[#FAF5EC] hover:text-[#F3D882]"
       >
-        <span>Explore Invitation</span>
+        <span>Enter Celebration</span>
         <ChevronDown className="w-4 h-4 animate-bounce" />
       </button>
     </section>
@@ -317,181 +329,119 @@ export function UdaipurShadiKaGharLayout({
       key="blessings"
       data-rv-section="blessings"
       {...sectionClick('blessings')}
-      className={`px-6 py-14 text-center rv-reveal border-b ${sectionClick('blessings').className}`}
-      style={{ backgroundColor: ivory, borderColor: `${gold}55` }}
+      className={`px-6 py-12 text-center rv-reveal border-b ${sectionClick('blessings').className}`}
+      style={{ backgroundColor: SANDSTONE_IVORY, borderColor: `${ANTIQUE_GOLD}77` }}
     >
-      {isStudio && <EditChip label="Edit Blessings" />}
-      <div className="relative max-w-2xl mx-auto px-6 py-8 rounded-2xl border-2 border-double bg-white/75" style={{ borderColor: gold }}>
-        <JharokhaCorner position="tl" />
-        <JharokhaCorner position="tr" />
-        <JharokhaCorner position="bl" />
-        <JharokhaCorner position="br" />
-        <p data-rv-drag="shadi-blessing-text" className="text-2xl sm:text-3xl font-semibold" style={{ ...blessingFont, color: primary }}>
-          {content.hindiBlessing || 'श्री गणेशाय नमः'}
+      {isStudio && <EditChip label="Edit Blessing" />}
+      <div className="max-w-xl mx-auto">
+        <p data-rv-drag="shadi-blessing-text" className="text-2xl sm:text-3xl font-semibold" style={{ ...blessingFont, color: INK }}>
+          {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
         </p>
-        <MewariDivider />
-        <p data-rv-drag="shadi-blessing-sub" className="text-sm leading-relaxed max-w-md mx-auto" style={{ color: '#4A2B24' }}>
-          {content.blessingSubtitle || 'With the divine blessings of Lord Ganesha and our beloved elders.'}
+        <p data-rv-drag="shadi-blessing-sub" className="mt-2 text-sm text-[#162844]/75">
+          {content.blessingSubtitle || 'With the divine blessings of Lord Ganesha and our elders.'}
         </p>
       </div>
     </section>
   );
 
-  /* ── PAGE 2: Our Wedding Story (Couple) ──────────────────────────────── */
+  /* ── SCENE 2: Dual Golden Palace Windows + Urli Bowl (frame_03 & 04) ─── */
   sectionMap.couple = (
     <section
       key="couple"
       data-rv-section="couple"
       {...sectionClick('couple')}
-      className={`px-5 sm:px-8 py-16 sm:py-22 text-center rv-reveal border-b ${sectionClick('couple').className}`}
-      style={{ backgroundColor: ivory, borderColor: `${gold}66` }}
+      className={`px-4 sm:px-8 py-16 sm:py-22 text-center rv-reveal overflow-x-clip border-b-4 ${sectionClick('couple').className}`}
+      style={{
+        background: `linear-gradient(180deg, ${HAVELI_BLUE} 0%, ${HAVELI_DEEP} 100%)`,
+        borderColor: ANTIQUE_GOLD,
+      }}
     >
-      {isStudio && <EditChip label="Edit Wedding Story" />}
+      {isStudio && <EditChip label="Edit Couple Windows" />}
       <div className="max-w-5xl mx-auto">
-        <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: MUTED_GREEN }}>
-          Our Wedding Story
+        <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: GOLD_BRIGHT }}>
+          Meet The Bride &amp; Groom
         </p>
-        <h2 data-rv-drag="shadi-couple-title" className="text-3xl sm:text-4xl font-semibold italic" style={{ ...headingFont, color: primary }}>
-          Two Hearts, One Royal Journey
+        <h2 data-rv-drag="shadi-couple-title" className="text-3xl sm:text-4xl font-semibold italic mb-8" style={{ ...headingFont, color: '#FAF5EC' }}>
+          Royal Windows of Udaipur
         </h2>
-        <MewariDivider />
 
-        <div className={`relative mt-10 grid grid-cols-1 ${isMobilePreview ? 'gap-10' : 'md:grid-cols-2 gap-12'} items-start`}>
-          {/* Groom Card */}
-          <div data-rv-drag="shadi-groom-card" className="flex flex-col items-center">
-            <div
-              className="relative w-56 sm:w-64 aspect-[3/4] p-2.5 border-2 border-double bg-white shadow-xl"
-              style={{ borderRadius: '140px 140px 12px 12px', borderColor: gold }}
-            >
-              <img
-                src={content.groomPhotoUrl || '/assets/templates/udaipur-groom-portrait.jpg'}
-                alt={groom}
-                className="w-full h-full object-cover object-top"
-                style={{ borderRadius: '130px 130px 8px 8px' }}
-              />
-            </div>
-            <span className="mt-4 text-[10px] uppercase tracking-[0.26em] font-semibold" style={{ color: MUTED_GREEN }}>
-              The Groom
-            </span>
-            <h3 data-rv-drag="shadi-groom-name" className="mt-1 text-2xl sm:text-3xl font-semibold italic" style={{ ...headingFont, color: primary }}>
-              {groom}
-            </h3>
-            <p data-rv-drag="shadi-groom-intro" className="mt-2 text-xs sm:text-sm max-w-xs leading-relaxed" style={{ color: '#4A2B24' }}>
-              {content.groomIntro || 'Stepping into forever with warmth, gratitude, and joy.'}
+        <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-6' : 'md:grid-cols-11 gap-4 items-center'}`}>
+          <div className={isMobilePreview ? '' : 'md:col-span-4'}>
+            <GoldenWindowFrame
+              name={groom}
+              role="The Groom"
+              photoUrl={content.groomPhotoUrl}
+              fallbackUrl="/assets/templates/udaipur-groom-portrait.jpg"
+              dragId="shadi-groom-window"
+            />
+          </div>
+
+          <div className={`${isMobilePreview ? 'py-2' : 'md:col-span-3 flex flex-col items-center justify-center'}`}>
+            <BrassUrliSvg />
+            <p className="mt-2 text-xs italic max-w-[180px] mx-auto" style={{ color: '#E8EEF8' }}>
+              {content.groomFamily} &amp; {content.brideFamily}
             </p>
           </div>
 
-          {!isMobilePreview && (
-            <div
-              className="hidden md:flex absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full items-center justify-center border-2 shadow-lg"
-              style={{ backgroundColor: burgundy, borderColor: gold, color: GOLD_LIGHT }}
-              aria-hidden="true"
-            >
-              <Heart className="w-5 h-5 fill-current" />
-            </div>
-          )}
-
-          {/* Bride Card */}
-          <div data-rv-drag="shadi-bride-card" className="flex flex-col items-center">
-            <div
-              className="relative w-56 sm:w-64 aspect-[3/4] p-2.5 border-2 border-double bg-white shadow-xl"
-              style={{ borderRadius: '140px 140px 12px 12px', borderColor: gold }}
-            >
-              <img
-                src={content.bridePhotoUrl || '/assets/templates/udaipur-bride-portrait.jpg'}
-                alt={bride}
-                className="w-full h-full object-cover object-top"
-                style={{ borderRadius: '130px 130px 8px 8px' }}
-              />
-            </div>
-            <span className="mt-4 text-[10px] uppercase tracking-[0.26em] font-semibold" style={{ color: MUTED_GREEN }}>
-              The Bride
-            </span>
-            <h3 data-rv-drag="shadi-bride-name" className="mt-1 text-2xl sm:text-3xl font-semibold italic" style={{ ...headingFont, color: primary }}>
-              {bride}
-            </h3>
-            <p data-rv-drag="shadi-bride-intro" className="mt-2 text-xs sm:text-sm max-w-xs leading-relaxed" style={{ color: '#4A2B24' }}>
-              {content.brideIntro || 'Graceful, kind-hearted, and ready to begin a lifetime of memories.'}
-            </p>
+          <div className={isMobilePreview ? '' : 'md:col-span-4'}>
+            <GoldenWindowFrame
+              name={bride}
+              role="The Bride"
+              photoUrl={content.bridePhotoUrl}
+              fallbackUrl="/assets/templates/udaipur-bride-portrait.jpg"
+              dragId="shadi-bride-window"
+            />
           </div>
         </div>
       </div>
     </section>
   );
 
-  /* ── PAGE 3: Wedding Celebrations (Events) ───────────────────────────── */
-  sectionMap.events = (
+  /* ── SCENE 3: "Our Moments" String-Lights Polaroid Clothesline (frame_05 & 07) ─ */
+  sectionMap.moments = (
     <section
-      key="events"
-      data-rv-section="events"
-      {...sectionClick('events')}
-      className={`px-5 sm:px-8 py-16 sm:py-22 text-center rv-reveal border-b ${sectionClick('events').className}`}
-      style={{ backgroundColor: '#F3E8D8', borderColor: `${gold}66` }}
+      key="moments"
+      data-rv-section="moments"
+      {...sectionClick('moments')}
+      className={`px-4 sm:px-8 pt-14 pb-16 text-center rv-reveal overflow-x-clip border-b-4 ${sectionClick('moments').className}`}
+      style={{
+        background: `linear-gradient(180deg, #4B85DB 0%, ${HAVELI_BLUE} 100%)`,
+        borderColor: ANTIQUE_GOLD,
+      }}
     >
-      {isStudio && <EditChip label="Edit Celebrations" />}
+      {isStudio && <EditChip label="Edit Polaroid Wall" />}
       <div className="max-w-5xl mx-auto">
-        <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: MUTED_GREEN }}>
-          Wedding Celebrations
+        <p data-rv-drag="shadi-moments-sub" className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: GOLD_BRIGHT }}>
+          {content.momentsSubtitle || 'Captured Forever'}
         </p>
-        <h2 data-rv-drag="shadi-events-title" className="text-3xl sm:text-4xl font-semibold italic" style={{ ...headingFont, color: primary }}>
-          Royal Itinerary
+        <h2 data-rv-drag="shadi-moments-title" className="text-4xl sm:text-5xl leading-none mb-2" style={{ ...scriptFont, color: '#FAF5EC' }}>
+          {content.momentsTitle || 'Our Moments'}
         </h2>
-        <MewariDivider />
 
-        <div className={`mt-10 grid grid-cols-1 ${isMobilePreview ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-6`}>
-          {content.events.map((ev) => {
-            const ct = getCelebrationTheme(ev.name);
-            const ink = ct.dark ? ivory : '#2F1B17';
-            const subInk = ct.dark ? SANDSTONE : '#5A3A33';
+        <StringLightsSvg />
+
+        {/* Hanging Polaroids with gentle alternating tilts */}
+        <div className={`mt-4 grid grid-cols-2 ${isMobilePreview ? 'gap-3' : 'sm:grid-cols-4 gap-5'} items-start`}>
+          {moments.slice(0, 4).map((m, idx) => {
+            const tilt = idx % 2 === 0 ? '-rotate-2' : 'rotate-2';
             return (
-              <article
-                key={ev.id}
-                data-rv-drag={`shadi-event-${ev.id}`}
-                className="rv-event-card relative rounded-2xl border-2 overflow-hidden text-left shadow-md flex flex-col justify-between transition-transform hover:-translate-y-0.5"
-                style={{ backgroundColor: ct.bg, borderColor: ct.border, color: ink }}
+              <figure
+                key={m.id || idx}
+                data-rv-drag={`shadi-polaroid-${idx}`}
+                className={`relative bg-white p-2.5 pb-5 rounded-sm shadow-[0_18px_32px_rgba(12,28,58,0.4)] transition-transform hover:rotate-0 hover:scale-[1.03] ${tilt}`}
               >
-                {ev.imageUrl && (
-                  <div className="w-full h-36 overflow-hidden">
-                    <img src={ev.imageUrl} alt={ev.name} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span
-                      className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.22em] font-semibold mb-2"
-                      style={{ color: ct.accent }}
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      {ct.badge}
-                    </span>
-                    <h3 className="text-2xl font-semibold italic mb-2" style={{ ...headingFont, color: ct.dark ? GOLD_LIGHT : primary }}>
-                      {ev.name}
-                    </h3>
-                    <div className="space-y-1.5 text-xs" style={{ color: subInk }}>
-                      <p className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: ct.accent }} />
-                        <span>{ev.date}</span>
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: ct.accent }} />
-                        <span>{ev.time}</span>
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: ct.accent }} />
-                        <span>{ev.venue}</span>
-                      </p>
-                    </div>
-                  </div>
-                  {ev.description && (
-                    <p
-                      className="mt-4 pt-3 border-t text-xs italic leading-relaxed"
-                      style={{ borderColor: ct.dark ? 'rgba(198,161,91,0.3)' : 'rgba(100,28,45,0.15)', color: subInk }}
-                    >
-                      {ev.description}
-                    </p>
-                  )}
+                {/* Wooden clothespin peg */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-3 left-1/2 -translate-x-1/2 w-3.5 h-5 rounded-sm border border-[#7A4B1C] bg-[#D4A143] shadow"
+                />
+                <div className="aspect-[4/4.3] overflow-hidden bg-[#E6EEF9]">
+                  <img src={m.imageUrl} alt={m.caption} className="w-full h-full object-cover" />
                 </div>
-              </article>
+                <figcaption className="mt-2.5 text-lg sm:text-xl leading-none truncate" style={{ ...scriptFont, color: '#1B3B66' }}>
+                  {m.caption}
+                </figcaption>
+              </figure>
             );
           })}
         </div>
@@ -499,58 +449,108 @@ export function UdaipurShadiKaGharLayout({
     </section>
   );
 
-  /* ── PAGE 4: Venue & Location ────────────────────────────────────────── */
+  /* ── SCENE 4: Hanging Ceremonial Scroll Banners (frame_09) ───────────── */
+  sectionMap.events = (
+    <section
+      key="events"
+      data-rv-section="events"
+      {...sectionClick('events')}
+      className={`px-5 sm:px-8 pt-16 pb-16 text-center rv-reveal overflow-x-clip border-b-4 ${sectionClick('events').className}`}
+      style={{
+        background: `linear-gradient(180deg, ${WALL_CREAM} 0%, ${SANDSTONE_IVORY} 82%, #D7E5F5 82%, #D7E5F5 100%)`,
+        borderColor: HAVELI_BLUE,
+      }}
+    >
+      {isStudio && <EditChip label="Edit Ceremony Scrolls" />}
+      <div className="max-w-5xl mx-auto">
+        <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: HAVELI_DEEP }}>
+          Wedding Celebrations
+        </p>
+        <h2 data-rv-drag="shadi-events-title" className="text-3xl sm:text-4xl font-semibold italic mb-10" style={{ ...headingFont, color: INK }}>
+          Celebration Scrolls
+        </h2>
+
+        <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-6' : 'sm:grid-cols-2 lg:grid-cols-4 gap-5'} items-stretch`}>
+          {content.events.map((ev) => (
+            <article
+              key={ev.id}
+              data-rv-drag={`shadi-scroll-${ev.id}`}
+              className="rv-event-card relative flex flex-col items-center pt-3"
+            >
+              {/* Wooden hanging scroll rod */}
+              <div className="w-[106%] h-3 rounded-full bg-gradient-to-b from-[#9A6838] to-[#5E3818] shadow-md z-10" />
+              <div
+                className="w-full flex-1 -mt-1 px-4 pt-6 pb-7 bg-[#FFFDF7] border-x border-b shadow-[0_12px_26px_rgba(74,43,27,0.16)] flex flex-col justify-between text-center"
+                style={{
+                  borderColor: ANTIQUE_GOLD,
+                  borderRadius: '0 0 10px 10px',
+                }}
+              >
+                <div>
+                  <h3 className="text-3xl leading-tight mb-3" style={{ ...scriptFont, color: WOOD_DARK }}>
+                    {ev.name}
+                  </h3>
+                  <div className="space-y-1.5 text-xs text-[#162844]/85">
+                    <p className="inline-flex items-center justify-center gap-1.5 font-semibold" style={{ color: HAVELI_DEEP }}>
+                      <Calendar className="w-3.5 h-3.5" style={{ color: MARIGOLD }} />
+                      {ev.date}
+                    </p>
+                    <p className="flex items-center justify-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" style={{ color: ANTIQUE_GOLD }} />
+                      {ev.time}
+                    </p>
+                    <p className="flex items-center justify-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: ANTIQUE_GOLD }} />
+                      <span>{ev.venue}</span>
+                    </p>
+                  </div>
+                </div>
+                {ev.description && (
+                  <p className="mt-4 pt-3 border-t text-[11px] italic text-[#162844]/75 leading-relaxed" style={{ borderColor: `${ANTIQUE_GOLD}55` }}>
+                    {ev.description}
+                  </p>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  /* ── VENUE & COUNTDOWN ───────────────────────────────────────────────── */
   sectionMap.venue = (
     <section
       key="venue"
       data-rv-section="venue"
       {...sectionClick('venue')}
-      className={`relative px-5 sm:px-8 py-16 sm:py-22 text-center rv-reveal overflow-x-clip border-b ${sectionClick('venue').className}`}
-      style={{ backgroundColor: burgundy, borderColor: `${gold}66`, color: ivory }}
+      className={`px-5 sm:px-8 py-16 text-center rv-reveal overflow-x-clip border-b ${sectionClick('venue').className}`}
+      style={{ backgroundColor: SANDSTONE_IVORY, borderColor: `${ANTIQUE_GOLD}66` }}
     >
       {isStudio && <EditChip label="Edit Venue" />}
-      <img
-        src="/assets/templates/udaipur-mandap-bg.jpg"
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover opacity-22 pointer-events-none"
-      />
-      <div
-        className="relative z-10 max-w-2xl mx-auto px-6 sm:px-10 py-10 rounded-2xl border-2 border-double backdrop-blur-sm"
-        style={{ backgroundColor: 'rgba(59,16,28,0.82)', borderColor: gold }}
-      >
-        <JharokhaCorner position="tl" dark />
-        <JharokhaCorner position="tr" dark />
-        <JharokhaCorner position="bl" dark />
-        <JharokhaCorner position="br" dark />
-
-        <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: SANDSTONE }}>
-          Venue &amp; Location
+      <div className="max-w-2xl mx-auto px-6 sm:px-10 py-10 rounded-2xl border-2 border-double bg-white/90 shadow-md" style={{ borderColor: ANTIQUE_GOLD }}>
+        <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: HAVELI_DEEP }}>
+          Venue &amp; Countdown
         </p>
-        <h2 data-rv-drag="shadi-venue-name" className="text-3xl sm:text-4xl font-semibold italic mb-2" style={{ ...headingFont, color: GOLD_LIGHT }}>
+        <h2 data-rv-drag="shadi-venue-name" className="text-3xl sm:text-4xl font-semibold italic mb-2" style={{ ...headingFont, color: INK }}>
           {project.venue_name || 'Taj Lake Palace, Udaipur'}
         </h2>
-        <p data-rv-drag="shadi-venue-address" className="text-xs sm:text-sm mb-5" style={{ color: ivory }}>
+        <p data-rv-drag="shadi-venue-address" className="text-xs sm:text-sm text-[#162844]/75 mb-6">
           {project.venue_address || 'Lake Pichola, Udaipur, Rajasthan'}
         </p>
 
-        <MewariDivider dark />
-
-        {/* Live Countdown */}
-        <div className="mt-6 mb-7 grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto">
+        <div className="grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto mb-6">
           {[
             { v: timeLeft.days, l: 'Days' },
             { v: timeLeft.hours, l: 'Hours' },
             { v: timeLeft.mins, l: 'Mins' },
             { v: timeLeft.secs, l: 'Secs' },
           ].map((item) => (
-            <div key={item.l} className="py-3 rounded-xl border" style={{ backgroundColor: 'rgba(100,28,45,0.6)', borderColor: `${gold}88` }}>
-              <span className="rv-cd-flip block text-2xl font-semibold italic" style={{ ...headingFont, color: GOLD_LIGHT }}>
+            <div key={item.l} className="py-3 rounded-xl border" style={{ backgroundColor: SANDSTONE_IVORY, borderColor: ANTIQUE_GOLD }}>
+              <span className="rv-cd-flip block text-2xl font-semibold italic" style={{ ...headingFont, color: HAVELI_DEEP }}>
                 {item.v}
               </span>
-              <span className="text-[9px] uppercase tracking-widest" style={{ color: SANDSTONE }}>
-                {item.l}
-              </span>
+              <span className="text-[9px] uppercase tracking-widest text-[#162844]/70">{item.l}</span>
             </div>
           ))}
         </div>
@@ -561,10 +561,10 @@ export function UdaipurShadiKaGharLayout({
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-transform hover:scale-[1.03]"
-            style={{ backgroundColor: gold, borderColor: GOLD_LIGHT, color: burgundy }}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-md border"
+            style={{ backgroundColor: HAVELI_DEEP, borderColor: ANTIQUE_GOLD }}
           >
-            <MapPin className="w-4 h-4" />
+            <MapPin className="w-4 h-4" style={{ color: GOLD_BRIGHT }} />
             Get Directions
           </a>
         )}
@@ -572,69 +572,51 @@ export function UdaipurShadiKaGharLayout({
     </section>
   );
 
-  /* ── PAGE 5: Family Invitation ───────────────────────────────────────── */
+  /* ── SCENE 5: Family Invitation & Closing (frame_11, No RSVP) ────────── */
   sectionMap.family = (
     <section
       key="family"
       data-rv-section="family"
       {...sectionClick('family')}
-      className={`px-6 py-16 sm:py-22 text-center rv-reveal border-b ${sectionClick('family').className}`}
-      style={{ backgroundColor: ivory, borderColor: `${gold}66` }}
+      className={`px-6 py-14 text-center rv-reveal border-b ${sectionClick('family').className}`}
+      style={{ backgroundColor: '#F3ECE0', borderColor: `${ANTIQUE_GOLD}55` }}
     >
       {isStudio && <EditChip label="Edit Family Invitation" />}
-      <div className="relative max-w-xl mx-auto px-7 sm:px-10 py-10 rounded-2xl border-2 border-double bg-white/85 shadow-sm" style={{ borderColor: gold }}>
-        <JharokhaCorner position="tl" />
-        <JharokhaCorner position="tr" />
-        <JharokhaCorner position="bl" />
-        <JharokhaCorner position="br" />
-
-        <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: MUTED_GREEN }}>
+      <div className="max-w-xl mx-auto p-8 rounded-2xl border-2 bg-white shadow-sm" style={{ borderColor: ANTIQUE_GOLD }}>
+        <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: HAVELI_DEEP }}>
           With Warmth &amp; Blessings
         </p>
-        <h2 data-rv-drag="shadi-family-title" className="text-3xl font-semibold italic" style={{ ...headingFont, color: primary }}>
+        <h2 data-rv-drag="shadi-family-title" className="text-3xl font-semibold italic mb-3" style={{ ...headingFont, color: INK }}>
           Family Invitation
         </h2>
-        <MewariDivider />
-        <p data-rv-drag="shadi-family-message" className="text-sm leading-relaxed mt-3 mb-5" style={{ color: '#4A2B24' }}>
+        <p data-rv-drag="shadi-family-message" className="text-sm text-[#162844]/80 mb-4 leading-relaxed">
           {project.invitation_message || content.closingBlessing || 'Your gracious presence and blessings will make our celebration truly complete.'}
         </p>
-        <p data-rv-drag="shadi-family-names" className="text-xl font-semibold italic" style={{ ...headingFont, color: primary }}>
+        <p data-rv-drag="shadi-family-names" className="text-xl font-semibold italic" style={{ ...headingFont, color: HAVELI_DEEP }}>
           {content.brideFamily} &amp; {content.groomFamily}
         </p>
       </div>
     </section>
   );
 
-  /* ── Grand Closing Footer (No RSVP) ──────────────────────────────────── */
   sectionMap.footer = (
     <footer
       key="footer"
       data-rv-section="footer"
       {...sectionClick('footer')}
       className={`px-6 py-14 text-center rv-reveal ${sectionClick('footer').className}`}
-      style={{ backgroundColor: burgundy, color: ivory }}
+      style={{ backgroundColor: HAVELI_DEEP, color: '#FAF5EC' }}
     >
       {isStudio && <EditChip label="Edit Closing" />}
       <div className="max-w-lg mx-auto">
-        <div
-          data-rv-drag="shadi-footer-crest"
-          className="w-14 h-14 mx-auto mb-4 rounded-full border-2 flex items-center justify-center text-base font-semibold italic shadow-lg"
-          style={{ borderColor: gold, backgroundColor: primary, color: GOLD_LIGHT, ...headingFont }}
-        >
-          {monogram}
-        </div>
-        <h2 data-rv-drag="shadi-footer-names" className="text-3xl sm:text-4xl font-semibold italic" style={{ ...headingFont, color: GOLD_LIGHT }}>
-          {groom} <span style={{ color: ivory }}>&amp;</span> {bride}
+        <h2 data-rv-drag="shadi-footer-names" className="text-3xl sm:text-4xl font-semibold italic mb-2" style={{ ...headingFont, color: '#FAF5EC' }}>
+          <span style={{ color: '#FAF5EC' }}>{groom}</span>{' '}
+          <span style={{ color: GOLD_BRIGHT }}>&amp;</span>{' '}
+          <span style={{ color: '#FAF5EC' }}>{bride}</span>
         </h2>
-        <MewariDivider dark />
-        <p data-rv-drag="shadi-footer-thankyou" className="text-sm leading-relaxed mt-2" style={{ color: 'rgba(248, 240, 227, 0.9)' }}>
-          {content.thankYouMessage || 'Thank you for being a cherished part of our celebration.'}
+        <p data-rv-drag="shadi-footer-thankyou" className="text-sm leading-relaxed" style={{ color: 'rgba(250, 245, 236, 0.9)' }}>
+          {content.thankYouMessage || 'Thank you for being a cherished part of our story.'}
         </p>
-        {content.closingBlessing && (
-          <p className="mt-3 text-xs italic" style={{ color: SANDSTONE }}>
-            {content.closingBlessing}
-          </p>
-        )}
       </div>
     </footer>
   );
@@ -642,7 +624,7 @@ export function UdaipurShadiKaGharLayout({
   const enabledSections = content.sections.filter((s) => s.enabled);
 
   return (
-    <div className="w-full overflow-x-clip" style={{ ...bodyFont, backgroundColor: ivory, color: '#2F1B17' }}>
+    <div className="w-full overflow-x-clip" style={{ ...bodyFont, backgroundColor: SANDSTONE_IVORY, color: INK }}>
       {enabledSections.map((sec) => {
         if (sectionMap[sec.id]) return sectionMap[sec.id];
         if (String(sec.id).startsWith('custom-')) {
