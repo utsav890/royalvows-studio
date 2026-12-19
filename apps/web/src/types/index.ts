@@ -73,6 +73,8 @@ export interface WebsiteSectionMeta {
   contentAlign?: 'left' | 'center' | 'right';
   componentKind?: 'card' | 'quote' | 'timeline' | 'divider' | 'highlight';
   badgeText?: string;
+  customHtml?: string;
+  customCss?: string;
 }
 
 export type OpeningGateStyle =
@@ -413,6 +415,7 @@ export interface ElementStyleConfig {
   width?: number;
   height?: number;
   objectFit?: 'cover' | 'contain' | 'fill';
+  aspectLocked?: boolean;
 }
 
 export interface UploadedPhotoAsset {

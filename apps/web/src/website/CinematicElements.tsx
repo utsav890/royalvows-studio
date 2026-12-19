@@ -680,6 +680,45 @@ export function getSectionBackgroundStyle(
   return { background: bg };
 }
 
+/** Lightweight HTML sanitizer to strip scripts, iframes, and inline event handlers */
+export function sanitizeCustomHtml(raw: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
+    .replace(/<(object|embed|applet|form)[\s\S]*?>[\s\S]*?<\/\1>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/href\s*=\s*(['"])\s*javascript:[^'"]*\1/gi, 'href="#"');
+}
+
+/** Scope custom CSS rules to a specific section selector when not already using @rules */
+export function scopeSectionCss(sectionId: string, css: string): string {
+  const trimmed = css.trim();
+  if (!trimmed) return '';
+  const scope = `[data-rv-section="${sectionId}"]`;
+  if (trimmed.includes(scope)) return trimmed;
+  // Simple declaration-only or selector block handling
+  if (!trimmed.includes('{')) {
+    return `${scope} { ${trimmed} }`;
+  }
+  return trimmed.replace(/(^|\})\s*([^{}@]+)\{/g, (match, brace, selector) => {
+    const sel = String(selector).trim();
+    if (!sel || sel.startsWith('@') || sel === 'from' || sel === 'to' || /^\d+%$/.test(sel)) {
+      return match;
+    }
+    const scoped = sel
+      .split(',')
+      .map((s) => {
+        const part = s.trim();
+        if (!part) return part;
+        if (part.includes(scope)) return part;
+        return part.startsWith(':') || part === '&' ? `${scope}${part === '&' ? '' : part}` : `${scope} ${part}`;
+      })
+      .join(', ');
+    return `${brace} ${scoped} {`;
+  });
+}
+
 export function CustomThemeSection({
   section,
   theme,
@@ -757,7 +796,15 @@ export function CustomThemeSection({
           style={{ backgroundColor: `rgba(10, 14, 24, ${section.overlayOpacity})` }}
         />
       )}
-      {kind === 'divider' ? (
+      {section.customCss?.trim() && (
+        <style>{scopeSectionCss(section.id, section.customCss)}</style>
+      )}
+      {section.customHtml?.trim() ? (
+        <div
+          className="relative z-10 w-full max-w-4xl mx-auto"
+          dangerouslySetInnerHTML={{ __html: sanitizeCustomHtml(section.customHtml) }}
+        />
+      ) : kind === 'divider' ? (
         <div className="relative z-10 max-w-xl mx-auto py-4 space-y-2">
           <div className="flex items-center justify-center gap-3">
             <span className="h-px flex-1" style={{ backgroundColor: accentBorder }} />

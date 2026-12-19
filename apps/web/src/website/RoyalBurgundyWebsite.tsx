@@ -7,7 +7,7 @@ import type {
   ElementStyleConfig,
 } from '@/types';
 import { LayoutRenderer } from './LayoutRenderer';
-import { VeilIntroOverlay, FloatingCornerControls } from './CinematicElements';
+import { VeilIntroOverlay, FloatingCornerControls, scopeSectionCss } from './CinematicElements';
 import { createAnimationEngine } from './animationEngine';
 import { DEFAULT_ANIMATIONS, INTENSITY_MODIFIERS, SPEED_MODIFIERS } from './defaults';
 import { Play, Pause } from 'lucide-react';
@@ -1212,6 +1212,15 @@ export function RoyalBurgundyWebsite({
             />
           ))}
         </>
+      )}
+      {/* Scoped per-page custom CSS across built-in and custom sections */}
+      {content.sections.some((s) => s.enabled && s.customCss?.trim() && !String(s.id).startsWith('custom-')) && (
+        <style>
+          {content.sections
+            .filter((s) => s.enabled && s.customCss?.trim() && !String(s.id).startsWith('custom-'))
+            .map((s) => scopeSectionCss(s.id, s.customCss || ''))
+            .join('\n')}
+        </style>
       )}
       {isEditMode && selectedElementId && selBox && !content.elementStyles?.[selectedElementId]?.locked && (
         <div

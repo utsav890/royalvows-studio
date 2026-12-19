@@ -46,6 +46,12 @@ import {
   Magnet,
   Ruler,
   Frame,
+  Hand,
+  MousePointer2,
+  PenTool,
+  Square,
+  Circle,
+  Type,
 } from 'lucide-react';
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
@@ -168,6 +174,19 @@ export function WebsiteStudioPage() {
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [mobilePane, setMobilePane] = useState<MobilePane>('editor');
+
+  // Canvas Tool System
+  type CanvasTool = 'select' | 'pan' | 'rectangle' | 'circle' | 'line' | 'pen' | 'text';
+  const [activeTool, setActiveTool] = useState<CanvasTool>('select');
+  
+  // Canvas Pan State
+  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  
+  // Guides
+  const [guides, setGuides] = useState<{ x: number[]; y: number[] }>({ x: [], y: [] });
+  
+  // Selection/Marquee
+  const [marquee, setMarquee] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -315,6 +334,18 @@ export function WebsiteStudioPage() {
           },
         }));
         setSelectedElementId(null);
+      } else if (!inInput && !mod) {
+        // Tool shortcuts
+        if (e.key.toLowerCase() === 'v') { e.preventDefault(); setActiveTool('select'); }
+        else if (e.key.toLowerCase() === 'h') { e.preventDefault(); setActiveTool('pan'); }
+        else if (e.key.toLowerCase() === 'r') { e.preventDefault(); setActiveTool('rectangle'); }
+        else if (e.key.toLowerCase() === 'c') { e.preventDefault(); setActiveTool('circle'); }
+        else if (e.key.toLowerCase() === 'l') { e.preventDefault(); setActiveTool('line'); }
+        else if (e.key.toLowerCase() === 'p') { e.preventDefault(); setActiveTool('pen'); }
+        else if (e.key.toLowerCase() === 't') { e.preventDefault(); setActiveTool('text'); }
+        else if (e.key === 'Escape') { setActiveTool('select'); setSelectedElementId(null); setMultiSelectedIds([]); }
+        else if (e.key === 'g' && mod) { e.preventDefault(); handleGroup(); }
+        else if (e.key === 'g' && mod && e.shiftKey) { e.preventDefault(); handleUngroup(); }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -407,6 +438,31 @@ export function WebsiteStudioPage() {
       `Date: ${draft.project.wedding_date || 'TBD'}\nVenue: ${draft.project.venue_name || 'TBD'}` +
       (hostedUrl.trim() ? `\nOpen Invitation: ${hostedUrl.trim()}` : '');
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleGroup = () => {
+    if (!draft || multiSelectedIds.length < 2) return;
+    const groupId = `group-${Date.now()}`;
+    commitChange((s) => {
+      const nextStyles = { ...(s.content.elementStyles || {}) };
+      multiSelectedIds.forEach((id) => {
+        nextStyles[id] = { ...(nextStyles[id] || {}), groupId };
+      });
+      return { ...s, content: { ...s.content, elementStyles: nextStyles } };
+    });
+    success('Grouped', `${multiSelectedIds.length} elements grouped.`);
+  };
+
+  const handleUngroup = () => {
+    if (!draft || multiSelectedIds.length === 0) return;
+    commitChange((s) => {
+      const nextStyles = { ...(s.content.elementStyles || {}) };
+      multiSelectedIds.forEach((id) => {
+        if (nextStyles[id]) nextStyles[id] = { ...nextStyles[id], groupId: undefined };
+      });
+      return { ...s, content: { ...s.content, elementStyles: nextStyles } };
+    });
+    success('Ungrouped', 'Elements ungrouped.');
   };
 
   const handleAnimationStudioApply = (animations: AnimationSettings, studioConfig: AnimationStudioConfig) => {
@@ -598,6 +654,67 @@ export function WebsiteStudioPage() {
             </button>
           </div>
 
+          {/* Canvas Tool Palette */}
+          <div className="hidden md:flex items-center gap-0.5 bg-champagne-100 rounded-lg p-0.5 ml-2">
+            <button
+              onClick={() => setActiveTool('select')}
+              className={`p-1.5 rounded ${activeTool === 'select' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+              title="Selection Tool (V)"
+              aria-label="Selection Tool"
+            >
+              <MousePointer2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setActiveTool('pan')}
+              className={`p-1.5 rounded ${activeTool === 'pan' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+              title="Pan Tool (H)"
+              aria-label="Pan Tool"
+            >
+              <Hand className="w-3.5 h-3.5" />
+            </button>
+            <div className="w-px h-6 bg-champagne-300 mx-1" />
+            <button
+              onClick={() => setActiveTool('rectangle')}
+              className={`p-1.5 rounded ${activeTool === 'rectangle' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+              title="Rectangle (R)"
+              aria-label="Rectangle"
+            >
+              <Square className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setActiveTool('circle')}
+              className={`p-1.5 rounded ${activeTool === 'circle' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+              title="Ellipse (C)"
+              aria-label="Ellipse"
+            >
+              <Circle className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setActiveTool('line')}
+              className={`p-1.5 rounded ${activeTool === 'line' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+              title="Line (L)"
+              aria-label="Line"
+            >
+              <Square className="w-3.5 h-3.5 rotate-45" />
+            </button>
+            <button
+              onClick={() => setActiveTool('pen')}
+              className={`p-1.5 rounded ${activeTool === 'pen' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+              title="Pen Tool (P)"
+              aria-label="Pen Tool"
+            >
+              <PenTool className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setActiveTool('text')}
+              className={`p-1.5 rounded ${activeTool === 'text' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+              title="Text Tool (T)"
+              aria-label="Text Tool"
+            >
+              <Type className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
           <div className="hidden md:flex items-center gap-1 bg-champagne-100 rounded-lg px-2 py-1 text-xs">
             <button
               onClick={() => setZoom((z) => Math.max(25, z - 10))}
@@ -628,6 +745,37 @@ export function WebsiteStudioPage() {
               title="Fit canvas to screen"
             >
               Fit
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!selBox) return;
+                const avail = (centerPaneRef.current?.clientWidth || 720) - 48;
+                const padding = 40;
+                const fitW = (avail - padding) / selBox.width;
+                const fitH = (avail - padding) / selBox.height;
+                const fit = Math.max(25, Math.min(200, Math.floor(Math.min(fitW, fitH) * 100)));
+                setZoom(fit);
+                // Center pan on selection
+                const centerX = selBox.left + selBox.width / 2;
+                const centerY = selBox.top + selBox.height / 2;
+                const availW = centerPaneRef.current?.clientWidth || 720;
+                const availH = centerPaneRef.current?.clientHeight || 720;
+                setPanOffset({ x: availW / 2 - centerX * fit / 100, y: availH / 2 - centerY * fit / 100 });
+              }}
+              className="px-1.5 py-0.5 rounded bg-white text-[10px] font-semibold text-burgundy-950 border border-champagne-300 hover:bg-champagne-50"
+              title="Fit selection to screen"
+              disabled={!selBox}
+            >
+              Fit Sel
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom(100)}
+              className="px-1.5 py-0.5 rounded bg-white text-[10px] font-semibold text-burgundy-950 border border-champagne-300 hover:bg-champagne-50"
+              title="Reset zoom to 100%"
+            >
+              100%
             </button>
           </div>
 
@@ -2417,6 +2565,13 @@ export function WebsiteStudioPage() {
             snapToGrid={snapToGrid}
             showRulers={showRulers}
             showSafeArea={showSafeArea}
+            activeTool={activeTool}
+            panOffset={panOffset}
+            onPanOffsetChange={setPanOffset}
+            guides={guides}
+            onGuidesChange={setGuides}
+            marquee={marquee}
+            onMarqueeChange={setMarquee}
             onDropAsset={(asset, x, y) => {
               const newEl: CanvasOverlayElement = {
                 id: `el-svg-${asset.id}-${Date.now()}`,
@@ -3585,6 +3740,70 @@ export function WebsiteStudioPage() {
                       className="w-full accent-burgundy-950"
                     />
                   </label>
+                </div>
+
+                {/* Custom Page HTML & CSS Editor */}
+                <div className="pt-3 mt-3 border-t border-champagne-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-950 flex items-center gap-1">
+                      <FileCode className="w-3.5 h-3.5 text-antique-gold-950" />
+                      Custom HTML &amp; CSS
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateSelectedSectionMeta({ customHtml: '', customCss: '' })}
+                      className="text-[10px] font-medium text-red-600 hover:underline"
+                    >
+                      Clear Code
+                    </button>
+                  </div>
+
+                  {String(activeSectionMeta.id).startsWith('custom-') && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[10px] font-semibold text-dark-brown-700">
+                          Page HTML (renders inside this page)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateSelectedSectionMeta({
+                              customHtml: `<div class="rv-custom-card">\n  <p class="eyebrow">${activeSectionMeta.subtitle || 'Royal Celebration'}</p>\n  <h2>${activeSectionMeta.label}</h2>\n  <p class="body">${activeSectionMeta.body || 'Edit this HTML to customize your page layout, badges, buttons, and content.'}</p>\n</div>`,
+                              customCss: activeSectionMeta.customCss || `.rv-custom-card {\n  max-width: 680px;\n  margin: 0 auto;\n  padding: 2rem;\n  border-radius: 1rem;\n  background: rgba(255, 255, 255, 0.94);\n  border: 1.5px solid #C8A04C;\n  text-align: center;\n}\n.eyebrow {\n  font-size: 11px;\n  letter-spacing: 0.24em;\n  text-transform: uppercase;\n  color: #1D4E89;\n}\n.body {\n  font-size: 14px;\n  line-height: 1.6;\n  margin-top: 0.75rem;\n}`,
+                            })
+                          }
+                          className="text-[10px] font-medium text-burgundy-700 hover:underline"
+                        >
+                          Load Starter
+                        </button>
+                      </div>
+                      <textarea
+                        rows={7}
+                        spellCheck={false}
+                        className="w-full p-2.5 rounded-lg border border-champagne-300 bg-[#0f172a] text-[#e2e8f0] font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-1 focus:ring-antique-gold-950"
+                        placeholder="<div>Your custom page HTML...</div>"
+                        value={activeSectionMeta.customHtml || ''}
+                        onChange={(e) => updateSelectedSectionMeta({ customHtml: e.target.value })}
+                      />
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <label className="block text-[10px] font-semibold text-dark-brown-700">
+                      Page CSS (scoped to this page)
+                    </label>
+                    <textarea
+                      rows={6}
+                      spellCheck={false}
+                      className="w-full p-2.5 rounded-lg border border-champagne-300 bg-[#0f172a] text-[#fde68a] font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-1 focus:ring-antique-gold-950"
+                      placeholder={"h2 { letter-spacing: 0.08em; }\np { opacity: 0.9; }"}
+                      value={activeSectionMeta.customCss || ''}
+                      onChange={(e) => updateSelectedSectionMeta({ customCss: e.target.value })}
+                    />
+                    <p className="text-[10px] text-champagne-600 leading-snug">
+                      Styles are automatically scoped to <code>[data-rv-section=&quot;{activeSectionMeta.id}&quot;]</code> so edits won&apos;t leak to other pages.
+                    </p>
+                  </div>
                 </div>
               </>
             )}
