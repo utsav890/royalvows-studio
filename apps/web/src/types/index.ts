@@ -75,10 +75,22 @@ export interface WebsiteSectionMeta {
   badgeText?: string;
   customHtml?: string;
   customCss?: string;
+  // Countdown Typography (for venue/countdown sections)
+  countdownNumberFont?: string;
+  countdownNumberSize?: string;
+  countdownNumberColor?: string;
+  countdownLabelFont?: string;
+  countdownLabelSize?: string;
+  countdownLabelColor?: string;
+  countdownLayout?: 'stacked' | 'inline';
 }
 
 export type OpeningGateStyle =
   | 'royal-doors'
+  | 'golden-curtain'
+  | 'floral-gate'
+  | 'mandala-reveal'
+  | 'soft-fade'
   | 'pull-pearls'
   | 'wax-envelope'
   | 'marigold-arch'
@@ -485,6 +497,7 @@ export interface WebsiteContentConfig {
   enableFloatingPetals?: boolean;
   animations?: AnimationSettings;
   animationStudio?: AnimationStudioConfig;
+  animationTimeline?: import('@/animation/AnimationTypes').AnimationTimelineDocument;
   brandKit?: BrandKitConfig;
   activeMonogramId?: string;
   textureConfig?: TextureConfig;

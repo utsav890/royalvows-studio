@@ -31,33 +31,163 @@ export function VeilIntroOverlay({
     onLift();
   };
 
+  const skipButton = (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onLift();
+      }}
+      className="absolute top-3 right-3 z-40 px-3 py-1.5 min-h-[36px] rounded-full text-[10px] uppercase tracking-[0.18em] font-semibold bg-black/45 hover:bg-black/65 text-[#F8EBD5] border border-[#C8A45D]/70 backdrop-blur-sm transition-colors"
+      aria-label="Skip Intro"
+    >
+      Skip Intro
+    </button>
+  );
+
+  const gatePos = `${isPreview ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50 rv-hero-vh'} rv-veil-intro rv-safe-bottom ${
+    isLifted ? 'rv-veil-intro--lifted' : ''
+  }`;
+  const previewAlign = isPreview ? 'items-start pt-16' : 'items-center';
+
+  if (gateStyle === 'peacock-feather') {
+    return (
+      <div className={`${gatePos} flex ${previewAlign} justify-center overflow-hidden select-none`} style={{ background: 'radial-gradient(circle at 50% 45%, #0D4B5C 0%, #072936 65%, #03151C 100%)' }} onClick={handleClick} role="dialog" aria-label="Peacock Feather Unfurl invitation cover">
+        {skipButton}
+        {/* Radiating iridescent SVG peacock plume fan */}
+        <svg viewBox="0 0 400 400" className="absolute w-[140%] max-w-[580px] h-auto opacity-85 pointer-events-none transition-transform duration-1000" style={{ transform: isLifted ? 'scale(1.6) rotate(12deg)' : 'scale(1) rotate(0deg)' }} aria-hidden="true">
+          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+            <g key={deg} transform={`translate(200 200) rotate(${deg})`}>
+              <path d="M0 -18 C-18 -70 -22 -125 0 -175 C22 -125 18 -70 0 -18 Z" fill="rgba(22,126,138,0.42)" stroke="#C8A45D" strokeWidth="1.2" />
+              <ellipse cx="0" cy="-138" rx="11" ry="16" fill="#0B3B59" stroke="#E8CFA0" strokeWidth="1" />
+              <ellipse cx="0" cy="-138" rx="5.5" ry="8" fill="#18A39A" />
+              <circle cx="0" cy="-139" r="3" fill="#07192B" />
+            </g>
+          ))}
+        </svg>
+        <div className="relative z-20 text-center px-6 py-8 max-w-sm rounded-3xl bg-[#072936]/75 backdrop-blur-sm border border-[#C8A45D]/70 shadow-2xl">
+          <p className="text-lg mb-1" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif`, color: '#E8CFA0' }}>{content.hindiBlessing || 'श्री गणेशाय नमः'}</p>
+          <p className="text-[10px] uppercase tracking-[0.26em] font-semibold mb-3" style={{ color: '#C8A45D' }}>Peacock Feather Unfurl</p>
+          <h2 className="text-3xl sm:text-4xl font-semibold mb-2" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif`, color: '#F8EBD5' }}>{bride} <span style={{ color: '#C8A45D' }}>&amp;</span> {groom}</h2>
+          <p className="text-xs tracking-wider mb-5" style={{ color: '#B7DCE2' }}>{project.wedding_date || ''} {project.venue_name ? `· ${project.venue_name}` : ''}</p>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onLift(); }} className="px-6 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-[0.2em] font-semibold shadow-lg active:scale-95" style={{ background: 'linear-gradient(135deg, #E8CFA0, #C8A45D)', color: '#072936' }}>Unfurl Invitation</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gateStyle === 'golden-curtain') {
+    return (
+      <div className={`${gatePos} flex ${previewAlign} justify-center overflow-hidden select-none`} onClick={handleClick} role="dialog" aria-label="Golden Curtain Reveal invitation cover">
+        {skipButton}
+        <div className="rv-door-left absolute inset-y-0 left-0 w-1/2 border-r-2 transition-transform duration-1000" style={{ transform: isLifted ? 'translateX(-100%)' : 'translateX(0)', background: 'repeating-linear-gradient(90deg, #520D20 0px, #6D142C 18px, #3B0917 36px, #7A1A34 52px)', borderColor: '#E8CFA0', boxShadow: 'inset -12px 0 28px rgba(0,0,0,0.45)' }} />
+        <div className="rv-door-right absolute inset-y-0 right-0 w-1/2 border-l-2 transition-transform duration-1000" style={{ transform: isLifted ? 'translateX(100%)' : 'translateX(0)', background: 'repeating-linear-gradient(90deg, #520D20 0px, #6D142C 18px, #3B0917 36px, #7A1A34 52px)', borderColor: '#E8CFA0', boxShadow: 'inset 12px 0 28px rgba(0,0,0,0.45)' }} />
+        <div className="relative z-20 text-center px-6 py-8 max-w-sm">
+          <div className="w-20 h-20 mx-auto mb-4 rounded-full border-2 border-[#E8CFA0] flex items-center justify-center bg-[#240B13]/85 shadow-xl">
+            <span className="text-lg font-bold tracking-wider text-[#E8CFA0]" style={{ fontFamily: `'${theme.headingFont}', serif` }}>{initials}</span>
+          </div>
+          <p className="text-lg mb-1" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif`, color: '#E8CFA0' }}>{content.hindiBlessing || 'श्री गणेशाय नमः'}</p>
+          <h2 className="text-3xl sm:text-4xl font-semibold mb-4" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif`, color: '#F8EBD5' }}>{bride} <span style={{ color: '#C8A45D' }}>&amp;</span> {groom}</h2>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onLift(); }} className="px-6 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-[0.2em] font-semibold shadow-lg active:scale-95" style={{ background: 'linear-gradient(135deg, #F3D882, #C8A45D)', color: '#240B13' }}>Part the Curtains</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gateStyle === 'floral-gate' || gateStyle === 'marigold-arch') {
+    return (
+      <div className={`${gatePos} flex ${previewAlign} justify-center overflow-hidden select-none`} style={{ background: 'linear-gradient(180deg, #FDF6E9 0%, #F7E8CF 55%, #EED5AE 100%)' }} onClick={handleClick} role="dialog" aria-label="Floral Gate Opening invitation cover">
+        {skipButton}
+        {/* Ornamental floral garland arch */}
+        <svg viewBox="0 0 400 220" className="absolute top-0 inset-x-0 w-full h-auto pointer-events-none" aria-hidden="true">
+          <path d="M0 10 Q200 185 400 10" fill="none" stroke="#68765A" strokeWidth="6" strokeDasharray="8 6" />
+          {[35, 75, 115, 155, 200, 245, 285, 325, 365].map((cx, i) => {
+            const cy = 22 + Math.sin((i / 8) * Math.PI) * 82;
+            const fill = i % 2 === 0 ? '#E89B2D' : '#C94B5A';
+            return (
+              <g key={cx}>
+                <circle cx={cx} cy={cy} r="14" fill={fill} opacity="0.92" />
+                <circle cx={cx} cy={cy} r="7" fill={i % 2 === 0 ? '#F7D060' : '#F4A2AD'} />
+              </g>
+            );
+          })}
+        </svg>
+        <div className="relative z-20 text-center px-6 py-8 max-w-sm mt-12">
+          <p className="text-lg mb-1" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif`, color: '#520D20' }}>{content.hindiBlessing || 'श्री गणेशाय नमः'}</p>
+          <p className="text-[10px] uppercase tracking-[0.26em] font-semibold mb-3" style={{ color: '#8A5A1E' }}>Floral Garland Welcome</p>
+          <h2 className="text-3xl sm:text-4xl font-semibold mb-2" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif`, color: '#520D20' }}>{bride} <span style={{ color: '#C8A45D' }}>&amp;</span> {groom}</h2>
+          <p className="text-xs mb-5" style={{ color: '#6E4C2E' }}>{project.wedding_date || ''} {project.venue_name ? `· ${project.venue_name}` : ''}</p>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onLift(); }} className="px-6 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-[0.2em] font-semibold shadow-lg active:scale-95" style={{ backgroundColor: '#520D20', color: '#F8EBD5', border: '1.5px solid #C8A45D' }}>Enter the Celebration</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gateStyle === 'mandala-reveal' || gateStyle === 'lotus-bloom') {
+    return (
+      <div className={`${gatePos} flex ${previewAlign} justify-center overflow-hidden select-none`} style={{ background: 'radial-gradient(circle at center, #3A101E 0%, #1E0810 75%)' }} onClick={handleClick} role="dialog" aria-label="Mandala Reveal invitation cover">
+        {skipButton}
+        <svg viewBox="0 0 320 320" className="absolute w-[125%] max-w-[460px] h-auto pointer-events-none transition-transform duration-1000" style={{ transform: isLifted ? 'scale(1.8) rotate(45deg)' : 'scale(1) rotate(0deg)', opacity: isLifted ? 0 : 0.65 }} aria-hidden="true">
+          {[140, 112, 84, 56].map((r, i) => (
+            <circle key={r} cx="160" cy="160" r={r} fill="none" stroke="#C8A45D" strokeWidth={i % 2 === 0 ? '1.5' : '0.8'} strokeDasharray={i === 1 ? '6 5' : undefined} />
+          ))}
+          {Array.from({ length: 16 }, (_, i) => i * 22.5).map((deg) => (
+            <path key={deg} d="M160 22 C172 58 172 78 160 98 C148 78 148 58 160 22 Z" fill="rgba(200,164,93,0.18)" stroke="#E8CFA0" strokeWidth="0.9" transform={`rotate(${deg} 160 160)`} />
+          ))}
+        </svg>
+        <div className="relative z-20 text-center px-6 py-8 max-w-sm">
+          <p className="text-lg mb-1" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif`, color: '#E8CFA0' }}>{content.hindiBlessing || 'श्री गणेशाय नमः'}</p>
+          <div className="w-20 h-20 mx-auto my-3 rounded-full border-2 border-[#C8A45D] flex items-center justify-center bg-[#240B13]/85">
+            <span className="text-lg font-bold text-[#E8CFA0]" style={{ fontFamily: `'${theme.headingFont}', serif` }}>{initials}</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-semibold mb-4" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif`, color: '#F8EBD5' }}>{bride} <span style={{ color: '#C8A45D' }}>&amp;</span> {groom}</h2>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onLift(); }} className="px-6 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-[0.2em] font-semibold shadow-lg active:scale-95" style={{ background: 'linear-gradient(135deg, #E8CFA0, #C8A45D)', color: '#240B13' }}>Reveal Invitation</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gateStyle === 'soft-fade') {
+    return (
+      <div className={`${gatePos} flex ${previewAlign} justify-center overflow-hidden select-none transition-opacity duration-700`} style={{ background: 'radial-gradient(circle at 50% 45%, #FBF7F0 0%, #EFE4CF 100%)', opacity: isLifted ? 0 : 1 }} onClick={handleClick} role="dialog" aria-label="Soft Fade Opening invitation cover">
+        {skipButton}
+        <div className="relative z-20 text-center px-6 py-8 max-w-sm">
+          <p className="text-lg mb-2" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif`, color: '#520D20' }}>{content.hindiBlessing || 'श्री गणेशाय नमः'}</p>
+          <div className="w-16 h-px mx-auto bg-[#C8A45D] mb-4" />
+          <h2 className="text-4xl font-semibold mb-2" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif`, color: '#520D20' }}>{bride} <span style={{ color: '#C8A45D' }}>&amp;</span> {groom}</h2>
+          <p className="text-xs tracking-widest uppercase mb-6" style={{ color: '#7A5F3D' }}>{project.wedding_date || 'With Love & Blessings'}</p>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onLift(); }} className="px-6 py-2.5 min-h-[44px] rounded-full text-xs uppercase tracking-[0.2em] font-semibold shadow-sm active:scale-95" style={{ backgroundColor: '#520D20', color: '#F8EBD5' }}>Open Invitation</button>
+        </div>
+      </div>
+    );
+  }
+
   if (gateStyle === 'royal-doors') {
     return (
       <div
         className={`${isPreview ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50 rv-hero-vh'} rv-veil-intro rv-safe-bottom ${
           isLifted ? 'rv-veil-intro--lifted' : ''
-        } flex items-center justify-center overflow-hidden select-none`}
+        } flex ${previewAlign} justify-center overflow-hidden select-none`}
         onClick={handleClick}
         role="dialog"
         aria-label="Royal Palace Doors invitation cover"
       >
+        {skipButton}
         {/* Left & Right Palace Doors */}
         <div
           className="rv-door-left absolute inset-y-0 left-0 w-1/2 border-r-2"
           style={{
-            background: 'linear-gradient(135deg, #0A3540 0%, #0F4C5C 65%, #146073 100%)',
+            background:
+              'repeating-linear-gradient(90deg, rgba(197,160,89,0.08) 0px, rgba(197,160,89,0.08) 1px, transparent 1px, transparent 22px), linear-gradient(135deg, #0A3540 0%, #0F4C5C 65%, #146073 100%)',
             borderColor: '#C5A059',
-            backgroundImage:
-              'repeating-linear-gradient(90deg, rgba(197,160,89,0.06) 0px, rgba(197,160,89,0.06) 1px, transparent 1px, transparent 22px)',
           }}
         />
         <div
           className="rv-door-right absolute inset-y-0 right-0 w-1/2 border-l-2"
           style={{
-            background: 'linear-gradient(225deg, #0A3540 0%, #0F4C5C 65%, #146073 100%)',
+            background:
+              'repeating-linear-gradient(90deg, rgba(197,160,89,0.08) 0px, rgba(197,160,89,0.08) 1px, transparent 1px, transparent 22px), linear-gradient(225deg, #0A3540 0%, #0F4C5C 65%, #146073 100%)',
             borderColor: '#C5A059',
-            backgroundImage:
-              'repeating-linear-gradient(90deg, rgba(197,160,89,0.06) 0px, rgba(197,160,89,0.06) 1px, transparent 1px, transparent 22px)',
           }}
         />
         <div className="relative z-20 text-center px-6 py-8 max-w-sm">
@@ -108,6 +238,7 @@ export function VeilIntroOverlay({
         role="dialog"
         aria-label="Wax Seal Envelope invitation cover"
       >
+        {skipButton}
         <div
           className="rv-env-top absolute inset-x-0 top-0 h-1/2 border-b-2"
           style={{ background: 'linear-gradient(180deg, #FBF7F0 0%, #EFE5D3 100%)', borderColor: '#C5A059' }}

@@ -471,7 +471,11 @@ export function WebsiteStudioPage() {
     success('Ungrouped', 'Elements ungrouped.');
   };
 
-  const handleAnimationStudioApply = (animations: AnimationSettings, studioConfig: AnimationStudioConfig) => {
+  const handleAnimationStudioApply = (
+    animations: AnimationSettings,
+    studioConfig: AnimationStudioConfig,
+    timeline?: import('@/animation/AnimationTypes').AnimationTimelineDocument
+  ) => {
     if (!draft) return;
     commitChange((s) => ({
       ...s,
@@ -479,6 +483,7 @@ export function WebsiteStudioPage() {
         ...s.content,
         animations,
         animationStudio: studioConfig,
+        ...(timeline ? { animationTimeline: timeline } : {}),
       },
     }));
     triggerAnimPreview('hero', 'replay-all');
@@ -2170,6 +2175,10 @@ export function WebsiteStudioPage() {
                         }}
                       >
                         <option value="royal-doors">Royal Palace Doors</option>
+                        <option value="golden-curtain">Golden Curtain Reveal</option>
+                        <option value="floral-gate">Floral Gate Opening</option>
+                        <option value="mandala-reveal">Mandala Reveal</option>
+                        <option value="soft-fade">Soft Fade Opening</option>
                         <option value="pull-pearls">Pull the Pearls</option>
                         <option value="wax-envelope">Wax Seal Envelope</option>
                         <option value="marigold-arch">Marigold Archway</option>

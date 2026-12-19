@@ -2,9 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Sparkles,
   Wand2,
-  RotateCcw,
-  Play,
-  Pause,
   RefreshCw,
   Save,
   X,
@@ -52,7 +49,11 @@ interface AnimationStudioModalProps {
   theme: WebsiteThemeConfig;
   content: WebsiteContentConfig;
   selectedSection: WebsiteSectionId | null;
-  onApplyAnimations: (animations: AnimationSettings, studioConfig: AnimationStudioConfig) => void;
+  onApplyAnimations: (
+    animations: AnimationSettings,
+    studioConfig: AnimationStudioConfig,
+    timeline?: AnimationTimelineDocument
+  ) => void;
   onPreviewAnimation: () => void;
   onReplayAnimation: () => void;
   onResetAnimations: () => void;
@@ -86,7 +87,7 @@ export function AnimationStudioModal({
   selectedSection,
   onApplyAnimations,
   onPreviewAnimation,
-  onReplayAnimation,
+  onReplayAnimation: _onReplayAnimation,
   onResetAnimations,
   previewRootRef: _previewRootRef,
 }: AnimationStudioModalProps) {
@@ -96,18 +97,21 @@ export function AnimationStudioModal({
   const [appliedBanner, setAppliedBanner] = useState<string | null>(null);
   const [autoPlayNonce, setAutoPlayNonce] = useState(0);
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('mobile');
+  const [showGatePreview, setShowGatePreview] = useState(false);
+  const [gateReplayKey, setGateReplayKey] = useState(0);
   const modalPreviewRef = useRef<HTMLDivElement>(null);
   const [timelineDoc, setTimelineDoc] = useState<AnimationTimelineDocument>(() =>
-    buildTimelineForPreset(
-      content.animationStudio?.preset || 'royal-cinematic',
-      content,
-      content.animationStudio?.speed || 'normal'
-    )
+    content.animationTimeline && content.animationTimeline.tracks?.length
+      ? content.animationTimeline
+      : buildTimelineForPreset(
+          content.animationStudio?.preset || 'royal-cinematic',
+          content,
+          content.animationStudio?.speed || 'normal'
+        )
   );
   const [activePreset, setActivePreset] = useState<AnimationPresetId>(studioConfig.preset || 'royal-cinematic');
   const [previewEngine, setPreviewEngine] = useState<ReturnType<typeof createAnimationEngine> | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [timelineSec, setTimelineSec] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -184,40 +188,15 @@ export function AnimationStudioModal({
       lastAutoAnimated: new Date().toISOString(),
     };
 
-    onApplyAnimations(mergedAnimations, newStudioConfig);
+    const nextTimeline = buildTimelineForPreset(activePreset, content, studioConfig.speed);
+    onApplyAnimations(mergedAnimations, newStudioConfig, nextTimeline);
     setStudioConfig(newStudioConfig);
-    setTimelineDoc(buildTimelineForPreset(activePreset, content, studioConfig.speed));
+    setTimelineDoc(nextTimeline);
     setAutoPlayNonce((n) => n + 1);
     setIsAutoAnimating(false);
     setIsPreviewing(true);
     setAppliedBanner(`Applied ${activePreset.replace(/-/g, ' ')} (${studioConfig.intensity}, ${studioConfig.speed}) — timeline ready!`);
     onPreviewAnimation();
-  };
-
-  const handlePreview = () => {
-    if (isPreviewing) {
-      if (previewEngine) {
-        previewEngine.destroy();
-        setPreviewEngine(null);
-      }
-      if (audioRef.current) audioRef.current.pause();
-      setIsPreviewing(false);
-      return;
-    }
-    setIsPreviewing(true);
-    onPreviewAnimation();
-  };
-
-  const handleReplay = () => {
-    if (previewEngine) {
-      previewEngine.destroy();
-      setPreviewEngine(null);
-    }
-    setIsPreviewing(false);
-    window.setTimeout(() => {
-      setIsPreviewing(true);
-      onReplayAnimation();
-    }, 30);
   };
 
   const handleReset = () => {
@@ -238,7 +217,7 @@ export function AnimationStudioModal({
       enabled: true,
       preset: activePreset,
     };
-    onApplyAnimations(baseAnimations, newStudioConfig);
+    onApplyAnimations(baseAnimations, newStudioConfig, timelineDoc);
     setStudioConfig(newStudioConfig);
     onClose();
   };
@@ -297,6 +276,17 @@ export function AnimationStudioModal({
               </span>
             </div>
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowGatePreview(true);
+                  setGateReplayKey((k) => k + 1);
+                }}
+                title="Replay opening gate intro"
+                className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8CFA0] text-[10px] font-semibold uppercase tracking-wider"
+              >
+                Intro
+              </button>
               <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-black/40 border border-white/15">
                 <button
                   type="button"
@@ -329,16 +319,18 @@ export function AnimationStudioModal({
           </div>
 
           {/* Scrollable Actual Selected Invitation Renderer */}
-          <div className="flex-1 min-h-[380px] max-h-[78vh] overflow-y-auto overflow-x-clip rounded-2xl border-2 border-[#C8A45D]/60 bg-white shadow-inner">
+          <div className="flex-1 min-h-[380px] max-h-[78vh] overflow-y-auto overflow-x-clip rounded-2xl border-2 border-[#C8A45D]/60 bg-white shadow-inner relative">
             <div
               ref={modalPreviewRef}
-              className={previewDevice === 'mobile' ? 'w-full max-w-[390px] mx-auto' : 'w-full'}
+              className={previewDevice === 'mobile' ? 'w-full max-w-[390px] mx-auto relative' : 'w-full relative'}
             >
               <RoyalBurgundyWebsite
                 project={project}
                 theme={theme}
                 content={content}
                 isPreview
+                showOpeningGate={showGatePreview}
+                veilReplayKey={gateReplayKey}
                 isMobilePreview={previewDevice === 'mobile'}
               />
             </div>
@@ -387,15 +379,16 @@ export function AnimationStudioModal({
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {(Object.keys(ANIMATION_PRESET_LABELS) as AnimationPresetId[]).map((presetId) => {
+              {(Object.keys(ANIMATION_PRESET_LABELS) as AnimationPresetId[]).map((presetId, index, arr) => {
                 const preset = ANIMATION_PRESET_LABELS[presetId];
                 const selected = activePreset === presetId;
+                const isLast = index === arr.length - 1;
                 return (
                   <button
                     key={presetId}
                     type="button"
                     onClick={() => handlePresetSelect(presetId)}
-                    className={`p-3 rounded-xl border-2 text-left transition-all relative overflow-hidden ${
+                    className={`p-3 rounded-xl border-2 text-left transition-all relative overflow-hidden ${isLast ? 'sm:col-span-2' : ''} ${
                       selected
                         ? 'border-burgundy-950 bg-burgundy-50/70 shadow-sm'
                         : 'border-champagne-200 hover:border-antique-gold-400 bg-white'
@@ -427,60 +420,6 @@ export function AnimationStudioModal({
           {/* Advanced Controls */}
           {showAdvanced && (
             <div className="space-y-4 pt-4 border-t border-champagne-200 animate-slide-down">
-              {/* Interactive Animation Timeline */}
-              <div className="p-3 rounded-xl border border-champagne-200 bg-champagne-50/50 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold uppercase tracking-wider text-burgundy-900">
-                    Animation Timeline
-                  </span>
-                  <span className="font-mono text-[11px] text-burgundy-800">{timelineSec.toFixed(1)}s / 8.0s</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="8"
-                  step="0.2"
-                  value={timelineSec}
-                  onChange={(e) => {
-                    const t = Number(e.target.value);
-                    setTimelineSec(t);
-                    if (t > 0 && !isPreviewing) setIsPreviewing(true);
-                  }}
-                  className="w-full accent-burgundy-950"
-                />
-                <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
-                  {[
-                    { id: 'opening', label: 'Opening Gate', start: 0, dur: 1.2 },
-                    { id: 'hero', label: 'Hero & Names', start: 0.8, dur: 1.4 },
-                    { id: 'blessings', label: 'Ganesh Blessing', start: 1.8, dur: 1.2 },
-                    { id: 'couple', label: 'Couple Frames', start: 2.6, dur: 1.4 },
-                    { id: 'events', label: 'Events Timeline', start: 3.8, dur: 1.6 },
-                    { id: 'venue', label: 'Venue & Map', start: 5.0, dur: 1.2 },
-                    { id: 'countdown', label: 'Countdown', start: 5.8, dur: 1.0 },
-                    { id: 'footer', label: 'Grand Closing', start: 6.6, dur: 1.4 },
-                  ].map((track) => {
-                    const active = timelineSec >= track.start && timelineSec <= track.start + track.dur;
-                    return (
-                      <div key={track.id} className="grid grid-cols-[96px_1fr] items-center gap-2 text-[10px]">
-                        <span className={`truncate font-medium ${active ? 'text-burgundy-950 font-semibold' : 'text-dark-brown-600'}`}>
-                          {track.label}
-                        </span>
-                        <div className="h-2.5 rounded-full bg-champagne-200 relative overflow-hidden">
-                          <div
-                            className="absolute top-0 bottom-0 rounded-full transition-colors"
-                            style={{
-                              left: `${(track.start / 8) * 100}%`,
-                              width: `${(track.dur / 8) * 100}%`,
-                              backgroundColor: active ? '#4f0e1c' : '#c8a45d',
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Intensity */}
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-burgundy-900 mb-2">Intensity</p>
@@ -606,42 +545,25 @@ export function AnimationStudioModal({
               autoPlayNonce={autoPlayNonce}
             />
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handlePreview}
-                className="btn-secondary w-full py-2 text-xs justify-center gap-1.5"
-              >
-                {isPreviewing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                <span>{isPreviewing ? 'Pause' : 'Preview'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleReplay}
-                className="btn-secondary w-full py-2 text-xs justify-center gap-1.5"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Replay</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="btn-ghost w-full py-2 text-xs justify-center gap-1.5 border-champagne-200 hover:border-rose-400 hover:text-rose-600"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Reset</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleApply}
-                className="btn-primary w-full py-2.5 text-xs justify-center gap-1.5"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>Apply & Save</span>
-              </button>
+            <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-champagne-200 p-4 space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="btn-ghost w-full py-2 text-xs justify-center gap-1.5 border-champagne-200 hover:border-rose-400 hover:text-rose-600"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleApply}
+                  className="btn-primary w-full py-2.5 text-xs justify-center gap-1.5"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Apply & Save</span>
+                </button>
+              </div>
             </div>
 
             <p className="text-[11px] text-center text-champagne-600 flex items-center justify-center gap-1">

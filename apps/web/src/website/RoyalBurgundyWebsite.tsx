@@ -171,6 +171,7 @@ interface RoyalBurgundyWebsiteProps {
   content: WebsiteContentConfig;
   isMobilePreview?: boolean;
   isPreview?: boolean;
+  showOpeningGate?: boolean;
   zoom?: number;
   veilReplayKey?: number;
   animFocus?: { section?: WebsiteSectionId; kind?: string; nonce: number };
@@ -206,6 +207,7 @@ export function RoyalBurgundyWebsite({
   content,
   isMobilePreview = false,
   isPreview = false,
+  showOpeningGate = false,
   zoom = 100,
   veilReplayKey = 0,
   animFocus,
@@ -254,7 +256,9 @@ export function RoyalBurgundyWebsite({
   }, [isEditMode]);
 
   const openingGate = content.animations?.openingGate || (isUdaipur ? 'skip' : 'royal-doors');
-  const veilEnabled = Boolean(content.enableVeilIntro) && openingGate !== 'skip' && !isEditMode && !isPreview;
+  const veilEnabled = showOpeningGate
+    ? openingGate !== 'skip'
+    : Boolean(content.enableVeilIntro) && openingGate !== 'skip' && !isEditMode && !isPreview;
 
   // Reset veil state when replayed or toggled on
   useEffect(() => {

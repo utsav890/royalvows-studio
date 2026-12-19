@@ -77,6 +77,20 @@ export function generateStandaloneHtml(
     ? `${project.wedding_date}T${project.wedding_time || '18:30'}:00`
     : '2027-02-14T18:30:00';
 
+  const coupleNames = `${bride} & ${groom}`;
+
+  const buildGcalHref = (ev: any) => {
+    try {
+      const d = new Date(`${ev.date}T${ev.time || '00:00'}:00`);
+      if (isNaN(d.getTime())) return '';
+      const start = d.toISOString().replace(/[-:]/g, '').split('.')[0];
+      const end = new Date(d.getTime() + 2 * 60 * 60 * 1000).toISOString().replace(/[-:]/g, '').split('.')[0];
+      return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.name + ' \u2013 ' + coupleNames) + '&dates=' + start + '/' + end + '&location=' + encodeURIComponent(ev.venue || '') + '&details=' + encodeURIComponent([ev.description, ev.venue ? 'Venue: ' + ev.venue : '', ev.date ? 'Date: ' + ev.date + ' at ' + (ev.time || 'TBD') : ''].filter(Boolean).join('\n'));
+    } catch { return ''; }
+  };
+
+  const buildIcsOnClick = (ev: any) => "downloadEventIcsVanilla(" + JSON.stringify(ev).replace(/"/g, '&quot;') + ", '" + coupleNames + "')";
+
   const initials = `${bride.charAt(0).toUpperCase()} &amp; ${groom.charAt(0).toUpperCase()}`;
   const anim = {
     openingGate: content.animations?.openingGate || (content.enableVeilIntro === false ? 'skip' : 'royal-doors'),
@@ -217,12 +231,8 @@ export function generateStandaloneHtml(
           <div class="rv-divider"><span></span><i>❖</i><span></span></div>
           <div class="rv-events-grid">
             ${content.events
-        .map(
-          (ev, idx) => {
-            const coupleNames = escapeHtml(bride) + ' & ' + escapeHtml(groom);
-            const gcalHref = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.name + ' \u2013 ' + coupleNames) + '&dates=' + (() => { try { var d = new Date(ev.date + 'T' + (ev.time || '00:00') + ':00'); if (isNaN(d.getTime())) return ''; var start = d.toISOString().replace(/[-:]/g, '').split('.')[0]; var end = new Date(d.getTime() + 2*60*60*1000).toISOString().replace(/[-:]/g, '').split('.')[0]; return start + '/' + end; } catch { return ''; } })() + '&location=' + encodeURIComponent(ev.venue || '') + '&details=' + encodeURIComponent([ev.description, ev.venue ? 'Venue: ' + ev.venue : '', ev.date ? 'Date: ' + ev.date + ' at ' + (ev.time || 'TBD') : ''].filter(Boolean).join('\n'));
-            const icsOnClick = "downloadEventIcsVanilla(" + JSON.stringify(ev).replace(/"/g, '&quot;') + ", '" + escapeHtml(bride) + ' & ' + escapeHtml(groom) + "')";
-            return `
+          .map(
+            (ev, idx) => `
               <article class="rv-event-card rv-reveal ${content.events.length % 2 === 1 && idx === content.events.length - 1 ? 'rv-event-card--center' : ''
             }" style="--rv-delay:${idx * 120}ms;${ev.background ? `background:${escapeHtml(ev.background)}` : ''}">
                 ${content.enableCardVeil !== false
@@ -230,28 +240,27 @@ export function generateStandaloneHtml(
               : ''
             }
                 ${ev.imageUrl
-              ? `<img class="rv-event-img" src="${escapeHtml(resolveAsset(`event-${idx}`, ev.imageUrl))}" alt="${escapeHtml(ev.name)}" />`
+              ? `<img class="rv-event-img" src="${escapeHtml(resolveAsset('event-' + idx, ev.imageUrl))}" alt="${escapeHtml(ev.name)}" />`
               : `<div class="rv-event-badge">✦</div>`
             }
                 <h3>${escapeHtml(ev.name)}</h3>
-                <span class="rv-event-pill">${escapeHtml(ev.date)} · ${escapeHtml(ev.time)}</span>
+                <span class="rv-event-pill">${escapeHtml(ev.date)} \u00b7 ${escapeHtml(ev.time)}</span>
                 <p class="rv-event-venue">📍 ${escapeHtml(ev.venue)}</p>
                 ${ev.description ? `<p class="rv-event-desc">${escapeHtml(ev.description)}</p>` : ''}
                 <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(197,160,89,0.3);display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-                  <a href="${gcalHref}" target="_blank" rel="noopener noreferrer" class="rv-btn" style="font-size:0.78rem;padding:8px 16px;display:inline-flex;align-items:center;gap:6px">
+                  <a href="${buildGcalHref(ev)}" target="_blank" rel="noopener noreferrer" class="rv-btn" style="font-size:0.78rem;padding:8px 16px;display:inline-flex;align-items:center;gap:6px">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     Google Calendar
                   </a>
-                  <button type="button" class="rv-btn" style="font-size:0.78rem;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;background:var(--secondary);color:var(--primary);border:1px solid var(--secondary)" onclick="${icsOnClick}">
+                  <button type="button" class="rv-btn" style="font-size:0.78rem;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;background:var(--secondary);color:var(--primary);border:1px solid var(--secondary)" onclick="${buildIcsOnClick(ev)}">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Add .ics
                   </button>
                 </div>
               </article>
-            `;
-          }
-        )
-        .join('')}
+            `
+          )
+          .join('')}
           </div>
         </div>
       </section>
@@ -357,10 +366,12 @@ export function generateStandaloneHtml(
     })
     .join('\n');
 
+  const skipIntroBtn = `<button type="button" onclick="event.stopPropagation();rvLiftVeil()" aria-label="Skip Intro" style="position:absolute;top:14px;right:14px;z-index:20;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,0.48);color:#F8EBD5;border:1px solid rgba(200,164,93,0.75);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;font-weight:600;cursor:pointer">Skip Intro</button>`;
   const veilIntroHtml =
     content.enableVeilIntro && anim.openingGate !== 'skip'
       ? anim.openingGate === 'royal-doors'
         ? `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
+            ${skipIntroBtn}
             <div class="rv-door-left"></div>
             <div class="rv-door-right"></div>
             <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px;max-width:360px">
@@ -371,19 +382,72 @@ export function generateStandaloneHtml(
               <button type="button" class="rv-veil-pull" style="margin-top:16px" onclick="event.stopPropagation();rvLiftVeil()">Open Palace Doors</button>
             </div>
           </div>`
-        : anim.openingGate === 'wax-envelope'
+        : anim.openingGate === 'golden-curtain'
           ? `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
-              <div class="rv-env-top"></div>
-              <div class="rv-env-bottom"></div>
-              <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px">
-                <p class="rv-veil-kicker" style="color:#0F4C5C">${escapeHtml(groom)} &amp; ${escapeHtml(bride)} &mdash; You Are Cordially Invited</p>
-                <button type="button" class="rv-veil-seal" style="margin:14px auto;background:radial-gradient(circle at 30% 30%,#B91C1C,#7F1D1D 70%,#450A0A);color:#FBF7F0;cursor:pointer" onclick="event.stopPropagation();rvLiftVeil()">${initials}</button>
-                <h2 class="rv-veil-names" style="color:#0F4C5C">${escapeHtml(bride)} &amp; ${escapeHtml(groom)}</h2>
-                <p style="font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:#0F4C5C;margin-top:8px">Tap wax seal to open</p>
+              ${skipIntroBtn}
+              <div class="rv-door-left" style="background:repeating-linear-gradient(90deg,#520D20 0px,#6D142C 18px,#3B0917 36px,#7A1A34 52px);border-color:#E8CFA0"></div>
+              <div class="rv-door-right" style="background:repeating-linear-gradient(90deg,#520D20 0px,#6D142C 18px,#3B0917 36px,#7A1A34 52px);border-color:#E8CFA0"></div>
+              <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px;max-width:360px">
+                <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
+                <div class="rv-veil-seal" style="margin:14px auto">${initials}</div>
+                <h2 class="rv-veil-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
+                <button type="button" class="rv-veil-pull" style="margin-top:16px" onclick="event.stopPropagation();rvLiftVeil()">Part the Curtains</button>
               </div>
             </div>`
-          : `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
-              <div class="rv-veil-pleats"></div>
+          : anim.openingGate === 'peacock-feather'
+            ? `<div id="rv-veil-intro" class="rv-veil-intro" style="background:radial-gradient(circle at 50% 45%,#0D4B5C 0%,#072936 65%,#03151C 100%)" onclick="event.preventDefault();rvLiftVeil()">
+                ${skipIntroBtn}
+                <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:28px;max-width:360px;border-radius:24px;background:rgba(7,41,54,0.82);border:1px solid rgba(200,164,93,0.7)">
+                  <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
+                  <p class="rv-veil-kicker">Peacock Feather Unfurl</p>
+                  <h2 class="rv-veil-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
+                  <button type="button" class="rv-veil-pull" style="margin-top:16px" onclick="event.stopPropagation();rvLiftVeil()">Unfurl Invitation</button>
+                </div>
+              </div>`
+            : anim.openingGate === 'floral-gate' || anim.openingGate === 'marigold-arch'
+              ? `<div id="rv-veil-intro" class="rv-veil-intro" style="background:linear-gradient(180deg,#FDF6E9 0%,#F7E8CF 55%,#EED5AE 100%)" onclick="event.preventDefault();rvLiftVeil()">
+                  ${skipIntroBtn}
+                  <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px;max-width:360px">
+                    <p class="rv-veil-blessing" style="color:#520D20">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
+                    <p class="rv-veil-kicker" style="color:#8A5A1E">Floral Garland Welcome</p>
+                    <h2 class="rv-veil-names" style="color:#520D20">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
+                    <button type="button" class="rv-veil-pull" style="margin-top:16px;background:#520D20;color:#F8EBD5" onclick="event.stopPropagation();rvLiftVeil()">Enter the Celebration</button>
+                  </div>
+                </div>`
+              : anim.openingGate === 'mandala-reveal' || anim.openingGate === 'lotus-bloom'
+                ? `<div id="rv-veil-intro" class="rv-veil-intro" style="background:radial-gradient(circle at center,#3A101E 0%,#1E0810 75%)" onclick="event.preventDefault();rvLiftVeil()">
+                    ${skipIntroBtn}
+                    <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px;max-width:360px">
+                      <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
+                      <div class="rv-veil-seal" style="margin:14px auto">${initials}</div>
+                      <h2 class="rv-veil-names">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
+                      <button type="button" class="rv-veil-pull" style="margin-top:16px" onclick="event.stopPropagation();rvLiftVeil()">Reveal Invitation</button>
+                    </div>
+                  </div>`
+                : anim.openingGate === 'soft-fade'
+                  ? `<div id="rv-veil-intro" class="rv-veil-intro" style="background:radial-gradient(circle at 50% 45%,#FBF7F0 0%,#EFE4CF 100%)" onclick="event.preventDefault();rvLiftVeil()">
+                      ${skipIntroBtn}
+                      <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px;max-width:360px">
+                        <p class="rv-veil-blessing" style="color:#520D20">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
+                        <h2 class="rv-veil-names" style="color:#520D20">${escapeHtml(bride)} <span>&amp;</span> ${escapeHtml(groom)}</h2>
+                        <button type="button" class="rv-veil-pull" style="margin-top:16px;background:#520D20;color:#F8EBD5" onclick="event.stopPropagation();rvLiftVeil()">Open Invitation</button>
+                      </div>
+                    </div>`
+                  : anim.openingGate === 'wax-envelope'
+                    ? `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
+                        ${skipIntroBtn}
+                        <div class="rv-env-top"></div>
+                        <div class="rv-env-bottom"></div>
+                        <div style="position:relative;z-index:2;margin:auto;text-align:center;padding:24px">
+                          <p class="rv-veil-kicker" style="color:#0F4C5C">${escapeHtml(groom)} &amp; ${escapeHtml(bride)} &mdash; You Are Cordially Invited</p>
+                          <button type="button" class="rv-veil-seal" style="margin:14px auto;background:radial-gradient(circle at 30% 30%,#B91C1C,#7F1D1D 70%,#450A0A);color:#FBF7F0;cursor:pointer" onclick="event.stopPropagation();rvLiftVeil()">${initials}</button>
+                          <h2 class="rv-veil-names" style="color:#0F4C5C">${escapeHtml(bride)} &amp; ${escapeHtml(groom)}</h2>
+                          <p style="font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:#0F4C5C;margin-top:8px">Tap wax seal to open</p>
+                        </div>
+                      </div>`
+                    : `<div id="rv-veil-intro" class="rv-veil-intro" onclick="event.preventDefault();rvLiftVeil()">
+                        ${skipIntroBtn}
+                        <div class="rv-veil-pleats"></div>
               <div class="rv-veil-frame">
                 <div class="rv-veil-top">
                   <p class="rv-veil-blessing">${escapeHtml(content.hindiBlessing || 'श्री गणेशाय नमः')}</p>
@@ -424,7 +488,7 @@ export function generateStandaloneHtml(
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Serif+Bengali:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600&family=Great+Vibes&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Serif+Bengali:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
   <style>
     :root {
       --primary: ${theme.primaryColor};
