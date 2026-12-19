@@ -7,7 +7,7 @@ import type {
   ElementStyleConfig,
 } from '@/types';
 import { LayoutRenderer } from './LayoutRenderer';
-import { VeilIntroOverlay, FloatingCornerControls, scopeSectionCss } from './CinematicElements';
+import { VeilIntroOverlay, FloatingCornerControls, scopeSectionCss, sanitizeCustomHtml } from './CinematicElements';
 import { createAnimationEngine } from './animationEngine';
 import { DEFAULT_ANIMATIONS, INTENSITY_MODIFIERS, SPEED_MODIFIERS } from './defaults';
 import { Play, Pause } from 'lucide-react';
@@ -625,6 +625,25 @@ export function RoyalBurgundyWebsite({
         overlay.style.backgroundColor = `rgba(10, 14, 24, ${dim})`;
       } else if (overlay) {
         overlay.remove();
+      }
+
+      // Safely append custom HTML inside built-in [data-rv-section] containers
+      const customHtml = meta?.customHtml?.trim() || '';
+      let htmlSlot = el.querySelector<HTMLElement>(':scope > .rv-custom-html-slot');
+      if (customHtml) {
+        if (!htmlSlot) {
+          htmlSlot = document.createElement('div');
+          htmlSlot.className = 'rv-custom-html-slot relative z-10 w-full max-w-4xl mx-auto mt-4';
+          htmlSlot.setAttribute('data-rv-custom-html', '1');
+          el.appendChild(htmlSlot);
+        }
+        const safe = sanitizeCustomHtml(customHtml);
+        if (htmlSlot.getAttribute('data-rv-raw') !== safe) {
+          htmlSlot.innerHTML = safe;
+          htmlSlot.setAttribute('data-rv-raw', safe);
+        }
+      } else if (htmlSlot) {
+        htmlSlot.remove();
       }
     });
   }, [content.sections, theme.layoutVariant, theme.backgroundColor, content.heroBgUrl]);

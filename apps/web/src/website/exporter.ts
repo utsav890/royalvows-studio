@@ -2,6 +2,7 @@ import type { Project, WebsiteThemeConfig, WebsiteContentConfig } from '@/types'
 import { generateUdaipurStandaloneHtml } from './udaipurExporter';
 import { generateAnimationStylesheet } from './animationEngine';
 import { DEFAULT_ANIMATIONS } from './defaults';
+import { sanitizeCustomHtml, scopeSectionCss } from './CinematicElements';
 
 export interface ExportValidationResult {
   valid: boolean;
@@ -577,6 +578,10 @@ export function generateStandaloneHtml(
     [data-rv-reduced-motion="1"] .rv-reveal, [data-rv-anim-skip="1"].rv-reveal { opacity: 1 !important; transform: none !important; }
     [data-rv-reduced-motion="1"] .rv-petal { display: none !important; }
     ${content.animationStudio?.enabled ? generateAnimationStylesheet(content.animations || DEFAULT_ANIMATIONS, content.animationStudio.intensity || 'balanced', content.animationStudio.speed || 'normal') : ''}
+    ${content.sections
+      .filter((s) => s.enabled && s.customCss?.trim())
+      .map((s) => scopeSectionCss(s.id, s.customCss || '').replace(/<\/style/gi, '<\\/style'))
+      .join('\n    ')}
   </style>
 </head>
 <body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}" data-rv-ambience="${escapeHtml(anim.backgroundAmbience)}" data-rv-transition="${escapeHtml(anim.sectionTransition)}" ${content.animationStudio?.reducedMotion ? 'data-rv-reduced-motion="1"' : ''} ${content.animationStudio?.enabled ? `data-rv-auto-animate="${escapeHtml(content.animationStudio.preset)}"` : ''}>
@@ -748,6 +753,20 @@ export function generateStandaloneHtml(
           ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:0;background:rgba(10,14,24,' + item.dim + ');';
           sec.insertBefore(ov, sec.firstChild);
         }
+      });
+      var secHtmls = ${JSON.stringify(
+        content.sections
+          .filter((s) => s.enabled && s.customHtml?.trim())
+          .map((s) => ({ id: s.id, html: sanitizeCustomHtml(s.customHtml || '') }))
+      ).replace(/</g, '\\u003c')};
+      secHtmls.forEach(function(item){
+        var sec = document.getElementById('rv-sec-' + item.id) || document.querySelector('[data-rv-section="' + item.id + '"]');
+        if (!sec || !item.html) return;
+        var slot = document.createElement('div');
+        slot.className = 'rv-custom-html-slot';
+        slot.style.cssText = 'position:relative;z-index:10;width:100%;max-width:56rem;margin:1rem auto 0;';
+        slot.innerHTML = item.html;
+        sec.appendChild(slot);
       });
     })();
     ${content.animationStudio?.enabled ? `

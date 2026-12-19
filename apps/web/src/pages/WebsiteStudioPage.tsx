@@ -3743,68 +3743,150 @@ export function WebsiteStudioPage() {
                 </div>
 
                 {/* Custom Page HTML & CSS Editor */}
-                <div className="pt-3 mt-3 border-t border-champagne-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-950 flex items-center gap-1">
-                      <FileCode className="w-3.5 h-3.5 text-antique-gold-950" />
-                      Custom HTML &amp; CSS
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => updateSelectedSectionMeta({ customHtml: '', customCss: '' })}
-                      className="text-[10px] font-medium text-red-600 hover:underline"
-                    >
-                      Clear Code
-                    </button>
-                  </div>
+                {(() => {
+                  const cssText = activeSectionMeta.customCss || '';
+                  const htmlText = activeSectionMeta.customHtml || '';
+                  const hasCss = cssText.trim().length > 0;
+                  const validateCss = (raw: string): { valid: boolean; message?: string } => {
+                    const stripped = raw
+                      .replace(/\/\*[\s\S]*?\*\//g, '')
+                      .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
+                    let depth = 0;
+                    for (let i = 0; i < stripped.length; i++) {
+                      if (stripped[i] === '{') depth++;
+                      else if (stripped[i] === '}') {
+                        depth--;
+                        if (depth < 0) {
+                          return { valid: false, message: 'Unexpected closing "}" brace detected — check your CSS syntax.' };
+                        }
+                      }
+                    }
+                    if (depth > 0) {
+                      return { valid: false, message: `Unclosed "{" brace detected (${depth} missing "}") — check your CSS syntax.` };
+                    }
+                    return { valid: true };
+                  };
+                  const cssCheck = hasCss ? validateCss(cssText) : { valid: true };
+                  const appendCssSnippet = (snippet: string) => {
+                    const next = cssText.trim() ? `${cssText.trim()}\n\n${snippet}` : snippet;
+                    updateSelectedSectionMeta({ customCss: next });
+                  };
 
-                  {String(activeSectionMeta.id).startsWith('custom-') && (
-                    <div className="space-y-1.5">
+                  return (
+                    <div className="pt-3 mt-3 border-t border-champagne-200 space-y-3">
                       <div className="flex items-center justify-between">
-                        <label className="text-[10px] font-semibold text-dark-brown-700">
-                          Page HTML (renders inside this page)
-                        </label>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-950 flex items-center gap-1">
+                          <FileCode className="w-3.5 h-3.5 text-antique-gold-950" />
+                          Custom HTML &amp; CSS
+                        </span>
                         <button
                           type="button"
-                          onClick={() =>
-                            updateSelectedSectionMeta({
-                              customHtml: `<div class="rv-custom-card">\n  <p class="eyebrow">${activeSectionMeta.subtitle || 'Royal Celebration'}</p>\n  <h2>${activeSectionMeta.label}</h2>\n  <p class="body">${activeSectionMeta.body || 'Edit this HTML to customize your page layout, badges, buttons, and content.'}</p>\n</div>`,
-                              customCss: activeSectionMeta.customCss || `.rv-custom-card {\n  max-width: 680px;\n  margin: 0 auto;\n  padding: 2rem;\n  border-radius: 1rem;\n  background: rgba(255, 255, 255, 0.94);\n  border: 1.5px solid #C8A04C;\n  text-align: center;\n}\n.eyebrow {\n  font-size: 11px;\n  letter-spacing: 0.24em;\n  text-transform: uppercase;\n  color: #1D4E89;\n}\n.body {\n  font-size: 14px;\n  line-height: 1.6;\n  margin-top: 0.75rem;\n}`,
-                            })
-                          }
-                          className="text-[10px] font-medium text-burgundy-700 hover:underline"
+                          onClick={() => updateSelectedSectionMeta({ customHtml: '', customCss: '' })}
+                          className="text-[10px] font-medium text-red-600 hover:underline disabled:opacity-40"
+                          disabled={!hasCss && !htmlText.trim()}
                         >
-                          Load Starter
+                          Clear Code
                         </button>
                       </div>
-                      <textarea
-                        rows={7}
-                        spellCheck={false}
-                        className="w-full p-2.5 rounded-lg border border-champagne-300 bg-[#0f172a] text-[#e2e8f0] font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-1 focus:ring-antique-gold-950"
-                        placeholder="<div>Your custom page HTML...</div>"
-                        value={activeSectionMeta.customHtml || ''}
-                        onChange={(e) => updateSelectedSectionMeta({ customHtml: e.target.value })}
-                      />
-                    </div>
-                  )}
 
-                  <div className="space-y-1.5">
-                    <label className="block text-[10px] font-semibold text-dark-brown-700">
-                      Page CSS (scoped to this page)
-                    </label>
-                    <textarea
-                      rows={6}
-                      spellCheck={false}
-                      className="w-full p-2.5 rounded-lg border border-champagne-300 bg-[#0f172a] text-[#fde68a] font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-1 focus:ring-antique-gold-950"
-                      placeholder={"h2 { letter-spacing: 0.08em; }\np { opacity: 0.9; }"}
-                      value={activeSectionMeta.customCss || ''}
-                      onChange={(e) => updateSelectedSectionMeta({ customCss: e.target.value })}
-                    />
-                    <p className="text-[10px] text-champagne-600 leading-snug">
-                      Styles are automatically scoped to <code>[data-rv-section=&quot;{activeSectionMeta.id}&quot;]</code> so edits won&apos;t leak to other pages.
-                    </p>
-                  </div>
-                </div>
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-[10px] font-semibold text-dark-brown-700">
+                            Page CSS (scoped to this page)
+                          </label>
+                          {hasCss && cssCheck.valid && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                              Applied
+                            </span>
+                          )}
+                        </div>
+                        <textarea
+                          rows={6}
+                          spellCheck={false}
+                          className={`w-full p-2.5 rounded-lg border bg-[#0f172a] text-[#fde68a] font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-1 ${
+                            hasCss && !cssCheck.valid
+                              ? 'border-amber-500 focus:ring-amber-500'
+                              : 'border-champagne-300 focus:ring-antique-gold-950'
+                          }`}
+                          placeholder={"h2 { letter-spacing: 0.08em; }\np { opacity: 0.9; }"}
+                          value={cssText}
+                          onChange={(e) => updateSelectedSectionMeta({ customCss: e.target.value })}
+                        />
+                        {hasCss && !cssCheck.valid && (
+                          <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 leading-snug">
+                            {cssCheck.message}
+                          </p>
+                        )}
+                        <p className="text-[10px] text-champagne-600 leading-snug">
+                          Styles are automatically scoped to <code>[data-rv-section=&quot;{activeSectionMeta.id}&quot;]</code> so edits won&apos;t leak to other pages.
+                        </p>
+                        <div className="flex flex-wrap gap-1.5 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              appendCssSnippet('h1, h2 { text-shadow: 0 2px 14px rgba(212, 163, 89, 0.45); }')
+                            }
+                            className="px-2 py-1 rounded-full text-[10px] font-semibold border border-antique-gold-300 bg-champagne-50 text-burgundy-950 hover:bg-antique-gold-100 transition-colors"
+                          >
+                            + Gold Glow
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              appendCssSnippet('background: rgba(255, 253, 249, 0.78); backdrop-filter: blur(8px); border-radius: 14px;')
+                            }
+                            className="px-2 py-1 rounded-full text-[10px] font-semibold border border-antique-gold-300 bg-champagne-50 text-burgundy-950 hover:bg-antique-gold-100 transition-colors"
+                          >
+                            + Glass Card
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              appendCssSnippet('img { border-radius: 999px 999px 12px 12px; }')
+                            }
+                            className="px-2 py-1 rounded-full text-[10px] font-semibold border border-antique-gold-300 bg-champagne-50 text-burgundy-950 hover:bg-antique-gold-100 transition-colors"
+                          >
+                            + Soft Arch
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 pt-1">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[10px] font-semibold text-dark-brown-700">
+                            Page HTML (optional, appended to this page)
+                          </label>
+                          {String(activeSectionMeta.id).startsWith('custom-') && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateSelectedSectionMeta({
+                                  customHtml: `<div class="rv-custom-card">\n  <p class="eyebrow">${activeSectionMeta.subtitle || 'Royal Celebration'}</p>\n  <h2>${activeSectionMeta.label}</h2>\n  <p class="body">${activeSectionMeta.body || 'Edit this HTML to customize your page layout, badges, buttons, and content.'}</p>\n</div>`,
+                                  customCss: cssText || `.rv-custom-card {\n  max-width: 680px;\n  margin: 0 auto;\n  padding: 2rem;\n  border-radius: 1rem;\n  background: rgba(255, 255, 255, 0.94);\n  border: 1.5px solid #C8A04C;\n  text-align: center;\n}\n.eyebrow {\n  font-size: 11px;\n  letter-spacing: 0.24em;\n  text-transform: uppercase;\n  color: #1D4E89;\n}\n.body {\n  font-size: 14px;\n  line-height: 1.6;\n  margin-top: 0.75rem;\n}`,
+                                })
+                              }
+                              className="text-[10px] font-medium text-burgundy-700 hover:underline"
+                            >
+                              Load Starter
+                            </button>
+                          )}
+                        </div>
+                        <textarea
+                          rows={6}
+                          spellCheck={false}
+                          className="w-full p-2.5 rounded-lg border border-champagne-300 bg-[#0f172a] text-[#e2e8f0] font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-1 focus:ring-antique-gold-950"
+                          placeholder="<div class=&quot;rv-note&quot;>Optional custom HTML...</div>"
+                          value={htmlText}
+                          onChange={(e) => updateSelectedSectionMeta({ customHtml: e.target.value })}
+                        />
+                        <p className="text-[10px] text-champagne-600 leading-snug">
+                          Scripts, iframes, and inline event handlers are stripped automatically for safety.
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </>
             )}
           </div>
