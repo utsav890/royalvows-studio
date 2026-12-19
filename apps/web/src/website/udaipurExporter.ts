@@ -2,6 +2,15 @@ import type { Project, WebsiteThemeConfig, WebsiteContentConfig } from '@/types'
 import { DEFAULT_MOMENTS } from './defaults';
 import { generateAnimationStylesheet } from './animationEngine';
 import { sanitizeCustomHtml, scopeSectionCss } from './CinematicElements';
+import { generateMobileOverridesCss } from './designDocument';
+
+// Global calendar functions (defined in exported HTML vanilla JS)
+declare global {
+  interface Window {
+    buildGoogleCalendarUrlVanilla: (event: any, coupleNames: string) => string;
+    downloadEventIcsVanilla: (event: any, coupleNames: string) => void;
+  }
+}
 
 function escapeHtml(str: string | undefined | null): string {
   return String(str ?? '')
@@ -351,10 +360,10 @@ export function generateUdaipurStandaloneHtml(
       font-style: italic;
       font-size: clamp(2.4rem, 6vw, 3.6rem);
       font-weight: 600;
-      color: var(--navy);
+      color: #FAF5EC;
       margin: 10px 0 8px;
     }
-    .ud-names span { color: var(--gold); }
+    .ud-names span { color: #E8C67A; }
     .ud-pill-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -465,7 +474,7 @@ export function generateUdaipurStandaloneHtml(
     .ud-polaroid-cap {
       font-family: 'Great Vibes', 'Dancing Script', cursive;
       font-size: 1.85rem;
-      color: var(--navy);
+      color: #1B3B66;
       margin-top: 14px;
       line-height: 1.1;
     }
@@ -610,6 +619,7 @@ export function generateUdaipurStandaloneHtml(
       .filter((s) => s.enabled && s.customCss?.trim())
       .map((s) => scopeSectionCss(s.id, s.customCss || '').replace(/<\/style/gi, '<\\/style'))
       .join('\n    ')}
+    ${generateMobileOverridesCss(content.elementStyles)}
   </style>
 </head>
 <body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}" ${content.animationStudio?.reducedMotion ? 'data-rv-reduced-motion="1"' : ''} ${content.animationStudio?.enabled ? `data-rv-auto-animate="${escapeHtml(content.animationStudio.preset)}"` : ''}>
@@ -674,13 +684,27 @@ export function generateUdaipurStandaloneHtml(
   ${extraEvents.length > 0 ? `
   <section style="padding:28px 20px;background:#fff;border-bottom:1px solid rgba(212,175,55,0.35)">
     <div style="max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
-      ${extraEvents.map((ev) => `
+      ${extraEvents.map((ev) => {
+        const coupleNames = groom + ' & ' + bride;
+        const gcalHref = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.name + ' \u2013 ' + coupleNames) + '&dates=' + (() => { try { var d = new Date(ev.date + 'T' + (ev.time || '00:00') + ':00'); if (isNaN(d.getTime())) return ''; var start = d.toISOString().replace(/[-:]/g, '').split('.')[0]; var end = new Date(d.getTime() + 2*60*60*1000).toISOString().replace(/[-:]/g, '').split('.')[0]; return start + '/' + end; } catch { return ''; } })() + '&location=' + encodeURIComponent(ev.venue || '') + '&details=' + encodeURIComponent([ev.description, ev.venue ? 'Venue: ' + ev.venue : '', ev.date ? 'Date: ' + ev.date + ' at ' + (ev.time || 'TBD') : ''].filter(Boolean).join('\n'));
+        const icsOnClick = "downloadEventIcsVanilla(" + JSON.stringify(ev).replace(/"/g, '&quot;') + ", '" + coupleNames + "')";
+        return `
         <div style="background:var(--cream);border:1px solid var(--gold);border-radius:12px;padding:18px">
           <h3 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem">${escapeHtml(ev.name)}</h3>
-          <p style="font-size:0.78rem;color:var(--royal-blue);font-weight:600;margin:4px 0">${escapeHtml(ev.date)} · ${escapeHtml(ev.time)}</p>
+          <p style="font-size:0.78rem;color:var(--royal-blue);font-weight:600;margin:4px 0">${escapeHtml(ev.date)} \u00b7 ${escapeHtml(ev.time)}</p>
           <p style="font-size:0.8rem;opacity:0.75">${escapeHtml(ev.venue)}</p>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(200,164,93,0.3);display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+            <a href="${gcalHref}" target="_blank" rel="noopener noreferrer" class="ud-pill ud-pill--outline" style="font-size:0.7rem;padding:6px 12px;display:inline-flex;align-items:center;gap:6px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Google Calendar
+            </a>
+            <button type="button" class="ud-pill ud-pill--fill" style="font-size:0.7rem;padding:6px 12px;display:inline-flex;align-items:center;gap:6px" onclick="${icsOnClick}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Add .ics
+            </button>
+          </div>
         </div>
-      `).join('')}
+      `}).join('')}
     </div>
   </section>` : ''}
 
@@ -717,12 +741,12 @@ export function generateUdaipurStandaloneHtml(
   ${(content.canvasElements || []).length > 0 ? `<div style="max-width:780px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px">${(content.canvasElements || []).map((el) => `<div data-rv-drag="${escapeHtml(el.id)}" style="${el.width ? `width:${el.width}px;` : ''}${el.height ? `height:${el.height}px;` : ''}display:inline-flex;align-items:center;justify-content:center;padding:8px">${el.kind === 'text' ? `<span style="font-size:1.125rem">${escapeHtml(el.content)}</span>` : el.kind === 'image' ? `<img src="${escapeHtml(el.content)}" alt="${escapeHtml(el.label)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--gold)">${el.content}</div>`}</div>`).join('')}</div>` : ''}
 
   ${isSecOn('footer') ? `<footer class="ud-rsvp rv-reveal" id="udaipur-rsvp" data-rv-section="footer">
-    <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:9999px;border:2px solid var(--gold);background:var(--royal-blue);color:var(--champagne);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.25rem;font-weight:600">${escapeHtml((groom[0] || 'G') + ' & ' + (bride[0] || 'B'))}</div>
+    <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:9999px;border:2px solid var(--gold);background:var(--royal-blue);color:#FAF5EC;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.25rem;font-weight:600">${escapeHtml((groom[0] || 'G') + ' & ' + (bride[0] || 'B'))}</div>
     <p class="ud-eyebrow" style="color:var(--periwinkle)">With Love &amp; Gratitude</p>
-    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.2rem;color:var(--gold)">${escapeHtml(groom)} &amp; ${escapeHtml(bride)}</h2>
-    <p style="font-size:0.9rem;color:var(--cream);margin-top:8px;max-width:460px;margin-left:auto;margin-right:auto">${escapeHtml(content.thankYouMessage || 'Your presence and blessings mean the world to us.')}</p>
-    ${content.closingBlessing ? `<p style="font-size:0.8rem;font-style:italic;color:var(--champagne);margin-top:10px">${escapeHtml(content.closingBlessing)}</p>` : ''}
-    <p style="font-size:0.78rem;color:var(--champagne);opacity:0.9;margin-top:22px;padding-top:16px;border-top:1px solid rgba(200,164,93,0.3);max-width:420px;margin-left:auto;margin-right:auto">${escapeHtml(content.brideFamily)} &amp; ${escapeHtml(content.groomFamily)}</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.2rem;color:#FAF5EC">${escapeHtml(groom)} &amp; ${escapeHtml(bride)}</h2>
+    <p style="font-size:0.9rem;color:rgba(250,245,236,0.9);margin-top:8px;max-width:460px;margin-left:auto;margin-right:auto">${escapeHtml(content.thankYouMessage || 'Your presence and blessings mean the world to us.')}</p>
+    ${content.closingBlessing ? `<p style="font-size:0.8rem;font-style:italic;color:rgba(250,245,236,0.85);margin-top:10px">${escapeHtml(content.closingBlessing)}</p>` : ''}
+    <p style="font-size:0.78rem;color:rgba(250,245,236,0.85);margin-top:22px;padding-top:16px;border-top:1px solid rgba(250,245,236,0.3);max-width:420px;margin-left:auto;margin-right:auto">${escapeHtml(content.brideFamily)} &amp; ${escapeHtml(content.groomFamily)}</p>
   </footer>` : ''}
 
   <button type="button" class="ud-float-left" id="ud-play-btn" aria-label="Play auto-scroll and music">&#9654;</button>
@@ -1065,6 +1089,85 @@ export function generateUdaipurStandaloneHtml(
         });
       }
     })();` : ''}
+
+    /* RoyalVows Calendar Utility for Exported HTML */
+    (function() {
+      function escapeIcs(text) {
+        return text.replace(/\\\\/g, '\\\\\\\\').replace(/;/g, '\\\\;').replace(/,/g, '\\\\,').replace(/\\n/g, '\\\\n').replace(/\\r/g, '');
+      }
+      function slugify(text) {
+        return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 50);
+      }
+      function formatGoogleCalDate(dateStr, timeStr) {
+        try {
+          var date = new Date(dateStr + 'T' + (timeStr || '00:00') + ':00');
+          if (isNaN(date.getTime())) {
+            var d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return '';
+            return d.toISOString().slice(0, 10).replace(/-/g, '');
+          }
+          return date.toISOString().replace(/[-:]/g, '').split('.')[0];
+        } catch { return ''; }
+      }
+      function formatGoogleCalEndDate(dateStr, timeStr) {
+        try {
+          var date = new Date(dateStr + 'T' + (timeStr || '00:00') + ':00');
+          if (isNaN(date.getTime())) {
+            var d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return '';
+            return d.toISOString().slice(0, 10).replace(/-/g, '');
+          }
+          var end = new Date(date.getTime() + 2 * 60 * 60 * 1000);
+          return end.toISOString().replace(/[-:]/g, '').split('.')[0];
+        } catch { return ''; }
+      }
+      window.buildGoogleCalendarUrlVanilla = function(event, coupleNames) {
+        var start = formatGoogleCalDate(event.date, event.time);
+        var end = formatGoogleCalEndDate(event.date, event.time);
+        if (!start) return '';
+        var params = new URLSearchParams({
+          action: 'TEMPLATE',
+          text: event.name + ' – ' + coupleNames,
+          dates: start + '/' + end,
+          location: event.venue || '',
+          details: [event.description, event.venue ? 'Venue: ' + event.venue : '', event.date ? 'Date: ' + event.date + ' at ' + (event.time || 'TBD') : ''].filter(Boolean).join('\\n')
+        });
+        return 'https://calendar.google.com/calendar/render?' + params.toString();
+      };
+      window.downloadEventIcsVanilla = function(event, coupleNames) {
+        var start = formatGoogleCalDate(event.date, event.time);
+        var end = formatGoogleCalEndDate(event.date, event.time);
+        var now = new Date().toISOString().replace(/[-:]/g, '').split('.')[0];
+        var uid = slugify(event.name) + '-' + Date.now() + '@royalvows.studio';
+        var lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//RoyalVows Studio//Wedding Calendar//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'BEGIN:VEVENT',
+          'UID:' + uid,
+          'DTSTAMP:' + now,
+          start ? 'DTSTART:' + start : '',
+          end ? 'DTEND:' + end : '',
+          'SUMMARY:' + escapeIcs(event.name + ' – ' + coupleNames),
+          event.venue ? 'LOCATION:' + escapeIcs(event.venue) : '',
+          'DESCRIPTION:' + escapeIcs([event.description, event.venue ? 'Venue: ' + event.venue : '', event.date ? 'Date: ' + event.date + ' at ' + (event.time || 'TBD') : '', 'Added via RoyalVows Studio'].filter(Boolean).join('\\n')),
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].filter(Boolean);
+        var icsContent = lines.join('\\r\\n');
+        var blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = slugify(event.name) + '.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+    })();
   </script>
 </body>
 </html>`;

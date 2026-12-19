@@ -414,8 +414,19 @@ export interface ElementStyleConfig {
   animDelay?: number;
   width?: number;
   height?: number;
+  minWidth?: number;
+  maxWidth?: number;
+  minHeight?: number;
+  maxHeight?: number;
+  margin?: string;
+  padding?: string;
+  overflow?: 'visible' | 'hidden' | 'clip' | 'auto';
+  textDecoration?: 'none' | 'underline' | 'line-through';
   objectFit?: 'cover' | 'contain' | 'fill';
   aspectLocked?: boolean;
+  /** Responsive mobile overrides (applied only on mobile viewports without modifying desktop) */
+  mobile?: Partial<Omit<ElementStyleConfig, 'mobile'>>;
+  mobilePosition?: { x: number; y: number };
 }
 
 export interface UploadedPhotoAsset {

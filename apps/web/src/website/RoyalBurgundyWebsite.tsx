@@ -10,6 +10,7 @@ import { LayoutRenderer } from './LayoutRenderer';
 import { VeilIntroOverlay, FloatingCornerControls, scopeSectionCss, sanitizeCustomHtml } from './CinematicElements';
 import { createAnimationEngine } from './animationEngine';
 import { DEFAULT_ANIMATIONS, INTENSITY_MODIFIERS, SPEED_MODIFIERS } from './defaults';
+import { resolveElementStyle, resolveElementPosition } from './designDocument';
 import { Play, Pause } from 'lucide-react';
 
 // 8-Point Resize Handle Component
@@ -430,8 +431,10 @@ export function RoyalBurgundyWebsite({
       const id = el.getAttribute('data-rv-drag');
       if (!id) return;
       foundIds.push(id);
-      const pos = positions[id] || { x: 0, y: 0 };
-      const st = styles[id] || {};
+      const viewport = isMobilePreview ? 'mobile' : 'desktop';
+      const rawSt = styles[id];
+      const pos = resolveElementPosition(positions[id], rawSt, viewport);
+      const st = resolveElementStyle(rawSt, viewport);
       const parts: string[] = [];
       if (pos.x !== 0 || pos.y !== 0) parts.push(`translate(${pos.x}px, ${pos.y}px)`);
       if (st.scale !== undefined && st.scale !== 1) parts.push(`scale(${st.scale})`);
@@ -502,9 +505,17 @@ export function RoyalBurgundyWebsite({
         el.style.borderRadius = st.borderRadius !== undefined ? `${st.borderRadius}px` : '';
       }
 
-      // Width, height, object-fit, and pan for images
+      // Width, height, layout spacing, object-fit, and pan for images
       if (st.width !== undefined) el.style.width = `${st.width}px`;
       if (st.height !== undefined) el.style.height = `${st.height}px`;
+      el.style.minWidth = st.minWidth !== undefined ? `${st.minWidth}px` : '';
+      el.style.maxWidth = st.maxWidth !== undefined ? `${st.maxWidth}px` : '';
+      el.style.minHeight = st.minHeight !== undefined ? `${st.minHeight}px` : '';
+      el.style.maxHeight = st.maxHeight !== undefined ? `${st.maxHeight}px` : '';
+      el.style.margin = st.margin || '';
+      el.style.padding = st.padding || '';
+      el.style.overflow = st.overflow || '';
+      el.style.textDecoration = st.textDecoration || '';
       if (st.objectFit) el.style.objectFit = st.objectFit;
       if (st.objectPosX !== undefined || st.objectPosY !== undefined) {
         el.style.objectPosition = `${st.objectPosX ?? 50}% ${st.objectPosY ?? 50}%`;
@@ -538,44 +549,8 @@ export function RoyalBurgundyWebsite({
         el.removeAttribute('data-rv-selected');
       }
     });
-    const updateSelBox = () => {
-      if (isEditMode && selectedElementId) {
-        const selEl = root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`);
-        if (selEl) {
-          const rect = selEl.getBoundingClientRect();
-          const rootRect = root.getBoundingClientRect();
-          const scaleX = root.offsetWidth > 0 ? rootRect.width / root.offsetWidth : (zoom / 100 || 1);
-          const scaleY = root.offsetHeight > 0 ? rootRect.height / root.offsetHeight : (zoom / 100 || 1);
-          const newSelBox = {
-            left: (rect.left - rootRect.left) / scaleX,
-            top: (rect.top - rootRect.top) / scaleY,
-            width: rect.width / scaleX,
-            height: rect.height / scaleY,
-          };
-          setSelBox(newSelBox);
-          onReportSelectionBox?.(newSelBox);
-        } else {
-          setSelBox(null);
-          onReportSelectionBox?.(null);
-        }
-      } else {
-        setSelBox(null);
-        onReportSelectionBox?.(null);
-      }
-    };
-    updateSelBox();
-    window.addEventListener('resize', updateSelBox);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSelBox) : null;
-    ro?.observe(root);
-    const selElForObs = isEditMode && selectedElementId
-      ? root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`)
-      : null;
-    if (selElForObs) ro?.observe(selElForObs);
     onReportElementIds?.(foundIds);
-    return () => {
-      window.removeEventListener('resize', updateSelBox);
-      ro?.disconnect();
-    };
+    return () => {};
   }, [
     content.elementPositions,
     content.elementStyles,
@@ -586,7 +561,51 @@ export function RoyalBurgundyWebsite({
     theme.layoutVariant,
     content.sections,
     zoom,
+    isMobilePreview,
   ]);
+
+  // Update selection box after DOM transforms are applied
+  // Runs after the first effect applies transforms, using requestAnimationFrame to avoid layout thrashing
+  useEffect(() => {
+    if (!isEditMode || !selectedElementId) {
+      setSelBox(null);
+      onReportSelectionBox?.(null);
+      return;
+    }
+    let rafId: number;
+    const run = () => {
+      const root = containerRef.current;
+      if (!root) return;
+      const selEl = root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`);
+      const container = containerRef.current;
+      if (!selEl || !container) {
+        setSelBox(null);
+        onReportSelectionBox?.(null);
+        return;
+      }
+      const scale = zoom / 100;
+      const elRect = selEl.getBoundingClientRect();
+      const sectionEl = selEl.closest<HTMLElement>('[data-rv-section]');
+      const referenceEl = sectionEl || container;
+      const referenceRect = referenceEl.getBoundingClientRect();
+      
+      const left = (elRect.left - referenceRect.left) / scale;
+      const top = (elRect.top - referenceRect.top) / scale;
+      let width = elRect.width / scale;
+      let height = elRect.height / scale;
+      if (width === 0 && selEl.offsetWidth > 0) width = selEl.offsetWidth / scale;
+      if (height === 0 && selEl.offsetHeight > 0) height = selEl.offsetHeight / scale;
+      const st = content.elementStyles?.[selectedElementId] || {};
+      if (width === 0 && st.width) width = st.width;
+      if (height === 0 && st.height) height = st.height;
+      
+      const newSelBox = { left, top, width, height };
+      setSelBox(newSelBox);
+      onReportSelectionBox?.(newSelBox);
+    };
+    rafId = requestAnimationFrame(run);
+    return () => cancelAnimationFrame(rafId);
+  }, [selectedElementId, content.elementStyles, zoom, isEditMode]);
 
   // Apply per-page background image/color/gradient and overlay dim to every built-in [data-rv-section]
   useEffect(() => {
@@ -1159,7 +1178,7 @@ export function RoyalBurgundyWebsite({
       }}
     >
       {/* Inner wrapper spans full container width so text and Hindi glyphs never clip */}
-      <div className="min-h-full w-full max-w-full overflow-x-clip">
+      <div className="min-h-full w-full max-w-full overflow-x-clip overflow-y-hidden">
       {showGrid && isEditMode && (
         <div
           aria-hidden="true"

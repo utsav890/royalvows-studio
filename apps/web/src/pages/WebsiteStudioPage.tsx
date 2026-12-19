@@ -73,6 +73,8 @@ import { ElementInspectorPanel } from '@/components/studio/ElementInspectorPanel
 import { TemplateManagerDrawer } from '@/components/studio/TemplateManagerDrawer';
 import { PhotoLibraryDrawer } from '@/components/studio/PhotoLibraryDrawer';
 import { BrandKitPanel } from '@/components/studio/BrandKitPanel';
+import { TwoWayCodePanel } from '@/components/studio/TwoWayCodePanel';
+import { toDesignDocument } from '@/website/designDocument';
 import {
   validateProjectForExport,
   generateStandaloneHtml,
@@ -666,26 +668,7 @@ export function WebsiteStudioPage() {
               <Redo2 className="w-4 h-4" />
             </button>
 
-          <div className="hidden sm:flex items-center bg-champagne-100 rounded-lg p-0.5">
-            <button
-              onClick={() => setPreviewMode('desktop')}
-              className={`p-1.5 rounded ${previewMode === 'desktop' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'
-                }`}
-              title="Desktop preview"
-              aria-label="Desktop preview"
-            >
-              <Monitor className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setPreviewMode('mobile')}
-              className={`p-1.5 rounded ${previewMode === 'mobile' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'
-                }`}
-              title="Mobile preview"
-              aria-label="Mobile preview"
-            >
-              <Smartphone className="w-4 h-4" />
-            </button>
-          </div>
+
 
           {/* Canvas Tool Palette */}
           <div className="hidden md:flex items-center gap-0.5 bg-champagne-100 rounded-lg p-0.5 ml-2">
@@ -757,7 +740,15 @@ export function WebsiteStudioPage() {
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="w-10 text-center font-mono">{zoom}%</span>
+            <button
+              type="button"
+              onClick={() => setZoom(100)}
+              className="w-10 text-center font-mono hover:bg-white hover:shadow-sm rounded px-0.5 transition-colors"
+              title="Current zoom: {zoom}% — Click to reset to 100%"
+              aria-label={`Current zoom ${zoom}%, click to reset to 100%`}
+            >
+              {zoom}%
+            </button>
             <button
               onClick={() => setZoom((z) => Math.min(200, z + 10))}
               className="hover:text-burgundy-950"
@@ -802,14 +793,29 @@ export function WebsiteStudioPage() {
             >
               Fit Sel
             </button>
-            <button
-              type="button"
-              onClick={() => setZoom(100)}
-              className="px-1.5 py-0.5 rounded bg-white text-[10px] font-semibold text-burgundy-950 border border-champagne-300 hover:bg-champagne-50"
-              title="Reset zoom to 100%"
-            >
-              100%
-            </button>
+            <div className="w-px h-6 bg-champagne-300 mx-1" />
+            <div className="inline-flex items-center bg-champagne-100 rounded-lg p-0.5" role="group" aria-label="Preview viewport">
+              <button
+                type="button"
+                onClick={() => setPreviewMode('desktop')}
+                className={`p-1.5 rounded ${previewMode === 'desktop' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+                title="Desktop preview"
+                aria-label="Desktop preview"
+                aria-pressed={previewMode === 'desktop'}
+              >
+                <Monitor className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewMode('mobile')}
+                className={`p-1.5 rounded ${previewMode === 'mobile' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
+                title="Mobile preview (390px)"
+                aria-label="Mobile preview"
+                aria-pressed={previewMode === 'mobile'}
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           <button
@@ -2698,6 +2704,7 @@ export function WebsiteStudioPage() {
           }`}
         >
           <RoyalBurgundyWebsite
+            key={previewMode}
             zoom={zoom}
             project={project}
             theme={theme}
@@ -2797,7 +2804,7 @@ export function WebsiteStudioPage() {
         {/* Bottom Multi-Page Navigator Strip */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="sticky bottom-0 z-20 mt-4 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur border border-champagne-300 shadow-md max-w-full overflow-x-auto"
+          className="sticky bottom-0 z-20 mt-4 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur border border-champagne-300 shadow-md max-w-full overflow-x-clip"
         >
           {content.sections.filter((s) => s.enabled).map((sec, idx) => (
             <button
@@ -4054,6 +4061,60 @@ export function WebsiteStudioPage() {
                     </div>
                   );
                 })()}
+
+                {/* Two-Way Design Document Sync (Canvas <-> HTML/CSS, Desktop & Mobile overrides) */}
+                <TwoWayCodePanel
+                  section={activeSectionMeta}
+                  designDoc={toDesignDocument(project, theme, content)}
+                  viewport={previewMode}
+                  onUpdateSection={updateSelectedSectionMeta}
+                  onApplySyncedPatches={(stylePatches, positionPatches, textOverrides, vp) => {
+                    commitChange((s) => {
+                      const nextStyles = { ...(s.content.elementStyles || {}) };
+                      const nextPos = { ...(s.content.elementPositions || {}) };
+
+                      Object.entries(stylePatches).forEach(([elId, patch]) => {
+                        const prev = nextStyles[elId] || {};
+                        if (vp === 'mobile') {
+                          nextStyles[elId] = { ...prev, mobile: { ...(prev.mobile || {}), ...patch } };
+                        } else {
+                          nextStyles[elId] = { ...prev, ...patch };
+                        }
+                      });
+
+                      Object.entries(positionPatches).forEach(([elId, pos]) => {
+                        if (vp === 'mobile') {
+                          const prev = nextStyles[elId] || {};
+                          nextStyles[elId] = { ...prev, mobilePosition: pos };
+                        } else {
+                          nextPos[elId] = pos;
+                        }
+                      });
+
+                      Object.entries(textOverrides).forEach(([elId, text]) => {
+                        const prev = nextStyles[elId] || {};
+                        nextStyles[elId] = { ...prev, textOverride: text };
+                      });
+
+                      return {
+                        ...s,
+                        content: {
+                          ...s.content,
+                          elementStyles: nextStyles,
+                          elementPositions: nextPos,
+                        },
+                      };
+                    });
+                    const count =
+                      Object.keys(stylePatches).length +
+                      Object.keys(positionPatches).length +
+                      Object.keys(textOverrides).length;
+                    success(
+                      'Synced to Design Document',
+                      `Applied ${count} ${vp} override(s) from code to canvas.`
+                    );
+                  }}
+                />
               </>
             )}
           </div>
