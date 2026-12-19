@@ -23,15 +23,16 @@ export interface TemplateDefinition {
   collections?: string[];
 }
 
-export function getTemplateTags(t: TemplateDefinition): string[] {
+export function getTemplateTags(t: Partial<TemplateDefinition>): string[] {
   const tags = new Set<string>(t.tags || []);
-  tags.add(t.category);
+  const id = t.id || '';
+  if (t.category) tags.add(t.category);
   if (t.category === 'Storybook') tags.add('Storybook Invitations');
   if (t.category === 'Royal') {
     tags.add('Royal Indian');
     tags.add('Luxury');
   }
-  if (t.id.includes('udaipur') || t.id.includes('jaipur') || t.id.includes('rajasthan') || t.id.includes('maharaja')) {
+  if (id.includes('udaipur') || id.includes('jaipur') || id.includes('rajasthan') || id.includes('maharaja')) {
     tags.add('Rajasthani');
     tags.add('Royal Indian');
   }
@@ -40,14 +41,15 @@ export function getTemplateTags(t: TemplateDefinition): string[] {
     tags.add('Modern');
   }
   if (t.featured) tags.add('Cinematic');
-  if (t.theme.borderStyle === 'gold-double') tags.add('Luxury');
+  if (t.theme?.borderStyle === 'gold-double') tags.add('Luxury');
   return Array.from(tags);
 }
 
-export function getTemplateCollections(t: TemplateDefinition): string[] {
+export function getTemplateCollections(t: Partial<TemplateDefinition>): string[] {
   const cols = new Set<string>(t.collections || []);
+  const id = t.id || '';
   if (t.category === 'Storybook') cols.add('Storybook Wedding Collection');
-  if (t.id.includes('udaipur') || t.id.includes('jaipur') || t.id.includes('rajasthan') || t.id.includes('maharaja')) {
+  if (id.includes('udaipur') || id.includes('jaipur') || id.includes('rajasthan') || id.includes('maharaja')) {
     cols.add('Royal Rajasthan Collection');
   }
   if (t.category === 'Floral') cols.add('Floral Romance Collection');
