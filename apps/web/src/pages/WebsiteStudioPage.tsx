@@ -3106,7 +3106,7 @@ export function WebsiteStudioPage() {
                           <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
                           <input
                             className="input-field py-1.5 text-xs"
-                            value={project.groom_name}
+                            value={project.groom_name || ''}
                             onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))}
                           />
                         </div>
@@ -3114,7 +3114,7 @@ export function WebsiteStudioPage() {
                           <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Name</label>
                           <input
                             className="input-field py-1.5 text-xs"
-                            value={project.bride_name}
+                            value={project.bride_name || ''}
                             onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
                           />
                         </div>
@@ -3245,7 +3245,7 @@ export function WebsiteStudioPage() {
                         <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
                         <input
                           className="input-field py-1.5 text-xs"
-                          value={project.groom_name}
+                          value={project.groom_name || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))}
                         />
                       </div>
@@ -3253,7 +3253,7 @@ export function WebsiteStudioPage() {
                         <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Name</label>
                         <input
                           className="input-field py-1.5 text-xs"
-                          value={project.bride_name}
+                          value={project.bride_name || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
                         />
                       </div>
@@ -3448,7 +3448,7 @@ export function WebsiteStudioPage() {
                         <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Name</label>
                         <input
                           className="input-field py-1.5 text-xs"
-                          value={project.venue_name}
+                          value={project.venue_name || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_name: e.target.value } }))}
                         />
                       </div>

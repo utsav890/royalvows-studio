@@ -254,7 +254,7 @@ export function RoyalBurgundyWebsite({
   }, [isEditMode]);
 
   const openingGate = content.animations?.openingGate || (isUdaipur ? 'skip' : 'royal-doors');
-  const veilEnabled = Boolean(content.enableVeilIntro) && openingGate !== 'skip';
+  const veilEnabled = Boolean(content.enableVeilIntro) && openingGate !== 'skip' && !isEditMode && !isPreview;
 
   // Reset veil state when replayed or toggled on
   useEffect(() => {

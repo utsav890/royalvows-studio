@@ -418,7 +418,7 @@ function ProjectCard({
           </span>
         </div>
         {project.status === 'completed' && (
-          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
             <button
               onClick={onRender}
               className="btn-primary group-hover:scale-105 transition-transform"

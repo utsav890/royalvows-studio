@@ -540,7 +540,8 @@ export function TemplateGalleryPage() {
               <RoyalBurgundyWebsite
                 project={{ ...SAMPLE_PROJECT, template_id: previewTemplate.id }}
                 theme={previewPreset || previewState.theme}
-                content={previewState.content}
+                content={{ ...previewState.content, enableVeilIntro: false }}
+                isPreview
                 isMobilePreview={previewDevice === 'mobile'}
               />
             </div>
@@ -570,18 +571,24 @@ function TemplateCard({
   const background = template.color_config?.background || reg?.theme.backgroundColor || '#FBF7F0';
   const accent = template.color_config?.accent || reg?.theme.accentColor || '#E6F0F2';
 
-  // Use actual template preview image if available
-  const previewImage = template.preview_image || (reg ? `/assets/templates/${reg.id}-preview.jpg` : null);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  // Use actual template preview image if available, falling back cleanly if missing
+  const previewImage =
+    template.id === 'udaipur-shadi-ka-ghar' || template.id === 'udaipur-blue-city'
+      ? '/assets/templates/udaipur-courtyard-bg.jpg'
+      : template.preview_image || (reg ? `/assets/templates/${reg.id}-preview.jpg` : null);
 
   return (
     <article className="card-premium overflow-hidden group flex flex-col">
       <div className="relative aspect-[4/3] overflow-hidden">
-        {previewImage ? (
+        {previewImage && !imgFailed ? (
           <img
             src={previewImage}
             alt={`${template.name} preview`}
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
+            onError={() => setImgFailed(true)}
           />
         ) : (
           <div
