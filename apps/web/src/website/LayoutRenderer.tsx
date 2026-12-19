@@ -4,6 +4,7 @@ import { EditorialSplitLayout } from './layouts/EditorialSplitLayout';
 import { ModernMinimalLayout } from './layouts/ModernMinimalLayout';
 import { RoyalFramedLayout } from './layouts/RoyalFramedLayout';
 import { UdaipurBlueCityLayout } from './layouts/UdaipurBlueCityLayout';
+import { UdaipurShadiKaGharLayout } from './layouts/UdaipurShadiKaGharLayout';
 
 interface LayoutRendererProps {
   project: Project;
@@ -61,6 +62,17 @@ export function LayoutRenderer({
     case 'udaipur-blue-city':
       return (
         <UdaipurBlueCityLayout
+          project={project}
+          theme={theme}
+          content={content}
+          isMobilePreview={isMobilePreview}
+          selectedSection={selectedSection}
+          onSelectSection={onSelectSection}
+        />
+      );
+    case 'udaipur-shadi-ka-ghar':
+      return (
+        <UdaipurShadiKaGharLayout
           project={project}
           theme={theme}
           content={content}

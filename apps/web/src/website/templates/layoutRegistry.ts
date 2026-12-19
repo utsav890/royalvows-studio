@@ -159,6 +159,37 @@ export const LAYOUT_VARIANTS: Record<LayoutVariant, LayoutVariantDefinition> = {
       borderStyle: 'gold-double',
     },
   },
+  'udaipur-shadi-ka-ghar': {
+    id: 'udaipur-shadi-ka-ghar',
+    name: 'Udaipur Shadi Ka Ghar',
+    description: 'Royal Udaipur palace wedding with deep maroon & antique gold cusped arch hero, arched couple story, distinct celebration cards, and Mewari venue pavilion.',
+    thumbnail: 'udaipur-shadi-ka-ghar',
+    hero: {
+      structure: 'centered-arch',
+      hasBackgroundImage: true,
+      frameStyle: 'arch',
+    },
+    couple: {
+      layout: 'split-cards',
+      frameStyle: 'double-gold',
+    },
+    events: {
+      layout: 'grid-cards',
+      dividerStyle: 'ornate-gold',
+    },
+    countdown: {
+      style: 'framed-banner',
+    },
+    sections: {
+      defaultBorder: 'double-gold',
+      defaultSpacing: 'comfortable',
+      pageFrame: true,
+    },
+    defaults: {
+      sectionSpacing: 'comfortable',
+      borderStyle: 'gold-double',
+    },
+  },
   'udaipur-blue-city': {
     id: 'udaipur-blue-city',
     name: 'Udaipur Blue City',

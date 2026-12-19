@@ -1,4 +1,4 @@
-export type LayoutVariant = 'classic-arch' | 'editorial-split' | 'modern-minimal' | 'royal-framed' | 'udaipur-blue-city';
+export type LayoutVariant = 'classic-arch' | 'editorial-split' | 'modern-minimal' | 'royal-framed' | 'udaipur-blue-city' | 'udaipur-shadi-ka-ghar';
 
 export interface WebsiteThemeConfig {
   templateId: string;

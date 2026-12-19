@@ -174,7 +174,10 @@ export function TemplateGalleryPage() {
           id: reg.id,
           name: reg.name,
           description: reg.description,
-          preview_image: `/assets/templates/${reg.id}-preview.jpg`,
+          preview_image:
+            reg.id === 'udaipur-shadi-ka-ghar'
+              ? '/assets/templates/udaipur-courtyard-bg.jpg'
+              : `/assets/templates/${reg.id}-preview.jpg`,
           supported_languages: ['hindi', 'english', 'bilingual'],
           supported_scene_types: ['opening', 'ganesh', 'couple', 'photos', 'events', 'details', 'closing'],
           color_config: {
