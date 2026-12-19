@@ -87,6 +87,7 @@ export function AnimationStudioModal({
   const [studioConfig, setStudioConfig] = useState<AnimationStudioConfig>(content.animationStudio || DEFAULT_ANIMATION_STUDIO_CONFIG);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [isAutoAnimating, setIsAutoAnimating] = useState(false);
+  const [appliedBanner, setAppliedBanner] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<AnimationPresetId>(studioConfig.preset || 'royal-cinematic');
   const [previewEngine, setPreviewEngine] = useState<ReturnType<typeof createAnimationEngine> | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -181,22 +182,35 @@ export function AnimationStudioModal({
     onApplyAnimations(mergedAnimations, newStudioConfig);
     setStudioConfig(newStudioConfig);
     setIsAutoAnimating(false);
-
-    if (previewRootRef.current) {
-      onPreviewAnimation();
-    }
+    setIsPreviewing(true);
+    setAppliedBanner(`Applied ${activePreset.replace(/-/g, ' ')} (${studioConfig.intensity}, ${studioConfig.speed}) — playing live!`);
+    onPreviewAnimation();
   };
 
   const handlePreview = () => {
+    if (isPreviewing) {
+      if (previewEngine) {
+        previewEngine.destroy();
+        setPreviewEngine(null);
+      }
+      if (audioRef.current) audioRef.current.pause();
+      setIsPreviewing(false);
+      return;
+    }
     setIsPreviewing(true);
     onPreviewAnimation();
   };
 
   const handleReplay = () => {
     if (previewEngine) {
-      previewEngine.replay();
+      previewEngine.destroy();
+      setPreviewEngine(null);
     }
-    onReplayAnimation();
+    setIsPreviewing(false);
+    window.setTimeout(() => {
+      setIsPreviewing(true);
+      onReplayAnimation();
+    }, 30);
   };
 
   const handleReset = () => {
@@ -660,20 +674,24 @@ export function AnimationStudioModal({
               )}
             </button>
 
+            {appliedBanner && (
+              <p className="text-[11px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-center">
+                ✓ {appliedBanner}
+              </p>
+            )}
+
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={handlePreview}
-                disabled={isPreviewing}
                 className="btn-secondary w-full py-2 text-xs justify-center gap-1.5"
               >
-                <Play className="w-3.5 h-3.5" />
-                <span>Preview</span>
+                {isPreviewing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{isPreviewing ? 'Pause' : 'Preview'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleReplay}
-                disabled={!isPreviewing}
                 className="btn-secondary w-full py-2 text-xs justify-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />

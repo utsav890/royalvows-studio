@@ -481,15 +481,16 @@ export function WebsiteStudioPage() {
         animationStudio: studioConfig,
       },
     }));
-    triggerAnimPreview('hero', 'heroEntrance');
+    triggerAnimPreview('hero', 'replay-all');
+    success('Auto Animate Applied', `${studioConfig.preset.replace(/-/g, ' ')} animations applied live.`);
   };
 
   const handleAnimationStudioPreview = () => {
-    triggerAnimPreview('hero', 'heroEntrance');
+    triggerAnimPreview('hero', 'replay-all');
   };
 
   const handleAnimationStudioReplay = () => {
-    triggerAnimPreview('hero', 'heroEntrance');
+    triggerAnimPreview('hero', 'replay-all');
   };
 
   const handleAnimationStudioReset = () => {
@@ -2706,6 +2707,7 @@ export function WebsiteStudioPage() {
           }}
         />
         <div
+          ref={previewRootRef}
           className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative overflow-x-clip max-w-full ${previewMode === 'mobile'
             ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
             : 'w-full max-w-4xl'
