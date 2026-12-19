@@ -344,20 +344,30 @@ export function UdaipurShadiKaGharLayout({
     </section>
   );
 
-  /* ── SCENE 2: Dual Golden Palace Windows + Urli Bowl (frame_03 & 04) ─── */
+  /* ── SCENE 2: Dual Golden Palace Windows + Urli Bowl (udaipur-royal-room.jpg) ─── */
   sectionMap.couple = (
     <section
       key="couple"
       data-rv-section="couple"
       {...sectionClick('couple')}
-      className={`px-4 sm:px-8 py-16 sm:py-22 text-center rv-reveal overflow-x-clip border-b-4 ${sectionClick('couple').className}`}
+      className={`relative px-4 sm:px-8 py-16 sm:py-22 text-center rv-reveal overflow-x-clip border-b-4 ${sectionClick('couple').className}`}
       style={{
         background: `linear-gradient(180deg, ${HAVELI_BLUE} 0%, ${HAVELI_DEEP} 100%)`,
         borderColor: ANTIQUE_GOLD,
       }}
     >
+      <img
+        src="/assets/templates/udaipur-royal-room.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+      />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'linear-gradient(180deg, rgba(22,40,68,0.22) 0%, rgba(22,40,68,0.12) 55%, rgba(22,40,68,0.42) 100%)' }}
+      />
       {isStudio && <EditChip label="Edit Couple Windows" />}
-      <div className="max-w-5xl mx-auto">
+      <div className="relative z-10 max-w-5xl mx-auto">
         <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: GOLD_BRIGHT }}>
           Meet The Bride &amp; Groom
         </p>
@@ -397,20 +407,30 @@ export function UdaipurShadiKaGharLayout({
     </section>
   );
 
-  /* ── SCENE 3: "Our Moments" String-Lights Polaroid Clothesline (frame_05 & 07) ─ */
+  /* ── SCENE 3: "Our Moments" String-Lights Polaroid Wall (udaipur-moments-wall.jpg) ─ */
   sectionMap.moments = (
     <section
       key="moments"
       data-rv-section="moments"
       {...sectionClick('moments')}
-      className={`px-4 sm:px-8 pt-14 pb-16 text-center rv-reveal overflow-x-clip border-b-4 ${sectionClick('moments').className}`}
+      className={`relative px-4 sm:px-8 pt-14 pb-20 text-center rv-reveal overflow-x-clip border-b-4 ${sectionClick('moments').className}`}
       style={{
         background: `linear-gradient(180deg, #4B85DB 0%, ${HAVELI_BLUE} 100%)`,
         borderColor: ANTIQUE_GOLD,
       }}
     >
+      <img
+        src="/assets/templates/udaipur-moments-wall.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none"
+      />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'linear-gradient(180deg, rgba(22,40,68,0.28) 0%, rgba(22,40,68,0.08) 55%, rgba(22,40,68,0.18) 100%)' }}
+      />
       {isStudio && <EditChip label="Edit Polaroid Wall" />}
-      <div className="max-w-5xl mx-auto">
+      <div className="relative z-10 max-w-5xl mx-auto">
         <p data-rv-drag="shadi-moments-sub" className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: GOLD_BRIGHT }}>
           {content.momentsSubtitle || 'Captured Forever'}
         </p>
@@ -471,64 +491,89 @@ export function UdaipurShadiKaGharLayout({
         </h2>
 
         <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-6' : 'sm:grid-cols-2 lg:grid-cols-4 gap-5'} items-stretch`}>
-          {content.events.map((ev) => (
-            <article
-              key={ev.id}
-              data-rv-drag={`shadi-scroll-${ev.id}`}
-              className="rv-event-card relative flex flex-col items-center pt-3"
-            >
-              {/* Wooden hanging scroll rod */}
-              <div className="w-[106%] h-3 rounded-full bg-gradient-to-b from-[#9A6838] to-[#5E3818] shadow-md z-10" />
-              <div
-                className="w-full flex-1 -mt-1 px-4 pt-6 pb-7 bg-[#FFFDF7] border-x border-b shadow-[0_12px_26px_rgba(74,43,27,0.16)] flex flex-col justify-between text-center"
-                style={{
-                  borderColor: ANTIQUE_GOLD,
-                  borderRadius: '0 0 10px 10px',
-                }}
+          {content.events.map((ev) => {
+            const evLower = ev.name.toLowerCase();
+            const sceneArt =
+              ev.imageUrl ||
+              (evLower.includes('haldi') || evLower.includes('mehendi') || evLower.includes('mehndi')
+                ? '/assets/templates/udaipur-haldi-scene.jpg'
+                : evLower.includes('sangeet') || evLower.includes('reception')
+                  ? '/assets/templates/udaipur-sangeet-scene.jpg'
+                  : '/assets/templates/udaipur-mandap-bg.jpg');
+            return (
+              <article
+                key={ev.id}
+                data-rv-drag={`shadi-scroll-${ev.id}`}
+                className="rv-event-card relative flex flex-col items-center pt-3"
               >
-                <div>
-                  <h3 className="text-3xl leading-tight mb-3" style={{ ...scriptFont, color: WOOD_DARK }}>
-                    {ev.name}
-                  </h3>
-                  <div className="space-y-1.5 text-xs text-[#162844]/85">
-                    <p className="inline-flex items-center justify-center gap-1.5 font-semibold" style={{ color: HAVELI_DEEP }}>
-                      <Calendar className="w-3.5 h-3.5" style={{ color: MARIGOLD }} />
-                      {ev.date}
-                    </p>
-                    <p className="flex items-center justify-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" style={{ color: ANTIQUE_GOLD }} />
-                      {ev.time}
-                    </p>
-                    <p className="flex items-center justify-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: ANTIQUE_GOLD }} />
-                      <span>{ev.venue}</span>
-                    </p>
+                {/* Wooden hanging scroll rod */}
+                <div className="w-[106%] h-3 rounded-full bg-gradient-to-b from-[#9A6838] to-[#5E3818] shadow-md z-10" />
+                <div
+                  className="w-full flex-1 -mt-1 bg-[#FFFDF7] border-x border-b shadow-[0_12px_26px_rgba(74,43,27,0.16)] flex flex-col justify-between text-center overflow-hidden"
+                  style={{
+                    borderColor: ANTIQUE_GOLD,
+                    borderRadius: '0 0 10px 10px',
+                  }}
+                >
+                  <div className="w-full h-28 overflow-hidden bg-[#EFE1C8]">
+                    <img src={sceneArt} alt={ev.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="px-4 pt-4 pb-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-3xl leading-tight mb-2.5" style={{ ...scriptFont, color: WOOD_DARK }}>
+                        {ev.name}
+                      </h3>
+                      <div className="space-y-1.5 text-xs text-[#162844]/85">
+                        <p className="inline-flex items-center justify-center gap-1.5 font-semibold" style={{ color: HAVELI_DEEP }}>
+                          <Calendar className="w-3.5 h-3.5" style={{ color: MARIGOLD }} />
+                          {ev.date}
+                        </p>
+                        <p className="flex items-center justify-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5" style={{ color: ANTIQUE_GOLD }} />
+                          {ev.time}
+                        </p>
+                        <p className="flex items-center justify-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: ANTIQUE_GOLD }} />
+                          <span>{ev.venue}</span>
+                        </p>
+                      </div>
+                    </div>
+                    {ev.description && (
+                      <p className="mt-4 pt-3 border-t text-[11px] italic text-[#162844]/75 leading-relaxed" style={{ borderColor: `${ANTIQUE_GOLD}55` }}>
+                        {ev.description}
+                      </p>
+                    )}
                   </div>
                 </div>
-                {ev.description && (
-                  <p className="mt-4 pt-3 border-t text-[11px] italic text-[#162844]/75 leading-relaxed" style={{ borderColor: `${ANTIQUE_GOLD}55` }}>
-                    {ev.description}
-                  </p>
-                )}
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 
-  /* ── VENUE & COUNTDOWN ───────────────────────────────────────────────── */
+  /* ── VENUE & COUNTDOWN (udaipur-mandap-bg.jpg) ───────────────────────── */
   sectionMap.venue = (
     <section
       key="venue"
       data-rv-section="venue"
       {...sectionClick('venue')}
-      className={`px-5 sm:px-8 py-16 text-center rv-reveal overflow-x-clip border-b ${sectionClick('venue').className}`}
+      className={`relative px-5 sm:px-8 py-16 sm:py-22 text-center rv-reveal overflow-x-clip border-b ${sectionClick('venue').className}`}
       style={{ backgroundColor: SANDSTONE_IVORY, borderColor: `${ANTIQUE_GOLD}66` }}
     >
+      <img
+        src="/assets/templates/udaipur-mandap-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+      />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'linear-gradient(180deg, rgba(250,242,226,0.38) 0%, rgba(22,40,68,0.45) 100%)' }}
+      />
       {isStudio && <EditChip label="Edit Venue" />}
-      <div className="max-w-2xl mx-auto px-6 sm:px-10 py-10 rounded-2xl border-2 border-double bg-white/90 shadow-md" style={{ borderColor: ANTIQUE_GOLD }}>
+      <div className="relative z-10 max-w-2xl mx-auto px-6 sm:px-10 py-10 rounded-2xl border-2 border-double bg-white/92 backdrop-blur-sm shadow-xl" style={{ borderColor: ANTIQUE_GOLD }}>
         <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: HAVELI_DEEP }}>
           Venue &amp; Countdown
         </p>
