@@ -37,6 +37,9 @@ import {
   getPresetAnimations,
 } from '@/website/animationPresets';
 import { createAnimationEngine } from '@/website/animationEngine';
+import { AnimationTimelinePanel } from './AnimationTimelinePanel';
+import { buildTimelineForPreset } from '@/animation/AnimationPresets';
+import type { AnimationTimelineDocument } from '@/animation/AnimationTypes';
 import { DEFAULT_ANIMATION_STUDIO_CONFIG } from '@/website/defaults';
 
 interface AnimationStudioModalProps {
@@ -88,6 +91,13 @@ export function AnimationStudioModal({
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [isAutoAnimating, setIsAutoAnimating] = useState(false);
   const [appliedBanner, setAppliedBanner] = useState<string | null>(null);
+  const [timelineDoc, setTimelineDoc] = useState<AnimationTimelineDocument>(() =>
+    buildTimelineForPreset(
+      content.animationStudio?.preset || 'royal-cinematic',
+      content,
+      content.animationStudio?.speed || 'normal'
+    )
+  );
   const [activePreset, setActivePreset] = useState<AnimationPresetId>(studioConfig.preset || 'royal-cinematic');
   const [previewEngine, setPreviewEngine] = useState<ReturnType<typeof createAnimationEngine> | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -131,17 +141,6 @@ export function AnimationStudioModal({
     if (audioRef.current && !isMuted) {
       audioRef.current.play().catch(() => undefined);
     }
-
-    if (previewRootRef.current) {
-      const engine = createAnimationEngine({
-        root: previewRootRef.current,
-        animations: getPresetAnimations(activePreset),
-        intensity: studioConfig.intensity,
-        speed: studioConfig.speed,
-        reducedMotion: studioConfig.reducedMotion,
-      });
-      setPreviewEngine(engine);
-    }
   }, [isPreviewing, activePreset, studioConfig.intensity, studioConfig.speed, studioConfig.reducedMotion, open]);
 
   useEffect(() => {
@@ -181,9 +180,10 @@ export function AnimationStudioModal({
 
     onApplyAnimations(mergedAnimations, newStudioConfig);
     setStudioConfig(newStudioConfig);
+    setTimelineDoc(buildTimelineForPreset(activePreset, content, studioConfig.speed));
     setIsAutoAnimating(false);
     setIsPreviewing(true);
-    setAppliedBanner(`Applied ${activePreset.replace(/-/g, ' ')} (${studioConfig.intensity}, ${studioConfig.speed}) — playing live!`);
+    setAppliedBanner(`Applied ${activePreset.replace(/-/g, ' ')} (${studioConfig.intensity}, ${studioConfig.speed}) — timeline ready!`);
     onPreviewAnimation();
   };
 
@@ -679,6 +679,13 @@ export function AnimationStudioModal({
                 ✓ {appliedBanner}
               </p>
             )}
+
+            {/* Real Interactive RAF Timeline Editor */}
+            <AnimationTimelinePanel
+              doc={timelineDoc}
+              previewRootRef={previewRootRef}
+              onChange={setTimelineDoc}
+            />
 
             <div className="grid grid-cols-2 gap-2">
               <button
