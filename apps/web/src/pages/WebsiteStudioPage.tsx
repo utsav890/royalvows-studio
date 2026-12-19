@@ -63,6 +63,7 @@ import { AnimationStudioModal } from '@/components/studio/AnimationStudioModal';
 import { StudioLayersDrawer } from '@/components/studio/StudioLayersDrawer';
 import { ElementInspectorPanel } from '@/components/studio/ElementInspectorPanel';
 import { TemplateManagerDrawer } from '@/components/studio/TemplateManagerDrawer';
+import { PhotoLibraryDrawer } from '@/components/studio/PhotoLibraryDrawer';
 import { BrandKitPanel } from '@/components/studio/BrandKitPanel';
 import {
   validateProjectForExport,
@@ -162,6 +163,7 @@ export function WebsiteStudioPage() {
   const [clipboardElement, setClipboardElement] = useState<CanvasOverlayElement | null>(null);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [zoom, setZoom] = useState<number>(100);
+  const [selBox, setSelBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
@@ -987,6 +989,68 @@ export function WebsiteStudioPage() {
                       </label>
                     </div>
                   ))}
+                  <div className="pt-3 border-t border-champagne-200">
+                    <p className="text-xs font-semibold text-burgundy-950 mb-2">Photo Library</p>
+                    <PhotoLibraryDrawer
+                      photos={content.uploadedPhotos || []}
+                      groomPhotoUrl={content.groomPhotoUrl}
+                      bridePhotoUrl={content.bridePhotoUrl}
+                      couplePhotoUrl={content.couplePhotoUrl}
+                      optimizeImage={optimizeImageToDataUrl}
+                      onAddPhotos={(assets) => {
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            uploadedPhotos: [...assets, ...(s.content.uploadedPhotos || [])],
+                          },
+                        }));
+                        success('Photos uploaded', `${assets.length} photo(s) added to library.`);
+                      }}
+                      onDeletePhoto={(id) =>
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            uploadedPhotos: (s.content.uploadedPhotos || []).filter((p) => p.id !== id),
+                          },
+                        }))
+                      }
+                      onSetGroomPhoto={(url) =>
+                        commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: url } }))
+                      }
+                      onSetBridePhoto={(url) =>
+                        commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: url } }))
+                      }
+                      onSetCouplePhoto={(url) =>
+                        commitChange((s) => ({ ...s, content: { ...s.content, couplePhotoUrl: url } }))
+                      }
+                      onInsertOnCanvas={(asset) => {
+                        const id = `el-img-${Date.now()}`;
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            canvasElements: [
+                              ...(s.content.canvasElements || []),
+                              {
+                                id,
+                                sectionId: selectedSection || 'hero',
+                                kind: 'image',
+                                label: asset.name,
+                                content: asset.dataUrl,
+                                x: 0,
+                                y: 0,
+                                width: 180,
+                              },
+                            ],
+                          },
+                        }));
+                        setSelectedElementId(id);
+                      }}
+                      onError={(title, msg) => toastError(title, msg)}
+                    />
+                  </div>
                 </div>
               )}
 
@@ -2327,11 +2391,11 @@ export function WebsiteStudioPage() {
             }));
             setSelectedSection(null);
           }}
-          viewportWidth={centerPaneRef.current?.clientWidth || 1200}
-          viewportHeight={centerPaneRef.current?.clientHeight || 800}
+          elementPosition={selBox}
+          zoom={zoom}
         />
         <div
-          className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-x-hidden relative ${previewMode === 'mobile'
+          className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative ${previewMode === 'mobile'
             ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
             : 'w-full max-w-4xl'
           }`}
@@ -2422,6 +2486,7 @@ export function WebsiteStudioPage() {
                 prev.length === ids.length && prev.every((v, i) => v === ids[i]) ? prev : ids
               );
             }}
+            onReportSelectionBox={(box) => setSelBox(box)}
           />
         </div>
 

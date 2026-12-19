@@ -847,6 +847,8 @@ export function generateUdaipurStandaloneHtml(
         var t = [];
         if (p.x || p.y) t.push('translate(' + (p.x || 0) + 'px,' + (p.y || 0) + 'px)');
         if (s.scale && s.scale !== 1) t.push('scale(' + s.scale + ')');
+        if (s.flipX) t.push('scaleX(-1)');
+        if (s.flipY) t.push('scaleY(-1)');
         if (s.rotate) t.push('rotate(' + s.rotate + 'deg)');
         if (t.length) el.style.transform = t.join(' ');
         if (s.opacity !== undefined) el.style.opacity = String(s.opacity);
@@ -872,11 +874,19 @@ export function generateUdaipurStandaloneHtml(
         else if (s.frameShape === 'oval') el.style.borderRadius = '50% / 44%';
         else if (s.frameShape === 'arch') el.style.borderRadius = '9999px 9999px 12px 12px';
         else if (s.frameShape === 'ornamental-arch') el.style.clipPath = 'polygon(50% 0%, 88% 12%, 100% 35%, 100% 100%, 0% 100%, 0% 35%, 12% 12%)';
+        else if (s.frameShape === 'palace-window') el.style.borderRadius = '50% 50% 6px 6px / 32% 32% 6px 6px';
+        else if (s.frameShape === 'heart') el.style.clipPath = 'polygon(50% 88%, 15% 56%, 5% 36%, 12% 16%, 30% 10%, 50% 28%, 70% 10%, 88% 16%, 95% 36%, 85% 56%)';
+        else if (s.frameShape === 'polaroid') { el.style.borderRadius = '4px'; el.style.padding = '8px 8px 28px 8px'; el.style.backgroundColor = '#ffffff'; el.style.boxShadow = '0 10px 26px rgba(0,0,0,0.22)'; }
         else if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
+        if (s.objectFit) el.style.objectFit = s.objectFit;
+        if (s.objectPosX !== undefined || s.objectPosY !== undefined) el.style.objectPosition = (s.objectPosX ?? 50) + '% ' + (s.objectPosY ?? 50) + '%';
         var flt = [];
         if (s.filterBrightness !== undefined && s.filterBrightness !== 100) flt.push('brightness(' + s.filterBrightness + '%)');
         if (s.filterContrast !== undefined && s.filterContrast !== 100) flt.push('contrast(' + s.filterContrast + '%)');
         if (s.filterSaturate !== undefined && s.filterSaturate !== 100) flt.push('saturate(' + s.filterSaturate + '%)');
+        if (s.filterSepia) flt.push('sepia(' + s.filterSepia + '%)');
+        if (s.filterGrayscale) flt.push('grayscale(' + s.filterGrayscale + '%)');
+        if (s.filterHueRotate) flt.push('hue-rotate(' + s.filterHueRotate + 'deg)');
         if (s.filterBlur) flt.push('blur(' + s.filterBlur + 'px)');
         if (flt.length) el.style.filter = flt.join(' ');
         if (s.textOverride !== undefined && el.childElementCount === 0) el.textContent = s.textOverride;

@@ -391,11 +391,18 @@ export interface ElementStyleConfig {
   borderWidth?: number;
   borderColor?: string;
   shadow?: 'none' | 'soft' | 'gold' | 'dramatic';
-  frameShape?: 'none' | 'arch' | 'oval' | 'circle' | 'ornamental-arch';
+  frameShape?: 'none' | 'arch' | 'oval' | 'circle' | 'ornamental-arch' | 'palace-window' | 'heart' | 'polaroid';
+  flipX?: boolean;
+  flipY?: boolean;
+  objectPosX?: number;
+  objectPosY?: number;
   filterBrightness?: number;
   filterContrast?: number;
   filterSaturate?: number;
   filterBlur?: number;
+  filterSepia?: number;
+  filterGrayscale?: number;
+  filterHueRotate?: number;
   zIndex?: number;
   locked?: boolean;
   hidden?: boolean;
@@ -406,6 +413,17 @@ export interface ElementStyleConfig {
   width?: number;
   height?: number;
   objectFit?: 'cover' | 'contain' | 'fill';
+}
+
+export interface UploadedPhotoAsset {
+  id: string;
+  name: string;
+  dataUrl: string;
+  folder: 'Couple' | 'Events' | 'Venue' | 'General';
+  width: number;
+  height: number;
+  sizeBytes: number;
+  createdAt: string;
 }
 
 export interface CanvasOverlayElement {
@@ -456,6 +474,7 @@ export interface WebsiteContentConfig {
   elementPositions?: Record<string, { x: number; y: number }>;
   elementStyles?: Record<string, ElementStyleConfig>;
   canvasElements?: CanvasOverlayElement[];
+  uploadedPhotos?: UploadedPhotoAsset[];
   sections: WebsiteSectionMeta[];
 }
 

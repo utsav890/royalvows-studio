@@ -241,6 +241,8 @@ export function RoyalBurgundyWebsite({
       const parts: string[] = [];
       if (pos.x !== 0 || pos.y !== 0) parts.push(`translate(${pos.x}px, ${pos.y}px)`);
       if (st.scale !== undefined && st.scale !== 1) parts.push(`scale(${st.scale})`);
+      if (st.flipX) parts.push('scaleX(-1)');
+      if (st.flipY) parts.push('scaleY(-1)');
       if (st.rotate !== undefined && st.rotate !== 0) parts.push(`rotate(${st.rotate}deg)`);
       el.style.transform = parts.join(' ');
       el.style.opacity = st.hidden ? '0.15' : st.opacity !== undefined ? String(st.opacity) : '';
@@ -289,20 +291,40 @@ export function RoyalBurgundyWebsite({
       } else if (st.frameShape === 'ornamental-arch') {
         el.style.borderRadius = '0';
         el.style.clipPath = 'polygon(50% 0%, 88% 12%, 100% 35%, 100% 100%, 0% 100%, 0% 35%, 12% 12%)';
+      } else if (st.frameShape === 'palace-window') {
+        el.style.borderRadius = '50% 50% 6px 6px / 32% 32% 6px 6px';
+        el.style.clipPath = '';
+      } else if (st.frameShape === 'heart') {
+        el.style.borderRadius = '0';
+        el.style.clipPath = 'polygon(50% 88%, 15% 56%, 5% 36%, 12% 16%, 30% 10%, 50% 28%, 70% 10%, 88% 16%, 95% 36%, 85% 56%)';
+      } else if (st.frameShape === 'polaroid') {
+        el.style.borderRadius = '4px';
+        el.style.clipPath = '';
+        el.style.padding = '8px 8px 28px 8px';
+        el.style.backgroundColor = '#ffffff';
+        el.style.boxShadow = '0 10px 26px rgba(0,0,0,0.22)';
       } else {
         el.style.clipPath = '';
         el.style.borderRadius = st.borderRadius !== undefined ? `${st.borderRadius}px` : '';
       }
 
-      // Width, height, and object-fit for images
+      // Width, height, object-fit, and pan for images
       if (st.width !== undefined) el.style.width = `${st.width}px`;
       if (st.height !== undefined) el.style.height = `${st.height}px`;
       if (st.objectFit) el.style.objectFit = st.objectFit;
+      if (st.objectPosX !== undefined || st.objectPosY !== undefined) {
+        el.style.objectPosition = `${st.objectPosX ?? 50}% ${st.objectPosY ?? 50}%`;
+      } else {
+        el.style.objectPosition = '';
+      }
 
       const filters: string[] = [];
       if (st.filterBrightness !== undefined && st.filterBrightness !== 100) filters.push(`brightness(${st.filterBrightness}%)`);
       if (st.filterContrast !== undefined && st.filterContrast !== 100) filters.push(`contrast(${st.filterContrast}%)`);
       if (st.filterSaturate !== undefined && st.filterSaturate !== 100) filters.push(`saturate(${st.filterSaturate}%)`);
+      if (st.filterSepia) filters.push(`sepia(${st.filterSepia}%)`);
+      if (st.filterGrayscale) filters.push(`grayscale(${st.filterGrayscale}%)`);
+      if (st.filterHueRotate) filters.push(`hue-rotate(${st.filterHueRotate}deg)`);
       if (st.filterBlur) filters.push(`blur(${st.filterBlur}px)`);
       el.style.filter = filters.join(' ');
 
