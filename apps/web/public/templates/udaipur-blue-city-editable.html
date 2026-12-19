@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udaipur Blue City — Editable Wedding Template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #cbe6fa;
+      --sky-soft: #eaf4fc;
+      --ivory: #faf5ec;
+      --card: #fffdf9;
+      --ink: #1b3b66;
+      --ink-soft: #3a5a85;
+      --gold: #d4a359;
+      --gold-soft: rgba(212, 163, 89, 0.32);
+      --hero-bg: url('/assets/templates/udaipur-courtyard-bg.jpg');
+      --story-bg: url('/assets/templates/udaipur-courtyard-bg.jpg');
+      --haldi-bg: url('/assets/templates/udaipur-mandap-bg.jpg');
+      --rsvp-bg: url('/assets/templates/udaipur-mandap-bg.jpg');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--ivory);
+      color: var(--ink);
+      overflow-x: clip;
+      line-height: 1.5;
+    }
+
+    /* Floating Mini Studio Bar */
+    .studio-bar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(27, 59, 102, 0.92);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 13px;
+      box-shadow: 0 10px 28px rgba(27, 59, 102, 0.28);
+      max-width: calc(100vw - 24px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .studio-bar button {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: transparent;
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .studio-bar button.active,
+    .studio-bar button:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #162844;
+    }
+
+    /* Sections */
+    .band {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      padding: 76px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      overflow: hidden;
+    }
+    .hero {
+      background-image: linear-gradient(180deg, rgba(203,230,250,0.84) 0%, rgba(250,245,236,0.62) 55%, rgba(233,223,209,0.88) 100%), var(--hero-bg);
+    }
+    .story {
+      background-image: linear-gradient(180deg, rgba(250,245,236,0.86), rgba(234,244,252,0.86)), var(--story-bg);
+    }
+    .events {
+      background-image: linear-gradient(180deg, rgba(250,245,236,0.82), rgba(250,245,236,0.88)), var(--haldi-bg);
+    }
+    .gallery {
+      background: linear-gradient(180deg, var(--sky-soft) 0%, var(--ivory) 100%);
+    }
+    .rsvp {
+      background-image: linear-gradient(180deg, rgba(234,244,252,0.84) 0%, rgba(250,245,236,0.82) 100%), var(--rsvp-bg);
+    }
+
+    /* Typography */
+    .blessing {
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      color: var(--ink-soft);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #9e6e24;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1.05; }
+    h2 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 12px; }
+    .script {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.4rem, 3.8vw, 2rem);
+      color: var(--ink-soft);
+    }
+    .lead {
+      max-width: 560px;
+      color: var(--ink-soft);
+      font-size: 1rem;
+      margin: 10px auto 24px;
+    }
+
+    /* Editable + Draggable Mechanics */
+    .movable {
+      position: relative;
+      display: inline-block;
+      transition: box-shadow 0.2s, border-color 0.2s;
+      touch-action: none;
+    }
+    body.edit-mode .movable {
+      outline: 1px dashed rgba(27, 59, 102, 0.35);
+      outline-offset: 6px;
+      border-radius: 8px;
+      cursor: grab;
+    }
+    body.edit-mode .movable:hover {
+      outline-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(212, 163, 89, 0.14);
+    }
+    body.edit-mode .movable.dragging {
+      cursor: grabbing;
+      z-index: 50;
+      user-select: none;
+    }
+    body.edit-mode [contenteditable="true"]:focus {
+      outline: 2px solid var(--gold);
+      background: rgba(255, 253, 249, 0.85);
+      border-radius: 4px;
+    }
+
+    /* Buttons */
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .btn-primary, .btn-outline {
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid var(--ink);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-outline { background: rgba(255,253,249,0.8); color: var(--ink); }
+    .btn-primary:hover, .btn-outline:hover { transform: translateY(-1px); }
+
+    /* Cards Grid */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      width: min(920px, 100%);
+      margin-top: 20px;
+    }
+    .card {
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid var(--gold-soft);
+      border-radius: 14px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 28px rgba(27, 59, 102, 0.08);
+    }
+    .card h3 { font-size: 1.5rem; margin-bottom: 6px; }
+    .card p { font-size: 0.92rem; color: var(--ink-soft); }
+
+    /* Polaroid Gallery */
+    .polaroid-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      width: min(960px, 100%);
+      margin-top: 22px;
+    }
+    .polaroid {
+      position: relative;
+      width: 240px;
+      background: var(--card);
+      padding: 12px 12px 40px;
+      border-radius: 6px;
+      border: 1px solid var(--gold-soft);
+      box-shadow: 0 12px 30px rgba(27, 59, 102, 0.14);
+      transform: rotate(var(--tilt, -1.5deg));
+      transition: transform 0.25s ease;
+    }
+    .polaroid:hover { transform: rotate(0deg) scale(1.02); }
+    .polaroid::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 18px;
+      background: rgba(212, 163, 89, 0.35);
+      border-radius: 2px;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      background: #dcebf7;
+    }
+    .polaroid figcaption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      color: var(--ink);
+      margin-top: 12px;
+    }
+
+    /* Countdown & RSVP */
+    .countdown {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 18px 0 28px;
+    }
+    .count-box {
+      min-width: 72px;
+      padding: 12px 10px;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid var(--gold-soft);
+      border-radius: 10px;
+    }
+    .count-box strong {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      color: var(--ink);
+    }
+    .count-box span {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .rsvp-card {
+      width: min(440px, 100%);
+      background: rgba(255, 253, 249, 0.95);
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 26px 22px;
+      box-shadow: 0 14px 36px rgba(27, 59, 102, 0.12);
+      text-align: left;
+    }
+    .rsvp-card label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .rsvp-card input, .rsvp-card select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(27, 59, 102, 0.2);
+      margin-bottom: 14px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    .rsvp-status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #1f6b47;
+      font-weight: 500;
+    }
+
+    /* Floating Bottom Corner Controls */
+    .corner-music {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-soft);
+      background: rgba(255, 253, 249, 0.95);
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(27, 59, 102, 0.18);
+      z-index: 900;
+    }
+    .corner-rsvp {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      box-shadow: 0 6px 18px rgba(27, 59, 102, 0.22);
+      z-index: 900;
+    }
+  </style>
+</head>
+<body class="edit-mode">
+
+  <!-- Mini Studio Controls -->
+  <div class="studio-bar" role="toolbar" aria-label="Template Editor Controls">
+    <button id="toggleEdit" class="active">Edit Mode: ON</button>
+    <button id="resetLayout">Reset Layout</button>
+    <span style="opacity:.8">Click text to edit · Drag boxes to move</span>
+  </div>
+
+  <!-- 1. HERO -->
+  <section id="hero" class="band hero">
+    <div class="movable" data-id="hero-blessing">
+      <p class="blessing" contenteditable="true">॥ श्री गणेशाय नमः ॥</p>
+    </div>
+    <div class="movable" data-id="hero-script">
+      <p class="script" contenteditable="true">You're Invited</p>
+    </div>
+    <div class="movable" data-id="hero-names">
+      <h1 contenteditable="true">Aarav &amp; Ananya</h1>
+    </div>
+    <div class="movable" data-id="hero-meta">
+      <p class="lead" contenteditable="true">
+        14 February 2027 · Taj Lake Palace, Udaipur<br />
+        Together with their families, joyfully invite you to their wedding celebration.
+      </p>
+    </div>
+    <div class="cta-row movable" data-id="hero-cta">
+      <a href="#events" class="btn-primary">View Events</a>
+      <a href="#rsvp" class="btn-outline">Kindly RSVP</a>
+    </div>
+  </section>
+
+  <!-- 2. OUR STORY -->
+  <section id="story" class="band story">
+    <p class="eyebrow" contenteditable="true">Our Story</p>
+    <div class="movable" data-id="story-heading">
+      <h2 contenteditable="true">Written by Lake Pichola</h2>
+    </div>
+    <div class="movable" data-id="story-copy">
+      <p class="lead" contenteditable="true">
+        From a quiet coffee in Jaipur to a golden-hour walk by the blue havelis of Udaipur, every chapter has brought us closer to this celebration with the people we love most.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. EVENTS -->
+  <section id="events" class="band events">
+    <p class="eyebrow" contenteditable="true">Wedding Celebrations</p>
+    <h2 contenteditable="true">Schedule of Events</h2>
+    <div class="cards">
+      <article class="card movable" data-id="evt-haldi">
+        <h3 contenteditable="true">Haldi Ceremony</h3>
+        <p contenteditable="true">13 Feb · 10:00 AM<br />Sunlit Courtyard · Auspicious turmeric ceremony filled with marigold petals and joy.</p>
+      </article>
+      <article class="card movable" data-id="evt-sangeet">
+        <h3 contenteditable="true">Sangeet Night</h3>
+        <p contenteditable="true">13 Feb · 07:00 PM<br />Royal Terrace · Music, dance, and twilight celebrations under glowing lanterns.</p>
+      </article>
+      <article class="card movable" data-id="evt-wedding">
+        <h3 contenteditable="true">Royal Wedding</h3>
+        <p contenteditable="true">14 Feb · 06:30 PM<br />Taj Lake Palace · Pheras overlooking Lake Pichola followed by dinner.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 4. POLAROID GALLERY -->
+  <section id="gallery" class="band gallery">
+    <p class="eyebrow" contenteditable="true">Captured Forever</p>
+    <h2 contenteditable="true">Our Moments</h2>
+    <div class="polaroid-grid">
+      <figure class="polaroid movable" data-id="pol-1" style="--tilt:-2deg">
+        <img src="/assets/templates/udaipur-groom-portrait.jpg" alt="Groom portrait" />
+        <figcaption contenteditable="true">The First Yes</figcaption>
+      </figure>
+      <figure class="polaroid movable" data-id="pol-2" style="--tilt:1.8deg">
+        <img src="/assets/templates/udaipur-bride-portrait.jpg" alt="Bride portrait" />
+        <figcaption contenteditable="true">Golden Hour in Udaipur</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5. COUNTDOWN & RSVP -->
+  <section id="rsvp" class="band rsvp">
+    <p class="eyebrow" contenteditable="true">Counting Down</p>
+    <h2 contenteditable="true">Until We Say I Do</h2>
+
+    <div class="countdown" id="countdown">
+      <div class="count-box"><strong id="cd-days">--</strong><span>Days</span></div>
+      <div class="count-box"><strong id="cd-hours">--</strong><span>Hours</span></div>
+      <div class="count-box"><strong id="cd-mins">--</strong><span>Mins</span></div>
+      <div class="count-box"><strong id="cd-secs">--</strong><span>Secs</span></div>
+    </div>
+
+    <form class="rsvp-card movable" data-id="rsvp-form" id="rsvpForm">
+      <label for="guestName">Your Full Name</label>
+      <input id="guestName" type="text" placeholder="Enter your name" required />
+      <label for="attendance">Will you attend?</label>
+      <select id="attendance">
+        <option value="yes">Joyfully Accepts</option>
+        <option value="no">Regretfully Declines</option>
+      </select>
+      <button type="submit" class="btn-primary" style="width:100%">Confirm RSVP</button>
+      <p class="rsvp-status" id="rsvpStatus"></p>
+    </form>
+  </section>
+
+  <!-- Floating Corner Controls -->
+  <button class="corner-music" id="musicBtn" title="Toggle music" aria-label="Toggle music">♪</button>
+  <a href="#rsvp" class="corner-rsvp">RSVP</a>
+
+  <script>
+    const POS_KEY = 'udaipur_blue_city_positions_v1';
+    const editBtn = document.getElementById('toggleEdit');
+    const resetBtn = document.getElementById('resetLayout');
+    let savedPos = JSON.parse(localStorage.getItem(POS_KEY) || '{}');
+
+    // Restore saved element positions
+    function applyPositions() {
+      document.querySelectorAll('.movable').forEach((el) => {
+        const id = el.dataset.id;
+        const pos = savedPos[id] || { x: 0, y: 0 };
+        el.dataset.x = pos.x;
+        el.dataset.y = pos.y;
+        el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+      });
+    }
+    applyPositions();
+
+    // Pointer Dragging (Desktop + Touch)
+    document.querySelectorAll('.movable').forEach((el) => {
+      let dragging = false, startX = 0, startY = 0, originX = 0, originY = 0;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (!document.body.classList.contains('edit-mode')) return;
+        if (e.target.isContentEditable && document.activeElement === e.target) return;
+        if (['INPUT', 'SELECT', 'BUTTON', 'A'].includes(e.target.tagName)) return;
+
+        dragging = true;
+        el.classList.add('dragging');
+        startX = e.clientX;
+        startY = e.clientY;
+        originX = parseFloat(el.dataset.x || '0');
+        originY = parseFloat(el.dataset.y || '0');
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const x = Math.round(originX + (e.clientX - startX));
+        const y = Math.round(originY + (e.clientY - startY));
+        el.dataset.x = x;
+        el.dataset.y = y;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+      });
+
+      el.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove('dragging');
+        savedPos[el.dataset.id] = { x: parseFloat(el.dataset.x), y: parseFloat(el.dataset.y) };
+        localStorage.setItem(POS_KEY, JSON.stringify(savedPos));
+        el.releasePointerCapture(e.pointerId);
+      });
+    });
+
+    // Toggle Edit / Preview Mode
+    editBtn.addEventListener('click', () => {
+      const isEdit = document.body.classList.toggle('edit-mode');
+      editBtn.textContent = isEdit ? 'Edit Mode: ON' : 'Preview Mode';
+      editBtn.classList.toggle('active', isEdit);
+      document.querySelectorAll('[contenteditable]').forEach((node) => {
+        node.setAttribute('contenteditable', String(isEdit));
+      });
+    });
+
+    // Reset Layout
+    resetBtn.addEventListener('click', () => {
+      savedPos = {};
+      localStorage.removeItem(POS_KEY);
+      applyPositions();
+    });
+
+    // Live Countdown (14 Feb 2027, 6:30 PM IST)
+    const target = new Date('2027-02-14T18:30:00+05:30').getTime();
+    function updateCountdown() {
+      const diff = Math.max(0, target - Date.now());
+      document.getElementById('cd-days').textContent = Math.floor(diff / 86400000);
+      document.getElementById('cd-hours').textContent = Math.floor((diff / 3600000) % 24);
+      document.getElementById('cd-mins').textContent = Math.floor((diff / 60000) % 60);
+      document.getElementById('cd-secs').textContent = Math.floor((diff / 1000) % 60);
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // RSVP Submit
+    document.getElementById('rsvpForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('guestName').value.trim();
+      const going = document.getElementById('attendance').value === 'yes';
+      document.getElementById('rsvpStatus').textContent = going
+        ? `Thank you, ${name}! We can't wait to celebrate with you.`
+        : `Thank you for letting us know, ${name}. You'll be missed!`;
+    });
+
+    // Music button toggle state
+    document.getElementById('musicBtn').addEventListener('click', (e) => {
+      const muted = e.currentTarget.classList.toggle('muted');
+      e.currentTarget.textContent = muted ? '🔇' : '♪';
+    });
+  </script>
+</body>
+</html>
