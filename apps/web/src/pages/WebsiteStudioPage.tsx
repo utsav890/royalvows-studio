@@ -74,6 +74,7 @@ import { TemplateManagerDrawer } from '@/components/studio/TemplateManagerDrawer
 import { PhotoLibraryDrawer } from '@/components/studio/PhotoLibraryDrawer';
 import { BrandKitPanel } from '@/components/studio/BrandKitPanel';
 import { TwoWayCodePanel } from '@/components/studio/TwoWayCodePanel';
+import { PreviewStudioModal } from '@/components/studio/PreviewStudioModal';
 import { toDesignDocument } from '@/website/designDocument';
 import {
   validateProjectForExport,
@@ -197,6 +198,7 @@ export function WebsiteStudioPage() {
   const [publishedLink, setPublishedLink] = useState<string | null>(null);
   const [showExportModal, setShowExportModal] = useState(searchParams.get('export') === '1');
   const [showReelModal, setShowReelModal] = useState(false);
+  const [showPreviewStudio, setShowPreviewStudio] = useState(false);
   const [showAnimationStudio, setShowAnimationStudio] = useState(false);
   const [hostedUrl, setHostedUrl] = useState('');
   const [useRootUrl, setUseRootUrl] = useState(true);
@@ -625,7 +627,7 @@ export function WebsiteStudioPage() {
         <div className="flex flex-wrap items-center gap-1.5 ml-auto">
           {/* Primary Actions - Pinned Right (never wrap) */}
           <div className="flex items-center gap-1.5 flex-nowrap shrink-0">
-            <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-2.5 text-xs shrink-0 whitespace-nowrap" title="Open standalone preview">
+            <button onClick={() => setShowPreviewStudio(true)} className="btn-secondary py-1.5 px-2.5 text-xs shrink-0 whitespace-nowrap" title="Open Preview Studio (Desktop, Tablet, Mobile & Auto-Play)">
               <Eye className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Preview</span>
             </button>
@@ -4225,6 +4227,14 @@ export function WebsiteStudioPage() {
     )
   }
 
+      <PreviewStudioModal
+        open={showPreviewStudio}
+        onClose={() => setShowPreviewStudio(false)}
+        onOpenStandalone={handlePreviewTab}
+        project={project}
+        theme={theme}
+        content={content}
+      />
       <CinematicReelModal
         open={showReelModal}
         onClose={() => setShowReelModal(false)}
