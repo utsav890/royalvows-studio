@@ -2,7 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
 import { DEFAULT_MOMENTS } from '@/website/defaults';
 import { FloatingPetals, CustomThemeSection } from '@/website/CinematicElements';
-import { ChevronLeft, ChevronRight, MapPin, Calendar, Clock } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Calendar,
+  Clock,
+  Sparkles,
+  Grid,
+  Layers,
+  Heart,
+  Pencil,
+  ChevronDown,
+} from 'lucide-react';
 
 interface LayoutProps {
   project: Project;
@@ -14,181 +26,164 @@ interface LayoutProps {
   onNavigateSection?: (id: WebsiteSectionId) => void;
 }
 
-const brideName = (project: Project) => project.bride_name?.trim() || 'Bride';
-const groomName = (project: Project) => project.groom_name?.trim() || 'Groom';
+const getBride = (project: Project) => project.bride_name?.trim() || 'Bride';
+const getGroom = (project: Project) => project.groom_name?.trim() || 'Groom';
 
-/** Ornate Rajasthani Jharokha Arch SVG frame + photo/illustration */
-function JharokhaArchCard({
-  name,
-  roleLabel,
-  photoUrl,
-  delayMs,
-  isGroom,
-}: {
-  name: string;
-  roleLabel: string;
-  photoUrl?: string;
-  delayMs: number;
-  isGroom?: boolean;
-}) {
-  const initial = name.charAt(0).toUpperCase() || (isGroom ? 'G' : 'B');
+/** Delicate Mewar palace scalloped ornament divider */
+function RoyalLotusDivider({ dark = false }: { dark?: boolean }) {
+  const line = dark ? '#E8C97A' : '#C8A04C';
+  const dot = dark ? '#A9CBE3' : '#1D4E89';
   return (
-    <div
-      className="udaipur-arch-reveal flex flex-col items-center"
-      style={{ '--udaipur-delay': `${delayMs}ms` } as React.CSSProperties}
-    >
-      {/* Ornate Golden Jharokha Frame */}
-      <div className="relative w-full max-w-[210px] sm:max-w-[240px] aspect-[3/4] flex items-center justify-center">
-        {/* Outer golden jharokha scalloped arch border */}
-        <svg
-          viewBox="0 0 240 320"
-          className="absolute inset-0 w-full h-full pointer-events-none drop-shadow-[0_10px_24px_rgba(15,28,48,0.22)]"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id={`goldGrad-${isGroom ? 'g' : 'b'}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#f3d879" />
-              <stop offset="45%" stopColor="#d4af37" />
-              <stop offset="100%" stopColor="#9c7a1c" />
-            </linearGradient>
-          </defs>
-          {/* Scalloped cusped Rajasthani arch outer path */}
-          <path
-            d="M16,308 L16,132 Q16,98 34,82 Q44,62 64,54 Q76,34 98,28 Q112,14 120,10 Q128,14 142,28 Q164,34 176,54 Q196,62 206,82 Q224,98 224,132 L224,308 Z"
-            fill="#faf6ef"
-            stroke={`url(#goldGrad-${isGroom ? 'g' : 'b'})`}
-            strokeWidth="6"
-          />
-          {/* Inner delicate gold hairline */}
-          <path
-            d="M25,299 L25,134 Q25,104 42,90 Q52,70 70,62 Q82,44 102,38 Q114,25 120,21 Q126,25 138,38 Q158,44 170,62 Q188,70 198,90 Q215,104 215,134 L215,299 Z"
-            fill="none"
-            stroke="#d4af37"
-            strokeWidth="1.5"
-            strokeDasharray="4 3"
-          />
-          {/* Kalash / Finial spire at top */}
-          <circle cx="120" cy="7" r="4" fill="#d4af37" />
-        </svg>
-
-        {/* Portrait clipped inside arch */}
-        <div
-          className="relative z-10 w-[78%] h-[84%] mt-4 overflow-hidden flex items-center justify-center"
-          style={{
-            borderRadius: '110px 110px 10px 10px',
-            background: 'linear-gradient(180deg, #e8effa 0%, #d4e2f7 100%)',
-          }}
-        >
-          {photoUrl ? (
-            <img src={photoUrl} alt={name} className="w-full h-full object-cover object-top" />
-          ) : (
-            <div className="flex flex-col items-center justify-center text-center px-3">
-              <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-2 mb-2 shadow-inner"
-                style={{
-                  borderColor: '#d4af37',
-                  background: 'radial-gradient(circle at 30% 30%, #286fd1, #0f1c30)',
-                  color: '#faf6ef',
-                  fontFamily: "'Cormorant Garamond', Georgia, serif",
-                }}
-              >
-                <span className="text-2xl sm:text-3xl font-semibold italic">{initial}</span>
-              </div>
-              <span
-                className="text-[10px] uppercase tracking-[0.2em] font-semibold"
-                style={{ color: '#286fd1' }}
-              >
-                {roleLabel}
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Golden Nameplate */}
-      <div
-        className="relative z-20 -mt-3 px-5 py-1.5 rounded-full shadow-md border text-center"
-        style={{
-          background: 'linear-gradient(135deg, #f3d879 0%, #d4af37 55%, #b89122 100%)',
-          borderColor: '#faf6ef',
-          color: '#0f1c30',
-        }}
-      >
-        <p
-          className="text-sm sm:text-base font-semibold tracking-wide italic"
-          style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-        >
-          {name}
-        </p>
-      </div>
+    <div className="flex items-center justify-center gap-3 w-full max-w-xs mx-auto my-3 pointer-events-none" aria-hidden="true">
+      <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${line})` }} />
+      <svg viewBox="0 0 40 24" className="w-9 h-5 shrink-0">
+        <path
+          d="M20,2 C24,9 26,14 20,21 C14,14 16,9 20,2 Z"
+          fill={line}
+        />
+        <path
+          d="M20,21 C12,17 7,12 8,7 C14,9 17,15 20,21 Z"
+          fill={dot}
+          opacity="0.88"
+        />
+        <path
+          d="M20,21 C28,17 33,12 32,7 C26,9 23,15 20,21 Z"
+          fill={dot}
+          opacity="0.88"
+        />
+        <circle cx="20" cy="22" r="1.4" fill="#D97724" />
+      </svg>
+      <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${line}, transparent)` }} />
     </div>
   );
 }
 
-/** Marigold Garland (Genda Phool) SVG draped across top of both arches */
-function MarigoldGarlandSvg() {
-  const blooms = [
-    { cx: 40, cy: 24, r: 9, c: '#f58220' },
-    { cx: 68, cy: 36, r: 10, c: '#fbbf24' },
-    { cx: 98, cy: 44, r: 9, c: '#f58220' },
-    { cx: 130, cy: 47, r: 10, c: '#fbbf24' },
-    { cx: 162, cy: 44, r: 9, c: '#f58220' },
-    { cx: 192, cy: 35, r: 10, c: '#fbbf24' },
-    { cx: 222, cy: 22, r: 9, c: '#f58220' },
-    { cx: 260, cy: 18, r: 10, c: '#fbbf24' },
-    { cx: 298, cy: 22, r: 9, c: '#f58220' },
-    { cx: 328, cy: 35, r: 10, c: '#fbbf24' },
-    { cx: 358, cy: 44, r: 9, c: '#f58220' },
-    { cx: 390, cy: 47, r: 10, c: '#fbbf24' },
-    { cx: 422, cy: 44, r: 9, c: '#f58220' },
-    { cx: 452, cy: 36, r: 10, c: '#fbbf24' },
-    { cx: 480, cy: 24, r: 9, c: '#f58220' },
-  ];
+/** Traditional Udaipur scalloped corner flourish */
+function CornerFlourish({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
+  const rot =
+    position === 'tl' ? '' : position === 'tr' ? 'scale-x-[-1]' : position === 'bl' ? 'scale-y-[-1]' : 'scale-x-[-1] scale-y-[-1]';
+  const pos =
+    position === 'tl'
+      ? 'top-2 left-2'
+      : position === 'tr'
+      ? 'top-2 right-2'
+      : position === 'bl'
+      ? 'bottom-2 left-2'
+      : 'bottom-2 right-2';
   return (
-    <svg viewBox="0 0 520 74" className="w-full max-w-2xl mx-auto block pointer-events-none" aria-hidden="true">
-      <path
-        d="M12,8 Q130,66 260,16 Q390,66 508,8"
-        fill="none"
-        stroke="#2f6f3e"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      {blooms.map((b, i) => (
-        <g key={i}>
-          <circle cx={b.cx} cy={b.cy} r={b.r} fill={b.c} stroke="#ea580c" strokeWidth="1.2" />
-          <circle cx={b.cx} cy={b.cy} r={b.r * 0.45} fill="#fde68a" />
-        </g>
-      ))}
-      {/* Hanging bell tassels */}
-      {[130, 260, 390].map((x, i) => (
-        <g key={i}>
-          <line x1={x} y1={i === 1 ? 26 : 55} x2={x} y2={i === 1 ? 42 : 68} stroke="#d4af37" strokeWidth="1.5" />
-          <circle cx={x} cy={i === 1 ? 45 : 70} r="3.5" fill="#f58220" />
-        </g>
-      ))}
+    <svg
+      viewBox="0 0 36 36"
+      className={`absolute w-7 h-7 pointer-events-none opacity-80 ${pos} ${rot}`}
+      aria-hidden="true"
+    >
+      <path d="M2,34 L2,14 Q2,2 14,2 L34,2" fill="none" stroke="#C8A04C" strokeWidth="1.6" />
+      <path d="M6,30 L6,15 Q6,6 15,6 L30,6" fill="none" stroke="#1D4E89" strokeWidth="0.9" opacity="0.6" />
+      <circle cx="6" cy="6" r="2.2" fill="#D97724" />
     </svg>
   );
 }
 
-/** Delicate blue & marigold watercolor floral vine border */
-function FloralVineBorder({ flip = false }: { flip?: boolean }) {
+/** Mewar Haveli Jharokha portrait frame */
+function PalacePortraitCard({
+  name,
+  role,
+  subtitle,
+  photoUrl,
+  fallbackUrl,
+  delayMs,
+  accent,
+}: {
+  name: string;
+  role: string;
+  subtitle?: string;
+  photoUrl?: string;
+  fallbackUrl: string;
+  delayMs: number;
+  accent: string;
+}) {
+  const src = photoUrl || fallbackUrl;
   return (
-    <svg
-      viewBox="0 0 600 36"
-      className={`w-full max-w-xl mx-auto h-7 pointer-events-none ${flip ? 'rotate-180' : ''}`}
-      aria-hidden="true"
+    <div
+      className="udaipur-arch-reveal flex flex-col items-center w-full max-w-[260px] mx-auto"
+      style={{ '--udaipur-delay': `${delayMs}ms` } as React.CSSProperties}
     >
-      <path d="M40,18 Q170,6 300,18 T560,18" fill="none" stroke="#9bb7e8" strokeWidth="1.5" />
-      <path d="M90,18 Q200,28 300,18 T510,18" fill="none" stroke="#d4af37" strokeWidth="1" strokeDasharray="3 4" />
-      {[120, 210, 300, 390, 480].map((x, idx) => (
-        <g key={x} transform={`translate(${x}, 18)`}>
-          <circle r={idx === 2 ? 6.5 : 4.5} fill={idx % 2 === 0 ? '#286fd1' : '#f58220'} opacity="0.85" />
-          <circle r={idx === 2 ? 2.5 : 1.8} fill="#fbbf24" />
-          <ellipse cx="-8" cy="-3" rx="4" ry="1.8" fill="#9bb7e8" transform="rotate(-20)" />
-          <ellipse cx="8" cy="3" rx="4" ry="1.8" fill="#9bb7e8" transform="rotate(-20)" />
-        </g>
-      ))}
-    </svg>
+      <div className="relative w-full aspect-[3/4] p-2">
+        {/* Scalloped golden Rajasthani jharokha SVG frame */}
+        <svg
+          viewBox="0 0 260 340"
+          className="absolute inset-0 w-full h-full pointer-events-none drop-shadow-[0_14px_28px_rgba(11,34,66,0.22)]"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={`mewarGold-${role}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#F5E0A3" />
+              <stop offset="48%" stopColor="#C8A04C" />
+              <stop offset="100%" stopColor="#8C6720" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M16,326 L16,138 Q16,102 36,84 Q48,60 72,50 Q86,28 108,22 Q122,9 130,6 Q138,9 152,22 Q174,28 188,50 Q212,60 224,84 Q244,102 244,138 L244,326 Z"
+            fill="#FBF6EC"
+            stroke={`url(#mewarGold-${role})`}
+            strokeWidth="5"
+          />
+          <path
+            d="M25,317 L25,140 Q25,108 44,92 Q56,68 78,59 Q92,39 112,33 Q124,21 130,18 Q136,21 148,33 Q168,39 182,59 Q204,68 216,92 Q235,108 235,140 L235,317 Z"
+            fill="none"
+            stroke={accent}
+            strokeWidth="1.2"
+            strokeDasharray="4 3"
+            opacity="0.7"
+          />
+          <circle cx="130" cy="4" r="3.5" fill="#C8A04C" />
+        </svg>
+
+        <div
+          className="relative z-10 w-[80%] h-[84%] mx-auto mt-[14%] overflow-hidden bg-[#DCEBF7]"
+          style={{ borderRadius: '120px 120px 12px 12px' }}
+        >
+          <img
+            src={src}
+            alt={name}
+            className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
+          />
+        </div>
+      </div>
+
+      {/* Ornate Nameplate */}
+      <div
+        className="relative z-20 -mt-5 px-5 py-1.5 rounded-full shadow-lg border"
+        style={{
+          background: 'linear-gradient(135deg, #0B2242 0%, #1D4E89 100%)',
+          borderColor: '#E8C97A',
+        }}
+      >
+        <p className="text-[9px] uppercase tracking-[0.26em] font-semibold" style={{ color: '#E8C97A' }}>
+          {role}
+        </p>
+      </div>
+      <h3
+        className="mt-2.5 text-2xl sm:text-3xl font-semibold italic leading-tight text-center"
+        style={{ color: '#0B2242' }}
+      >
+        {name}
+      </h3>
+      {subtitle && (
+        <p className="mt-1 text-xs text-[#102A4E]/70 text-center max-w-[220px] leading-relaxed">
+          {subtitle}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Subtle edit indicator shown only inside Website Studio (never in published output) */
+function StudioEditChip({ label }: { label: string }) {
+  return (
+    <span className="opacity-0 group-hover/sec:opacity-100 transition-opacity absolute top-3 right-3 z-30 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#0B2242]/88 text-[#FBF6EC] border border-[#C8A04C] shadow-md pointer-events-none">
+      <Pencil className="w-2.5 h-2.5" />
+      {label}
+    </span>
   );
 }
 
@@ -203,9 +198,28 @@ export function UdaipurBlueCityLayout({
 }: LayoutProps) {
   const moments = content.moments && content.moments.length > 0 ? content.moments : DEFAULT_MOMENTS;
   const [activeSlide, setActiveSlide] = useState(0);
+  const [momentsView, setMomentsView] = useState<'carousel' | 'grid'>('carousel');
   const pointerStartX = useRef<number | null>(null);
-
   const [timeLeft, setTimeLeft] = useState({ days: '00', hours: '00', mins: '00', secs: '00' });
+
+  const isStudio = Boolean(onSelectSection);
+
+  // Palette derived from theme with Udaipur Mewar defaults
+  const primary = theme.primaryColor || '#1D4E89';
+  const indigo = '#0B2242';
+  const gold = theme.secondaryColor || '#C8A04C';
+  const ivory = theme.backgroundColor || '#FBF6EC';
+  const marigold = '#D97724';
+  const sky = theme.accentColor || '#DCEBF7';
+
+  const headingFont = { fontFamily: `'${theme.headingFont || 'Cormorant Garamond'}', Georgia, serif` };
+  const blessingFont = { fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', 'Tiro Devanagari Hindi', serif` };
+  const scriptFont = { fontFamily: `'Great Vibes', 'Dancing Script', cursive` };
+  const bodyFont = { fontFamily: `'${theme.bodyFont || 'DM Sans'}', system-ui, sans-serif` };
+
+  const groom = getGroom(project);
+  const bride = getBride(project);
+  const monogram = `${groom.charAt(0).toUpperCase()} & ${bride.charAt(0).toUpperCase()}`;
 
   useEffect(() => {
     const raw = project.wedding_date || '2027-02-14';
@@ -242,11 +256,11 @@ export function UdaipurBlueCityLayout({
             e.stopPropagation();
             onSelectSection(id);
           },
-          className: `cursor-pointer transition-all ${
-            selectedSection === id ? 'ring-2 ring-inset ring-[#d4af37]' : ''
+          className: `group/sec relative cursor-pointer transition-all ${
+            selectedSection === id ? 'ring-2 ring-inset ring-[#C8A04C]' : ''
           }`,
         }
-      : {};
+      : { className: 'relative' };
 
   const primaryEvent = content.events[0] || {
     id: 'ev-main',
@@ -254,7 +268,7 @@ export function UdaipurBlueCityLayout({
     date: project.wedding_date || 'February 14, 2027',
     time: project.wedding_time || '18:30',
     venue: project.venue_name || 'Taj Lake Palace, Udaipur',
-    description: 'Join us under the starlit Udaipur sky as we exchange our sacred vows.',
+    description: 'Join us beneath the starlit Udaipur sky as we exchange sacred vows by Lake Pichola.',
   };
   const extraEvents = content.events.slice(1);
 
@@ -263,338 +277,411 @@ export function UdaipurBlueCityLayout({
   const prevIdx = (activeSlide - 1 + moments.length) % moments.length;
   const nextIdx = (activeSlide + 1) % moments.length;
 
-  const headingFont = { fontFamily: `'${theme.headingFont || 'Cormorant Garamond'}', Georgia, serif` };
-  const blessingFont = { fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', 'Tiro Devanagari Hindi', serif` };
-  const scriptFont = { fontFamily: `'Great Vibes', 'Dancing Script', cursive` };
-  const doubleBorderClass = theme.borderStyle === 'gold-double' ? 'border-y-4 border-double' : '';
+  const formattedDate = (() => {
+    if (!project.wedding_date) return 'Save The Date';
+    const d = new Date(`${project.wedding_date}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return project.wedding_date;
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  })();
 
-  const groom = groomName(project);
-  const bride = brideName(project);
-  const enabledSections = content.sections.filter((s) => s.enabled);
   const sectionMap: Partial<Record<WebsiteSectionId, JSX.Element>> = {};
 
+  /* ── 1. HERO: Royal Courtyard Panorama ───────────────────────────────── */
+  sectionMap.hero = (
+    <section
+      key="hero"
+      data-rv-section="hero"
+      {...sectionClick('hero')}
+      className={`relative min-h-[560px] sm:min-h-[650px] px-4 sm:px-8 pt-12 pb-16 text-center overflow-hidden flex flex-col items-center justify-between ${sectionClick('hero').className}`}
+      style={{
+        background: `linear-gradient(180deg, ${sky} 0%, #B8D5EE 52%, ${indigo} 100%)`,
+      }}
+    >
+      {isStudio && <StudioEditChip label="Edit Hero" />}
+
+      {/* Sunlit Udaipur Blue City watercolor artwork */}
+      <img
+        src={content.heroBgUrl || '/assets/templates/udaipur-courtyard-bg.jpg'}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+      />
+
+      {/* Atmospheric daylight-to-indigo gradient for crisp typography */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(220,235,247,0.78) 0%, rgba(251,246,236,0.34) 44%, rgba(11,34,66,0.68) 100%)',
+        }}
+      />
+
+      <FloatingPetals
+        enabled={content.enableFloatingPetals !== false}
+        variant={content.animations?.ambientParticles || 'gold-sparkles'}
+      />
+
+      {/* Top Royal Blessing & Seal */}
+      <div className="rv-hero-card relative z-10 max-w-2xl mx-auto w-full pt-2">
+        <p
+          data-rv-drag="hero-blessing"
+          className="text-lg sm:text-xl leading-relaxed tracking-wide px-2 break-words"
+          style={{ ...blessingFont, color: indigo, textShadow: '0 1px 8px rgba(251,246,236,0.95)' }}
+        >
+          {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
+        </p>
+
+        <div
+          data-rv-drag="hero-crest"
+          className="w-12 h-12 mx-auto mt-3 rounded-full flex items-center justify-center border-2 shadow-lg"
+          style={{
+            background: `linear-gradient(135deg, ${indigo} 0%, ${primary} 100%)`,
+            borderColor: '#E8C97A',
+            color: '#FBF6EC',
+            ...headingFont,
+          }}
+        >
+          <span className="text-xs font-semibold italic tracking-wide">{monogram}</span>
+        </div>
+
+        <p
+          data-rv-drag="hero-location"
+          className="mt-3 text-[11px] uppercase tracking-[0.28em] font-semibold px-2"
+          style={{ color: indigo, textShadow: '0 1px 6px rgba(251,246,236,0.9)' }}
+        >
+          {content.heroLocationLabel || 'Udaipur · City of Lakes'}
+        </p>
+      </div>
+
+      {/* Center Couple Names inside Translucent Royal Banner */}
+      <div className="rv-hero-card relative z-10 max-w-xl mx-auto w-full mt-auto mb-6 px-5 py-6 rounded-2xl border backdrop-blur-md shadow-2xl"
+        style={{
+          backgroundColor: 'rgba(11, 34, 66, 0.62)',
+          borderColor: 'rgba(232, 201, 122, 0.65)',
+        }}
+      >
+        <p
+          data-rv-drag="hero-announcement"
+          className="text-[11px] uppercase tracking-[0.24em] font-medium mb-2"
+          style={{ color: '#E8C97A' }}
+        >
+          {content.announcement || 'Together with their families'}
+        </p>
+        <h1
+          data-rv-drag="hero-couple-names"
+          className="text-4xl sm:text-5xl md:text-6xl font-semibold italic leading-tight break-words"
+          style={{ ...headingFont, color: '#FBF6EC' }}
+        >
+          {groom} <span style={{ color: '#E8C97A' }}>&amp;</span> {bride}
+        </h1>
+
+        <RoyalLotusDivider dark />
+
+        {/* Date & Venue Ribbon */}
+        <div
+          data-rv-drag="hero-date-ribbon"
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm font-medium mt-2"
+          style={{ color: '#FBF6EC' }}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5" style={{ color: '#E8C97A' }} />
+            {formattedDate}
+          </span>
+          {project.venue_name && (
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5" style={{ color: '#E8C97A' }} />
+              {project.venue_name}
+            </span>
+          )}
+        </div>
+
+        {/* Interactive Quick-Jump Pills */}
+        <div data-rv-drag="hero-nav-pills" className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          {[
+            { label: 'Our Couple', target: 'couple' as WebsiteSectionId },
+            { label: 'Events', target: 'events' as WebsiteSectionId },
+            { label: 'Moments', target: 'moments' as WebsiteSectionId },
+            { label: 'Venue', target: 'venue' as WebsiteSectionId },
+          ].map((pill) => (
+            <button
+              key={pill.target}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                scrollTo(pill.target);
+              }}
+              className="px-3.5 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors hover:bg-[#C8A04C] hover:text-[#0B2242]"
+              style={{
+                borderColor: 'rgba(232,201,122,0.75)',
+                color: '#FBF6EC',
+                backgroundColor: 'rgba(29,78,137,0.45)',
+              }}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Subtle Scroll Cue */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          scrollTo('blessings');
+        }}
+        aria-label="Scroll down"
+        className="relative z-10 inline-flex flex-col items-center gap-0.5 text-[10px] uppercase tracking-[0.24em] text-[#FBF6EC]/85 hover:text-[#E8C97A] transition-colors"
+      >
+        <span>Scroll</span>
+        <ChevronDown className="w-4 h-4 animate-bounce" />
+      </button>
+    </section>
+  );
+
+  /* ── 2. BLESSINGS: Sacred Invocation Scroll ──────────────────────────── */
   sectionMap.blessings = (
     <section
       key="blessings"
       data-rv-section="blessings"
       {...sectionClick('blessings')}
-      className={`px-6 py-14 sm:py-20 text-center rv-reveal ${doubleBorderClass} ${sectionClick('blessings').className || ''}`}
-      style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
+      className={`px-6 py-14 sm:py-20 text-center rv-reveal border-b ${sectionClick('blessings').className}`}
+      style={{ backgroundColor: ivory, borderColor: `${gold}66` }}
     >
-      <div className="max-w-2xl mx-auto">
-        {content.blessingImageUrl ? (
-          <img
-            src={content.blessingImageUrl}
-            alt="Blessings"
-            className="w-24 h-24 rounded-full object-cover mx-auto mb-4 border-4 border-double"
-            style={{ borderColor: '#d4af37' }}
-          />
-        ) : (
-          <div
-            className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl border-2"
-            style={{ ...blessingFont, borderColor: '#d4af37', color: '#286fd1', backgroundColor: '#ffffff' }}
-          >
-            ॐ
-          </div>
-        )}
-        <h2 className="text-2xl sm:text-3xl font-semibold mb-2" style={{ ...blessingFont, color: '#0f1c30' }}>
+      {isStudio && <StudioEditChip label="Edit Blessing" />}
+      <div
+        className="relative max-w-2xl mx-auto px-6 sm:px-10 py-10 rounded-2xl border-2 border-double bg-white/80 shadow-sm"
+        style={{ borderColor: gold }}
+      >
+        <CornerFlourish position="tl" />
+        <CornerFlourish position="tr" />
+        <CornerFlourish position="bl" />
+        <CornerFlourish position="br" />
+
+        <div data-rv-drag="blessing-emblem" className="mb-3">
+          {content.blessingImageUrl ? (
+            <img
+              src={content.blessingImageUrl}
+              alt="Blessings"
+              className="w-20 h-20 rounded-full object-cover mx-auto border-2 shadow-sm"
+              style={{ borderColor: gold }}
+            />
+          ) : (
+            <div
+              className="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-2xl border-2 shadow-inner"
+              style={{ ...blessingFont, borderColor: gold, color: primary, backgroundColor: ivory }}
+            >
+              ॐ
+            </div>
+          )}
+        </div>
+
+        <h2
+          data-rv-drag="blessing-title"
+          className="text-2xl sm:text-3xl font-semibold leading-relaxed"
+          style={{ ...blessingFont, color: indigo }}
+        >
           {content.hindiBlessing || 'श्री गणेशाय नमः'}
         </h2>
-        <FloralVineBorder />
-        <p className="text-sm text-[#0f1c30]/75 mt-3 max-w-md mx-auto">
-          {content.blessingSubtitle || 'With the divine blessings of Lord Ganesha and our elders.'}
+        <RoyalLotusDivider />
+        <p
+          data-rv-drag="blessing-subtitle"
+          className="text-sm sm:text-base text-[#102A4E]/80 max-w-md mx-auto leading-relaxed"
+        >
+          {content.blessingSubtitle || 'With the divine blessings of Lord Ganesha and our beloved elders, we joyfully invite you to celebrate our union.'}
         </p>
       </div>
     </section>
   );
 
-  sectionMap.family = (
+  /* ── 3. COUPLE: Mewar Jharokha Portraits ─────────────────────────────── */
+  sectionMap.couple = (
     <section
-      key="family"
-      data-rv-section="family"
-      {...sectionClick('family')}
-      className={`px-6 py-16 sm:py-20 text-center rv-reveal ${doubleBorderClass} ${sectionClick('family').className || ''}`}
-      style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
+      key="couple"
+      data-rv-section="couple"
+      {...sectionClick('couple')}
+      className={`px-5 sm:px-8 py-16 sm:py-22 text-center rv-reveal border-b ${sectionClick('couple').className}`}
+      style={{
+        background: `linear-gradient(180deg, #F3EADA 0%, ${sky}55 50%, ${ivory} 100%)`,
+        borderColor: `${gold}55`,
+      }}
     >
-      <div className="max-w-xl mx-auto p-8 rounded-2xl border-2 bg-white shadow-sm" style={{ borderColor: '#d4af37' }}>
-        <p className="text-[11px] uppercase tracking-[0.24em] font-semibold mb-1" style={{ color: '#286fd1' }}>
-          With Warmth
+      {isStudio && <StudioEditChip label="Edit Couple" />}
+      <div className="max-w-5xl mx-auto">
+        <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: primary }}>
+          Royal Introduction
         </p>
-        <h2 className="text-3xl font-semibold italic mb-3" style={{ ...headingFont, color: '#0f1c30' }}>
-          Family Invitation
+        <h2
+          data-rv-drag="couple-heading"
+          className="text-3xl sm:text-4xl font-semibold italic mb-2"
+          style={{ ...headingFont, color: indigo }}
+        >
+          Meet The Couple
         </h2>
-        <p className="text-sm text-[#0f1c30]/80 mb-4">
-          {project.invitation_message || content.closingBlessing || 'Your presence and blessings are the greatest gift we could ask for.'}
-        </p>
-        <p className="text-xl font-semibold italic" style={{ ...headingFont, color: '#286fd1' }}>
-          {content.brideFamily} &amp; {content.groomFamily}
-        </p>
-      </div>
-    </section>
-  );
+        <RoyalLotusDivider />
 
-  sectionMap.hero = (
-      <section
-        key="hero"
-        data-rv-section="hero"
-        {...sectionClick('hero')}
-        className={`relative min-h-[520px] sm:min-h-[600px] px-4 sm:px-8 pt-8 pb-12 text-center overflow-hidden flex flex-col justify-center ${sectionClick('hero').className || ''}`}
-        style={{
-          background: 'linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%)',
-        }}
-      >
-        {/* Hand-painted Udaipur Blue City watercolor courtyard background */}
-        <img
-          src={content.heroBgUrl || '/assets/templates/udaipur-courtyard-bg.jpg'}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-        />
-        {/* Soft daylight atmospheric veil for crisp legibility */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(184,206,245,0.34) 0%, rgba(155,183,232,0.16) 52%, rgba(15,28,48,0.28) 100%)',
-          }}
-        />
-        <FloatingPetals
-          enabled={content.enableFloatingPetals !== false}
-          variant={content.animations?.ambientParticles || 'gold-sparkles'}
-        />
-
-        <div className="rv-hero-card relative z-10 max-w-4xl mx-auto w-full">
-          {/* Hindi Blessing Header */}
-          <p data-rv-drag="hero-blessing" className="text-lg sm:text-xl leading-relaxed py-1 px-2 max-w-full break-words mb-1 drop-shadow-[0_1px_2px_rgba(250,246,239,0.9)]" style={{ ...blessingFont, color: '#0f1c30' }}>
-            {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
-          </p>
-          <p data-rv-drag="hero-location" className="text-[11px] uppercase tracking-[0.22em] font-semibold px-2 max-w-full break-words mb-2 text-[#0f1c30]/85 drop-shadow-[0_1px_2px_rgba(250,246,239,0.8)]">
-            {content.heroLocationLabel || 'Udaipur · City of Lakes'}
-          </p>
-
-          {/* Marigold Garland across top of both arches */}
-          <div data-rv-drag="hero-garland">
-            <MarigoldGarlandSvg />
+        <div className={`relative mt-10 grid grid-cols-1 ${isMobilePreview ? 'gap-10' : 'md:grid-cols-2 gap-10 md:gap-14'} items-start`}>
+          {/* Groom Arch */}
+          <div data-rv-drag="couple-groom-card">
+            <PalacePortraitCard
+              name={groom}
+              role="The Groom"
+              subtitle={content.groomFamily}
+              photoUrl={content.groomPhotoUrl}
+              fallbackUrl="/assets/templates/udaipur-groom-portrait.jpg"
+              delayMs={0}
+              accent={primary}
+            />
           </div>
 
-          {/* Dual Jharokha Arches + Centered Lotus Crest */}
-          <div className="relative grid grid-cols-2 gap-3 sm:gap-8 items-end mt-1">
-            {/* Left Arch: Groom (0ms) */}
-            <div data-rv-drag="hero-groom-arch">
-              <JharokhaArchCard
-                name={groom}
-                roleLabel="The Groom"
-                photoUrl={content.groomPhotoUrl || undefined}
-                delayMs={0}
-                isGroom
-              />
-            </div>
-
-            {/* Centered Circular Golden Lotus Crest Medallion */}
+          {/* Floating Center Heart Crest on Desktop */}
+          {!isMobilePreview && (
             <div
-              data-rv-drag="hero-crest"
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-xl border-2"
+              data-rv-drag="couple-crest"
+              className="hidden md:flex absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 z-30 w-14 h-14 rounded-full items-center justify-center border-2 shadow-xl"
               style={{
-                background: 'radial-gradient(circle at 30% 30%, #f7e49c, #d4af37 65%, #9c7a1c 100%)',
-                borderColor: '#faf6ef',
+                background: `linear-gradient(135deg, ${gold} 0%, #E8C97A 100%)`,
+                borderColor: indigo,
+                color: indigo,
               }}
               aria-hidden="true"
             >
-              <svg viewBox="0 0 48 48" className="w-7 h-7 sm:w-9 sm:h-9">
-                <path
-                  d="M24,8 C28,16 32,22 24,34 C16,22 20,16 24,8 Z"
-                  fill="#0f1c30"
-                />
-                <path
-                  d="M24,34 C14,28 10,20 12,13 C18,17 22,24 24,34 Z"
-                  fill="#286fd1"
-                />
-                <path
-                  d="M24,34 C34,28 38,20 36,13 C30,17 26,24 24,34 Z"
-                  fill="#286fd1"
-                />
-                <circle cx="24" cy="37" r="2.2" fill="#f58220" />
-              </svg>
+              <Heart className="w-6 h-6 fill-current" />
             </div>
+          )}
 
-            {/* Right Arch: Bride (~600ms staggered reveal) */}
-            <div data-rv-drag="hero-bride-arch">
-              <JharokhaArchCard
-                name={bride}
-                roleLabel="The Bride"
-                photoUrl={content.bridePhotoUrl || undefined}
-                delayMs={600}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-  );
-
-  sectionMap.couple = (
-      <section
-        key="couple"
-        data-rv-section="couple"
-        {...sectionClick('couple')}
-        className={`relative px-6 py-12 sm:py-16 text-center rv-reveal ${doubleBorderClass} ${sectionClick('couple').className || ''}`}
-        style={{ backgroundColor: '#F8F3E8', borderColor: '#C8A45D' }}
-      >
-        <div className="max-w-2xl mx-auto">
-          <FloralVineBorder />
-
-          <p data-rv-drag="couple-announcement" className="text-xs uppercase tracking-[0.2em] leading-relaxed font-semibold mt-4 mb-2 px-2 break-words" style={{ color: '#173F73' }}>
-            {content.announcement || 'Together with their families'}
-          </p>
-          <h1
-            data-rv-drag="couple-names"
-            className="text-4xl sm:text-5xl font-semibold italic leading-tight mb-3 px-2 break-words"
-            style={{ ...headingFont, color: '#102747' }}
-          >
-            {groom} <span style={{ color: '#C8A45D' }}>&amp;</span> {bride}
-          </h1>
-          <p data-rv-drag="couple-subtitle" className="text-sm text-[#102747]/80 mb-6 max-w-md mx-auto leading-relaxed px-2 break-words">
-            {content.blessingSubtitle || 'Request the honour of your presence as we begin our forever in the City of Lakes.'}
-          </p>
-
-          {/* 2x2 Action Pill Grid */}
-          <div data-rv-drag="couple-pills" className="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                scrollTo('events');
-              }}
-              className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-md transition-transform hover:scale-[1.02]"
-              style={{ backgroundColor: '#286fd1' }}
-            >
-              View Events
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (content.mapUrl) {
-                  window.open(content.mapUrl, '_blank', 'noopener,noreferrer');
-                } else {
-                  scrollTo('venue');
-                }
-              }}
-              className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold border-2 transition-colors hover:bg-[#286fd1]/10"
-              style={{ borderColor: '#286fd1', color: '#286fd1', backgroundColor: '#ffffff' }}
-            >
-              Venue Map
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                scrollTo('moments');
-              }}
-              className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold border-2 transition-colors hover:bg-[#286fd1]/10"
-              style={{ borderColor: '#286fd1', color: '#286fd1', backgroundColor: '#ffffff' }}
-            >
-              Our Story
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                scrollTo('footer');
-              }}
-              className="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-md transition-transform hover:scale-[1.02]"
-              style={{ backgroundColor: '#173F73' }}
-            >
-              Blessings
-            </button>
-          </div>
-
-          <FloralVineBorder flip />
-        </div>
-      </section>
-  );
-
-  sectionMap.events = (
-      <section
-        key="events"
-        data-rv-section="events"
-        {...sectionClick('events')}
-        className={`w-full border-y rv-reveal ${sectionClick('events').className || ''}`}
-        style={{ borderColor: '#d4af37', backgroundColor: '#faf6ef' }}
-      >
-        <div className={`grid grid-cols-1 ${isMobilePreview ? '' : 'md:grid-cols-12'}`}>
-          {/* ~3/5 Left: Palace/Mandap Artwork or Featured Event Photo */}
-          <div data-rv-drag="events-artwork" className={`${isMobilePreview ? '' : 'md:col-span-7'} relative overflow-hidden min-h-[300px] sm:min-h-[420px]`}>
-            <img
-              src={primaryEvent.imageUrl || '/assets/templates/udaipur-mandap-bg.jpg'}
-              alt={primaryEvent.name}
-              className="w-full h-full min-h-[340px] sm:min-h-[500px] object-cover"
+          {/* Bride Arch */}
+          <div data-rv-drag="couple-bride-card">
+            <PalacePortraitCard
+              name={bride}
+              role="The Bride"
+              subtitle={content.brideFamily}
+              photoUrl={content.bridePhotoUrl}
+              fallbackUrl="/assets/templates/udaipur-bride-portrait.jpg"
+              delayMs={450}
+              accent={marigold}
             />
-            {!primaryEvent.imageUrl && (
-              <div className="absolute bottom-4 left-4 z-20 px-3.5 py-1.5 rounded-full bg-[#0f1c30]/80 border border-[#d4af37]/70 text-[11px] text-[#faf6ef] tracking-wider uppercase shadow-md">
-                {primaryEvent.venue}
-              </div>
-            )}
           </div>
+        </div>
+      </div>
+    </section>
+  );
 
-          {/* ~2/5 Right: Cream Info Panel - wider for better readability */}
+  /* ── 4. EVENTS: Mandap Feature Split + Royal Itinerary Timeline ──────── */
+  sectionMap.events = (
+    <section
+      key="events"
+      data-rv-section="events"
+      {...sectionClick('events')}
+      className={`w-full border-b rv-reveal ${sectionClick('events').className}`}
+      style={{ backgroundColor: ivory, borderColor: `${gold}66` }}
+    >
+      {isStudio && <StudioEditChip label="Edit Events" />}
+
+      {/* Featured Ceremony Split */}
+      <div className={`grid grid-cols-1 ${isMobilePreview ? '' : 'md:grid-cols-12'}`}>
+        <div
+          data-rv-drag="events-artwork"
+          className={`${isMobilePreview ? '' : 'md:col-span-7'} relative overflow-hidden min-h-[300px] sm:min-h-[440px]`}
+        >
+          <img
+            src={primaryEvent.imageUrl || '/assets/templates/udaipur-mandap-bg.jpg'}
+            alt={primaryEvent.name}
+            className="w-full h-full min-h-[320px] sm:min-h-[480px] object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B2242]/55 via-transparent to-transparent pointer-events-none" />
           <div
-            data-rv-drag="events-info"
-            className={`rv-event-panel rv-event-card relative ${isMobilePreview ? '' : 'md:col-span-5'} p-7 sm:p-10 flex flex-col justify-center text-left rv-reveal min-w-[280px]`}
-            style={{ backgroundColor: '#faf6ef' }}
+            className="absolute bottom-4 left-4 z-10 px-4 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-wider shadow-lg backdrop-blur-sm"
+            style={{ backgroundColor: 'rgba(11,34,66,0.82)', borderColor: '#E8C97A', color: '#FBF6EC' }}
           >
-            <span
-              className="text-[11px] uppercase tracking-[0.22em] font-semibold mb-2"
-              style={{ color: '#286fd1' }}
-            >
-              Wedding Ceremony
-            </span>
-            <h2
-              className="text-3xl font-semibold italic mb-4"
-              style={{ ...headingFont, color: '#0f1c30' }}
-            >
-              {primaryEvent.name}
-            </h2>
-            <div className="space-y-2.5 text-sm text-[#0f1c30]/85 mb-5">
-              <p className="flex items-center gap-2.5">
-                <Calendar className="w-4 h-4 shrink-0" style={{ color: '#d4af37' }} />
-                <span>{primaryEvent.date}</span>
-              </p>
-              <p className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 shrink-0" style={{ color: '#d4af37' }} />
-                <span>{primaryEvent.time}</span>
-              </p>
-              <p className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 shrink-0" style={{ color: '#d4af37' }} />
-                <span>{primaryEvent.venue}</span>
-              </p>
-            </div>
-            {primaryEvent.description && (
-              <p className="text-xs sm:text-sm italic text-[#0f1c30]/70 border-t pt-4" style={{ borderColor: '#d4af37' }}>
-                {primaryEvent.description}
-              </p>
-            )}
+            {primaryEvent.venue}
           </div>
         </div>
 
-        {/* Additional Events Strip if >1 event */}
-        {extraEvents.length > 0 && (
-          <div className="px-6 py-8 bg-white/70 border-t" style={{ borderColor: 'rgba(212,175,55,0.35)' }}>
-            <div className={`max-w-5xl mx-auto grid grid-cols-1 ${isMobilePreview ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-4`}>
-              {extraEvents.map((ev) => (
+        <div
+          data-rv-drag="events-primary-info"
+          className={`${isMobilePreview ? '' : 'md:col-span-5'} relative p-7 sm:p-10 flex flex-col justify-center text-left`}
+          style={{ backgroundColor: ivory }}
+        >
+          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.24em] font-semibold mb-2" style={{ color: primary }}>
+            <Sparkles className="w-3.5 h-3.5" style={{ color: marigold }} />
+            Main Ceremony
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-semibold italic mb-4" style={{ ...headingFont, color: indigo }}>
+            {primaryEvent.name}
+          </h2>
+          <div className="space-y-3 text-sm text-[#102A4E]/85 mb-5">
+            <p className="flex items-center gap-2.5">
+              <Calendar className="w-4 h-4 shrink-0" style={{ color: gold }} />
+              <span>{primaryEvent.date}</span>
+            </p>
+            <p className="flex items-center gap-2.5">
+              <Clock className="w-4 h-4 shrink-0" style={{ color: gold }} />
+              <span>{primaryEvent.time}</span>
+            </p>
+            <p className="flex items-center gap-2.5">
+              <MapPin className="w-4 h-4 shrink-0" style={{ color: gold }} />
+              <span>{primaryEvent.venue}</span>
+            </p>
+          </div>
+          {primaryEvent.description && (
+            <p className="text-xs sm:text-sm italic text-[#102A4E]/75 border-t pt-4 leading-relaxed" style={{ borderColor: `${gold}66` }}>
+              {primaryEvent.description}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Royal Celebration Timeline (Additional Events) */}
+      {extraEvents.length > 0 && (
+        <div
+          className="px-5 sm:px-8 py-12 sm:py-16 border-t"
+          style={{ backgroundColor: '#F4EDE0', borderColor: `${gold}44` }}
+        >
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-8">
+              <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: primary }}>
+                Celebration Itinerary
+              </p>
+              <h3 className="text-2xl sm:text-3xl font-semibold italic" style={{ ...headingFont, color: indigo }}>
+                Wedding Festivities
+              </h3>
+              <RoyalLotusDivider />
+            </div>
+
+            <div className={`grid grid-cols-1 ${isMobilePreview ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-5`}>
+              {extraEvents.map((ev, idx) => (
                 <div
                   key={ev.id}
-                  className="rv-event-card relative overflow-hidden p-5 rounded-xl border text-left shadow-sm min-w-0"
-                  style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
+                  data-rv-drag={`event-card-${ev.id}`}
+                  className="rv-event-card relative p-5 rounded-2xl border bg-white/95 shadow-sm text-left flex flex-col justify-between transition-transform hover:-translate-y-0.5"
+                  style={{ borderColor: `${gold}88` }}
                 >
-                  <h3 className="text-xl font-semibold italic mb-1 truncate" style={{ ...headingFont, color: '#0f1c30' }}>
-                    {ev.name}
-                  </h3>
-                  <p className="text-xs font-semibold mb-1" style={{ color: '#286fd1' }}>
-                    {ev.date} · {ev.time}
-                  </p>
-                  <p className="text-xs text-[#0f1c30]/75 truncate">{ev.venue}</p>
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border"
+                        style={{ backgroundColor: indigo, color: '#E8C97A', borderColor: gold }}
+                      >
+                        {idx + 2}
+                      </span>
+                      <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style={{ backgroundColor: `${sky}88`, color: indigo }}>
+                        {ev.time}
+                      </span>
+                    </div>
+                    <h4 className="text-xl font-semibold italic mb-1" style={{ ...headingFont, color: indigo }}>
+                      {ev.name}
+                    </h4>
+                    <p className="text-xs font-semibold mb-1" style={{ color: primary }}>
+                      {ev.date}
+                    </p>
+                    <p className="text-xs text-[#102A4E]/75 flex items-center gap-1.5">
+                      <MapPin className="w-3 h-3 shrink-0" style={{ color: marigold }} />
+                      <span className="truncate">{ev.venue}</span>
+                    </p>
+                  </div>
                   {ev.description && (
-                    <p className="mt-2 text-xs text-[#0f1c30]/70 line-clamp-2" style={{ ...headingFont }}>
+                    <p className="mt-3 pt-2.5 border-t text-xs italic text-[#102A4E]/70 line-clamp-2" style={{ borderColor: `${gold}44` }}>
                       {ev.description}
                     </p>
                   )}
@@ -602,226 +689,323 @@ export function UdaipurBlueCityLayout({
               ))}
             </div>
           </div>
-        )}
-      </section>
+        </div>
+      )}
+    </section>
   );
 
+  /* ── 5. MOMENTS: Midnight Indigo Polaroid Carousel + Grid Toggle ─────── */
   sectionMap.moments = (
-      <section
-        key="moments"
-        data-rv-section="moments"
-        {...sectionClick('moments')}
-        className={`relative px-4 sm:px-8 py-14 sm:py-20 text-center rv-reveal ${sectionClick('moments').className || ''}`}
-        style={{ backgroundColor: '#0f1c30', color: '#faf6ef', overflowX: 'clip' }}
-      >
-        <div className="max-w-5xl mx-auto">
-          <p data-rv-drag="moments-subtitle" className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#FAF5EC' }}>
-            {content.momentsSubtitle || 'Captured Forever'}
-          </p>
-          <h2 data-rv-drag="moments-title" className="text-3xl sm:text-4xl font-semibold italic mb-10" style={{ ...headingFont, color: '#faf6ef' }}>
-            {content.momentsTitle || 'Our Moments'}
-          </h2>
+    <section
+      key="moments"
+      data-rv-section="moments"
+      {...sectionClick('moments')}
+      className={`relative px-4 sm:px-8 py-16 sm:py-22 text-center rv-reveal ${sectionClick('moments').className}`}
+      style={{
+        background: `radial-gradient(circle at 50% 25%, #193D6B 0%, ${indigo} 72%)`,
+        color: ivory,
+        overflowX: 'clip',
+      }}
+    >
+      {isStudio && <StudioEditChip label="Edit Moments" />}
+      <div className="max-w-5xl mx-auto">
+        <p data-rv-drag="moments-subtitle" className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: '#E8C97A' }}>
+          {content.momentsSubtitle || 'Captured Forever'}
+        </p>
+        <h2 data-rv-drag="moments-title" className="text-3xl sm:text-4xl font-semibold italic mb-3" style={{ ...headingFont, color: ivory }}>
+          {content.momentsTitle || 'Our Moments'}
+        </h2>
+        <RoyalLotusDivider dark />
 
-          {/* Polaroid Stage with peeking left/right cards */}
-          <div
-            className="relative flex items-center justify-center min-h-[340px] sm:min-h-[390px] select-none touch-pan-y"
-            onPointerDown={(e) => {
-              pointerStartX.current = e.clientX;
+        {/* View Toggle (Carousel vs Grid) */}
+        <div className="mt-4 mb-8 inline-flex items-center gap-1 p-1 rounded-full border border-[#E8C97A]/40 bg-white/5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMomentsView('carousel');
             }}
-            onPointerUp={(e) => {
-              if (pointerStartX.current === null) return;
-              const dx = e.clientX - pointerStartX.current;
-              pointerStartX.current = null;
-              if (dx > 40) prevSlide();
-              else if (dx < -40) nextSlide();
-            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+              momentsView === 'carousel' ? 'bg-[#C8A04C] text-[#0B2242]' : 'text-[#FBF6EC]/80 hover:text-white'
+            }`}
           >
-            {/* Peeking Left Polaroid */}
-            {moments.length > 1 && (
+            <Layers className="w-3 h-3" />
+            Carousel
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMomentsView('grid');
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+              momentsView === 'grid' ? 'bg-[#C8A04C] text-[#0B2242]' : 'text-[#FBF6EC]/80 hover:text-white'
+            }`}
+          >
+            <Grid className="w-3 h-3" />
+            Grid
+          </button>
+        </div>
+
+        {momentsView === 'carousel' ? (
+          <>
+            <div
+              className="relative flex items-center justify-center min-h-[340px] sm:min-h-[390px] select-none touch-pan-y"
+              onPointerDown={(e) => {
+                pointerStartX.current = e.clientX;
+              }}
+              onPointerUp={(e) => {
+                if (pointerStartX.current === null) return;
+                const dx = e.clientX - pointerStartX.current;
+                pointerStartX.current = null;
+                if (dx > 40) prevSlide();
+                else if (dx < -40) nextSlide();
+              }}
+            >
+              {moments.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    prevSlide();
+                  }}
+                  aria-label="Previous moment"
+                  className="hidden sm:block absolute left-2 md:left-8 w-44 md:w-52 bg-white p-2.5 pb-9 rounded-sm shadow-xl opacity-45 scale-90 -rotate-6 transition-all hover:opacity-75"
+                >
+                  <img src={moments[prevIdx].imageUrl} alt={moments[prevIdx].caption} className="w-full h-44 object-cover" />
+                </button>
+              )}
+
+              <div className="relative z-20 w-64 sm:w-72 bg-white p-3.5 pb-6 rounded-sm shadow-[0_24px_48px_rgba(0,0,0,0.45)] transition-all duration-500">
+                <div className="w-full aspect-[4/4.2] overflow-hidden bg-[#DCEBF7]">
+                  <img src={moments[activeSlide].imageUrl} alt={moments[activeSlide].caption} className="w-full h-full object-cover" />
+                </div>
+                <p className="mt-4 text-2xl sm:text-3xl leading-none" style={{ ...scriptFont, color: indigo }}>
+                  {moments[activeSlide].caption}
+                </p>
+              </div>
+
+              {moments.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    nextSlide();
+                  }}
+                  aria-label="Next moment"
+                  className="hidden sm:block absolute right-2 md:right-8 w-44 md:w-52 bg-white p-2.5 pb-9 rounded-sm shadow-xl opacity-45 scale-90 rotate-6 transition-all hover:opacity-75"
+                >
+                  <img src={moments[nextIdx].imageUrl} alt={moments[nextIdx].caption} className="w-full h-44 object-cover" />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   prevSlide();
                 }}
-                aria-label="Previous moment"
-                className="hidden sm:block absolute left-2 md:left-8 w-44 md:w-52 bg-white p-2.5 pb-9 rounded-sm shadow-xl opacity-45 scale-90 -rotate-6 transition-all hover:opacity-70"
+                aria-label="Previous slide"
+                className="absolute left-2 sm:left-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#FBF6EC]/15 hover:bg-[#FBF6EC]/25 text-[#FBF6EC] border border-[#E8C97A]/50 backdrop-blur-sm touch-manipulation"
               >
-                <img
-                  src={moments[prevIdx].imageUrl}
-                  alt={moments[prevIdx].caption}
-                  className="w-full h-44 object-cover"
-                />
+                <ChevronLeft className="w-4 h-4" />
               </button>
-            )}
-
-            {/* Active Center Polaroid */}
-            <div className="relative z-20 w-64 sm:w-72 bg-white p-3.5 pb-6 rounded-sm shadow-[0_24px_48px_rgba(0,0,0,0.45)] transition-all duration-500">
-              <div className="w-full aspect-[4/4.2] overflow-hidden bg-[#e8effa]">
-                <img
-                  src={moments[activeSlide].imageUrl}
-                  alt={moments[activeSlide].caption}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <p
-                className="mt-4 text-2xl sm:text-3xl leading-none"
-                style={{ ...scriptFont, color: '#0f1c30' }}
-              >
-                {moments[activeSlide].caption}
-              </p>
-            </div>
-
-            {/* Peeking Right Polaroid */}
-            {moments.length > 1 && (
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   nextSlide();
                 }}
-                aria-label="Next moment"
-                className="hidden sm:block absolute right-2 md:right-8 w-44 md:w-52 bg-white p-2.5 pb-9 rounded-sm shadow-xl opacity-45 scale-90 rotate-6 transition-all hover:opacity-70"
+                aria-label="Next slide"
+                className="absolute right-2 sm:right-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#FBF6EC]/15 hover:bg-[#FBF6EC]/25 text-[#FBF6EC] border border-[#E8C97A]/50 backdrop-blur-sm touch-manipulation"
               >
-                <img
-                  src={moments[nextIdx].imageUrl}
-                  alt={moments[nextIdx].caption}
-                  className="w-full h-44 object-cover"
-                />
+                <ChevronRight className="w-4 h-4" />
               </button>
-            )}
-
-            {/* Prev / Next Controls */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                prevSlide();
-              }}
-              aria-label="Previous slide"
-              className="absolute left-2 sm:left-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#faf6ef]/15 hover:bg-[#faf6ef]/25 text-[#faf6ef] border border-[#d4af37]/50 backdrop-blur-sm touch-manipulation"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                nextSlide();
-              }}
-              aria-label="Next slide"
-              className="absolute right-2 sm:right-3 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#faf6ef]/15 hover:bg-[#faf6ef]/25 text-[#faf6ef] border border-[#d4af37]/50 backdrop-blur-sm touch-manipulation"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Slide Counter (e.g. 1/4 to 4/4) */}
-          <p className="mt-6 text-xs tracking-[0.22em] font-semibold" style={{ color: '#d4af37' }}>
-            {activeSlide + 1}/{moments.length}
-          </p>
-        </div>
-      </section>
-  );
-
-  sectionMap.venue = (
-      <section
-        key="venue"
-        data-rv-section="venue"
-        {...sectionClick('venue')}
-        className={`px-6 py-16 sm:py-24 text-center rv-reveal ${doubleBorderClass} ${sectionClick('venue').className || ''}`}
-        style={{ backgroundColor: '#faf6ef', borderColor: '#d4af37' }}
-      >
-        <div className="max-w-2xl mx-auto">
-          <p className="text-[11px] uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: '#286fd1' }}>
-            Venue &amp; Countdown
-          </p>
-          <h2 data-rv-drag="venue-title" className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: '#102747' }}>
-            {project.venue_name || 'Royal Palace Venue'}
-          </h2>
-          <p data-rv-drag="venue-address" className="text-xs sm:text-sm text-[#102747]/75 mb-5">
-            {project.venue_address || 'Udaipur, Rajasthan'}
-          </p>
-          {content.mapUrl && (
-            <div className="mb-6">
-              <a
-                href={content.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-md border transition-transform hover:scale-[1.02]"
-                style={{ backgroundColor: '#173F73', borderColor: '#C8A45D' }}
-              >
-                <MapPin className="w-4 h-4" style={{ color: '#E8D7B7' }} />
-                Get Directions
-              </a>
             </div>
-          )}
 
-          <div className="grid grid-cols-4 gap-2.5 max-w-sm mx-auto mb-6">
-            {[
-              { v: timeLeft.days, l: 'Days' },
-              { v: timeLeft.hours, l: 'Hours' },
-              { v: timeLeft.mins, l: 'Mins' },
-              { v: timeLeft.secs, l: 'Secs' },
-            ].map((item) => (
+            <div className="mt-6 flex items-center justify-center gap-2">
+              {moments.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveSlide(i);
+                  }}
+                  aria-label={`Go to slide ${i + 1}`}
+                  className={`h-2 rounded-full transition-all ${i === activeSlide ? 'w-6 bg-[#E8C97A]' : 'w-2 bg-white/30'}`}
+                />
+              ))}
+            </div>
+            <p className="mt-3 text-xs tracking-[0.24em] font-semibold" style={{ color: '#E8C97A' }}>
+              {activeSlide + 1} / {moments.length}
+            </p>
+          </>
+        ) : (
+          <div className={`grid grid-cols-2 ${isMobilePreview ? '' : 'md:grid-cols-4'} gap-4 max-w-4xl mx-auto`}>
+            {moments.map((m, i) => (
               <div
-                key={item.l}
-                className="py-3 rounded-xl border"
-                style={{ backgroundColor: '#ffffff', borderColor: '#d4af37' }}
+                key={i}
+                className="bg-white p-2 pb-4 rounded-sm shadow-xl transition-transform hover:-translate-y-1"
               >
-                <span key={item.v} className="rv-cd-flip block text-2xl font-semibold italic" style={{ ...headingFont, color: '#286fd1' }}>
-                  {item.v}
-                </span>
-                <span className="text-[10px] uppercase tracking-widest text-[#0f1c30]/65">{item.l}</span>
+                <div className="aspect-square overflow-hidden bg-[#DCEBF7]">
+                  <img src={m.imageUrl} alt={m.caption} className="w-full h-full object-cover" />
+                </div>
+                <p className="mt-2.5 text-lg leading-none truncate" style={{ ...scriptFont, color: indigo }}>
+                  {m.caption}
+                </p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        )}
+      </div>
+    </section>
   );
 
-  sectionMap.footer = (
-      <footer
-        key="footer"
-        id="udaipur-rsvp"
-        data-rv-section="footer"
-        {...sectionClick('footer')}
-        className={`px-6 pt-16 pb-[calc(88px+env(safe-area-inset-bottom))] text-center rv-reveal ${sectionClick('footer').className || ''}`}
-        style={{ backgroundColor: '#102747', color: '#F8F3E8' }}
+  /* ── 6. VENUE & LIVE COUNTDOWN ───────────────────────────────────────── */
+  sectionMap.venue = (
+    <section
+      key="venue"
+      data-rv-section="venue"
+      {...sectionClick('venue')}
+      className={`px-5 sm:px-8 py-16 sm:py-22 text-center rv-reveal border-b ${sectionClick('venue').className}`}
+      style={{ backgroundColor: ivory, borderColor: `${gold}66` }}
+    >
+      {isStudio && <StudioEditChip label="Edit Venue" />}
+      <div
+        className="relative max-w-2xl mx-auto px-6 sm:px-10 py-10 rounded-2xl border-2 border-double bg-white/90 shadow-md"
+        style={{ borderColor: gold }}
       >
-        <div className="max-w-lg mx-auto">
-          <div
-            className="w-16 h-16 mx-auto mb-4 rounded-full border-2 flex items-center justify-center text-lg font-semibold italic shadow-lg"
-            style={{ borderColor: '#C8A45D', backgroundColor: '#173F73', color: '#E8D7B7', ...headingFont }}
-          >
-            {(groom[0] || 'G')} &amp; {(bride[0] || 'B')}
-          </div>
-          <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: '#A9C6D8' }}>
-            With Love &amp; Gratitude
-          </p>
-          <h2 data-rv-drag="rsvp-heading" className="text-3xl sm:text-4xl font-semibold italic mb-3" style={{ ...headingFont, color: '#C8A45D' }}>
-            {groom} &amp; {bride}
-          </h2>
-          <p data-rv-drag="rsvp-thankyou" className="text-sm text-[#F8F3E8]/90 leading-relaxed mb-4">
-            {content.thankYouMessage || 'Your presence and blessings mean the world to us.'}
-          </p>
-          {content.closingBlessing && (
-            <p className="text-xs italic text-[#E8D7B7]/85 mb-6">
-              {content.closingBlessing}
-            </p>
-          )}
-          <div className="pt-5 border-t border-[#C8A45D]/30">
-            <p className="text-xs text-[#E8D7B7]">
-              {content.brideFamily} &amp; {content.groomFamily}
-            </p>
-          </div>
+        <CornerFlourish position="tl" />
+        <CornerFlourish position="tr" />
+        <CornerFlourish position="bl" />
+        <CornerFlourish position="br" />
+
+        <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: primary }}>
+          Venue &amp; Countdown
+        </p>
+        <h2 data-rv-drag="venue-title" className="text-3xl sm:text-4xl font-semibold italic mb-2" style={{ ...headingFont, color: indigo }}>
+          {project.venue_name || 'Taj Lake Palace, Udaipur'}
+        </h2>
+        <p data-rv-drag="venue-address" className="text-xs sm:text-sm text-[#102A4E]/75 mb-5">
+          {project.venue_address || 'Lake Pichola, Udaipur, Rajasthan'}
+        </p>
+
+        <RoyalLotusDivider />
+
+        <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto mb-6">
+          {[
+            { v: timeLeft.days, l: 'Days' },
+            { v: timeLeft.hours, l: 'Hours' },
+            { v: timeLeft.mins, l: 'Mins' },
+            { v: timeLeft.secs, l: 'Secs' },
+          ].map((item) => (
+            <div
+              key={item.l}
+              className="py-3 sm:py-4 rounded-xl border shadow-sm"
+              style={{ backgroundColor: ivory, borderColor: `${gold}99` }}
+            >
+              <span key={item.v} className="rv-cd-flip block text-2xl sm:text-3xl font-semibold italic" style={{ ...headingFont, color: primary }}>
+                {item.v}
+              </span>
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-widest text-[#102A4E]/65">{item.l}</span>
+            </div>
+          ))}
         </div>
-      </footer>
+
+        {content.mapUrl && (
+          <a
+            href={content.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white shadow-md border transition-transform hover:scale-[1.03]"
+            style={{ backgroundColor: primary, borderColor: gold }}
+          >
+            <MapPin className="w-4 h-4" style={{ color: '#E8C97A' }} />
+            Get Directions
+          </a>
+        )}
+      </div>
+    </section>
   );
+
+  /* ── 7. FAMILY INVITATION ────────────────────────────────────────────── */
+  sectionMap.family = (
+    <section
+      key="family"
+      data-rv-section="family"
+      {...sectionClick('family')}
+      className={`px-6 py-16 sm:py-20 text-center rv-reveal border-b ${sectionClick('family').className}`}
+      style={{ backgroundColor: '#F3EADA', borderColor: `${gold}55` }}
+    >
+      {isStudio && <StudioEditChip label="Edit Family" />}
+      <div className="max-w-xl mx-auto p-8 rounded-2xl border bg-white/90 shadow-sm" style={{ borderColor: gold }}>
+        <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-1" style={{ color: primary }}>
+          With Warmth &amp; Blessings
+        </p>
+        <h2 data-rv-drag="family-title" className="text-3xl font-semibold italic mb-2" style={{ ...headingFont, color: indigo }}>
+          Family Invitation
+        </h2>
+        <RoyalLotusDivider />
+        <p data-rv-drag="family-message" className="text-sm text-[#102A4E]/80 mt-3 mb-4 leading-relaxed">
+          {project.invitation_message || content.closingBlessing || 'Your presence and blessings are the greatest gift we could ask for.'}
+        </p>
+        <p data-rv-drag="family-names" className="text-xl font-semibold italic" style={{ ...headingFont, color: primary }}>
+          {content.brideFamily} &amp; {content.groomFamily}
+        </p>
+      </div>
+    </section>
+  );
+
+  /* ── 8. GRAND CLOSING FOOTER ─────────────────────────────────────────── */
+  sectionMap.footer = (
+    <footer
+      key="footer"
+      id="udaipur-closing"
+      data-rv-section="footer"
+      {...sectionClick('footer')}
+      className={`px-6 pt-16 pb-[calc(92px+env(safe-area-inset-bottom))] text-center rv-reveal ${sectionClick('footer').className}`}
+      style={{ backgroundColor: indigo, color: ivory }}
+    >
+      {isStudio && <StudioEditChip label="Edit Closing" />}
+      <div className="max-w-lg mx-auto">
+        <div
+          data-rv-drag="footer-monogram"
+          className="w-16 h-16 mx-auto mb-4 rounded-full border-2 flex items-center justify-center text-lg font-semibold italic shadow-lg"
+          style={{ borderColor: '#E8C97A', backgroundColor: primary, color: '#FBF6EC', ...headingFont }}
+        >
+          {monogram}
+        </div>
+        <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: '#A9CBE3' }}>
+          With Love &amp; Gratitude
+        </p>
+        <h2 data-rv-drag="footer-names" className="text-3xl sm:text-4xl font-semibold italic mb-3" style={{ ...headingFont, color: '#E8C97A' }}>
+          {groom} &amp; {bride}
+        </h2>
+        <RoyalLotusDivider dark />
+        <p data-rv-drag="footer-thankyou" className="mt-3 text-sm text-[#FBF6EC]/90 leading-relaxed mb-4">
+          {content.thankYouMessage || 'Your presence and blessings mean the world to us.'}
+        </p>
+        {content.closingBlessing && (
+          <p className="text-xs italic text-[#E8C97A]/85 mb-6">{content.closingBlessing}</p>
+        )}
+        <div className="pt-5 border-t border-[#E8C97A]/25">
+          <p className="text-xs text-[#E8C97A]/90">
+            {content.brideFamily} &amp; {content.groomFamily}
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+
+  const enabledSections = content.sections.filter((s) => s.enabled);
 
   return (
-    <div className="w-full" style={{ backgroundColor: '#F8F3E8', color: '#102747', overflowX: 'hidden' }}>
+    <div
+      className="w-full"
+      style={{ ...bodyFont, backgroundColor: ivory, color: indigo, overflowX: 'clip' }}
+    >
       {enabledSections.map((sec) => {
         if (sectionMap[sec.id]) return sectionMap[sec.id];
         if (String(sec.id).startsWith('custom-')) {
