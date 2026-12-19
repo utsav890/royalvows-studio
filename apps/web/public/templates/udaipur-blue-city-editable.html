@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Udaipur Blue City — Editable Wedding Template</title>
+  <title>Udaipur Blue City — Extended Editable Wedding Template</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
@@ -16,11 +16,10 @@
       --ink: #1b3b66;
       --ink-soft: #3a5a85;
       --gold: #d4a359;
-      --gold-soft: rgba(212, 163, 89, 0.32);
+      --gold-soft: rgba(212, 163, 89, 0.35);
+      --navy: #102747;
       --hero-bg: url('/assets/templates/udaipur-courtyard-bg.jpg');
-      --story-bg: url('/assets/templates/udaipur-courtyard-bg.jpg');
-      --haldi-bg: url('/assets/templates/udaipur-mandap-bg.jpg');
-      --rsvp-bg: url('/assets/templates/udaipur-mandap-bg.jpg');
+      --mandap-bg: url('/assets/templates/udaipur-mandap-bg.jpg');
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,7 +29,7 @@
       background: var(--ivory);
       color: var(--ink);
       overflow-x: clip;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     /* Floating Mini Studio Bar */
@@ -42,15 +41,15 @@
       z-index: 1000;
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
+      gap: 6px;
+      padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(27, 59, 102, 0.92);
+      background: rgba(16, 39, 71, 0.94);
       backdrop-filter: blur(8px);
       color: #fff;
-      font-size: 13px;
-      box-shadow: 0 10px 28px rgba(27, 59, 102, 0.28);
-      max-width: calc(100vw - 24px);
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(16, 39, 71, 0.32);
+      max-width: calc(100vw - 20px);
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -58,10 +57,10 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: transparent;
       color: #fff;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
       transition: background 0.2s, color 0.2s;
     }
@@ -69,15 +68,15 @@
     .studio-bar button:hover {
       background: var(--gold);
       border-color: var(--gold);
-      color: #162844;
+      color: #102747;
     }
 
     /* Sections */
     .band {
       position: relative;
       width: 100%;
-      min-height: 100svh;
-      padding: 76px 20px 64px;
+      min-height: 82svh;
+      padding: 84px 20px 72px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -87,34 +86,41 @@
       background-size: cover;
       background-repeat: no-repeat;
       overflow: hidden;
+      border-bottom: 1px solid var(--gold-soft);
     }
+    .band--compact { min-height: auto; padding: 72px 20px; }
     .hero {
-      background-image: linear-gradient(180deg, rgba(203,230,250,0.84) 0%, rgba(250,245,236,0.62) 55%, rgba(233,223,209,0.88) 100%), var(--hero-bg);
+      min-height: 100svh;
+      background-image: linear-gradient(180deg, rgba(203,230,250,0.84) 0%, rgba(250,245,236,0.58) 55%, rgba(233,223,209,0.88) 100%), var(--hero-bg);
     }
-    .story {
-      background-image: linear-gradient(180deg, rgba(250,245,236,0.86), rgba(234,244,252,0.86)), var(--story-bg);
-    }
-    .events {
-      background-image: linear-gradient(180deg, rgba(250,245,236,0.82), rgba(250,245,236,0.88)), var(--haldi-bg);
-    }
-    .gallery {
-      background: linear-gradient(180deg, var(--sky-soft) 0%, var(--ivory) 100%);
-    }
-    .rsvp {
-      background-image: linear-gradient(180deg, rgba(234,244,252,0.84) 0%, rgba(250,245,236,0.82) 100%), var(--rsvp-bg);
-    }
+    .blessing-band { background: linear-gradient(180deg, var(--ivory) 0%, var(--sky-soft) 100%); }
+    .story { background-image: linear-gradient(180deg, rgba(250,245,236,0.88), rgba(234,244,252,0.88)), var(--hero-bg); }
+    .couple-band { background: var(--ivory); }
+    .family-band { background: linear-gradient(135deg, #102747 0%, #173F73 100%); color: #f8f3e8; }
+    .family-band h2, .family-band h3 { color: #e8d7b7; }
+    .family-band .lead, .family-band p { color: rgba(248, 243, 232, 0.88); }
+    .events { background-image: linear-gradient(180deg, rgba(250,245,236,0.86), rgba(250,245,236,0.92)), var(--mandap-bg); }
+    .attire-band { background: linear-gradient(180deg, var(--sky-soft) 0%, var(--ivory) 100%); }
+    .travel-band { background: var(--ivory); }
+    .gallery { background: linear-gradient(180deg, #102747 0%, #173F73 100%); color: #f8f3e8; }
+    .gallery h2 { color: #f8f3e8; }
+    .gallery .eyebrow { color: #e8d7b7; }
+    .hashtag-band { background: linear-gradient(180deg, var(--sky-soft) 0%, var(--ivory) 100%); }
+    .rsvp { background-image: linear-gradient(180deg, rgba(234,244,252,0.84) 0%, rgba(250,245,236,0.86) 100%), var(--mandap-bg); }
+    .closing-band { background: #102747; color: #f8f3e8; min-height: auto; padding: 64px 20px 84px; }
+    .closing-band h2 { color: #d4a359; }
 
     /* Typography */
     .blessing {
       font-family: 'Tiro Devanagari Hindi', serif;
-      font-size: clamp(1rem, 3vw, 1.25rem);
+      font-size: clamp(1.05rem, 3vw, 1.35rem);
       color: var(--ink-soft);
       letter-spacing: 0.04em;
       margin-bottom: 10px;
     }
     .eyebrow {
       font-size: 12px;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       color: #9e6e24;
       font-weight: 600;
@@ -125,18 +131,39 @@
       color: var(--ink);
       font-weight: 600;
     }
-    h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1.05; }
-    h2 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 12px; }
+    h1 { font-size: clamp(2.8rem, 8vw, 4.8rem); line-height: 1.06; }
+    h2 { font-size: clamp(2.1rem, 5vw, 3.2rem); margin-bottom: 12px; }
     .script {
       font-family: 'Caveat', cursive;
-      font-size: clamp(1.4rem, 3.8vw, 2rem);
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
       color: var(--ink-soft);
     }
     .lead {
-      max-width: 560px;
+      max-width: 620px;
       color: var(--ink-soft);
-      font-size: 1rem;
-      margin: 10px auto 24px;
+      font-size: 1.02rem;
+      margin: 10px auto 22px;
+    }
+    .gold-rule {
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 14px auto;
+    }
+    .crest {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 1.8rem;
+      color: var(--ink);
+      background: rgba(255, 253, 249, 0.92);
+      margin: 0 auto 14px;
+      box-shadow: 0 8px 24px rgba(27, 59, 102, 0.14);
     }
 
     /* Editable + Draggable Mechanics */
@@ -163,9 +190,22 @@
     }
     body.edit-mode [contenteditable="true"]:focus {
       outline: 2px solid var(--gold);
-      background: rgba(255, 253, 249, 0.85);
+      background: rgba(255, 253, 249, 0.92);
+      color: #102747;
       border-radius: 4px;
     }
+    .img-edit-btn {
+      display: none;
+      margin-top: 8px;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #102747;
+      color: #fff;
+      cursor: pointer;
+      border: 1px solid var(--gold);
+    }
+    body.edit-mode .img-edit-btn { display: inline-block; }
 
     /* Buttons */
     .cta-row {
@@ -184,28 +224,86 @@
       cursor: pointer;
       border: 1.5px solid var(--ink);
       transition: transform 0.15s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
     }
     .btn-primary { background: var(--ink); color: #fff; }
-    .btn-outline { background: rgba(255,253,249,0.8); color: var(--ink); }
+    .btn-outline { background: rgba(255,253,249,0.85); color: var(--ink); }
     .btn-primary:hover, .btn-outline:hover { transform: translateY(-1px); }
 
     /* Cards Grid */
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 18px;
-      width: min(920px, 100%);
+      width: min(1040px, 100%);
       margin-top: 20px;
     }
     .card {
-      background: rgba(255, 253, 249, 0.92);
-      border: 1px solid var(--gold-soft);
-      border-radius: 14px;
-      padding: 22px 18px;
+      background: rgba(255, 253, 249, 0.94);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 24px 18px;
       box-shadow: 0 12px 28px rgba(27, 59, 102, 0.08);
     }
-    .card h3 { font-size: 1.5rem; margin-bottom: 6px; }
+    .card h3 { font-size: 1.55rem; margin-bottom: 6px; color: var(--ink); }
     .card p { font-size: 0.92rem; color: var(--ink-soft); }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(212, 163, 89, 0.18);
+      color: #8a5e18;
+      margin-bottom: 8px;
+    }
+
+    /* Couple Arches */
+    .couple-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 28px;
+      width: min(760px, 100%);
+      margin-top: 24px;
+    }
+    .arch-card {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 140px 140px 18px 18px;
+      padding: 18px 18px 24px;
+      box-shadow: 0 14px 32px rgba(27, 59, 102, 0.12);
+    }
+    .arch-card img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 120px 120px 10px 10px;
+      display: block;
+      margin-bottom: 14px;
+      border: 1px solid var(--gold-soft);
+    }
+    .arch-card h3 { font-size: 1.9rem; font-style: italic; }
+
+    /* Swatches */
+    .swatch-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
 
     /* Polaroid Gallery */
     .polaroid-grid {
@@ -213,21 +311,21 @@
       flex-wrap: wrap;
       gap: 24px;
       justify-content: center;
-      width: min(960px, 100%);
-      margin-top: 22px;
+      width: min(1040px, 100%);
+      margin-top: 24px;
     }
     .polaroid {
       position: relative;
-      width: 240px;
+      width: 225px;
       background: var(--card);
-      padding: 12px 12px 40px;
+      padding: 12px 12px 26px;
       border-radius: 6px;
       border: 1px solid var(--gold-soft);
-      box-shadow: 0 12px 30px rgba(27, 59, 102, 0.14);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
       transform: rotate(var(--tilt, -1.5deg));
       transition: transform 0.25s ease;
     }
-    .polaroid:hover { transform: rotate(0deg) scale(1.02); }
+    .polaroid:hover { transform: rotate(0deg) scale(1.03); }
     .polaroid::before {
       content: "";
       position: absolute;
@@ -236,12 +334,12 @@
       transform: translateX(-50%);
       width: 64px;
       height: 18px;
-      background: rgba(212, 163, 89, 0.35);
+      background: rgba(212, 163, 89, 0.42);
       border-radius: 2px;
     }
     .polaroid img {
       width: 100%;
-      height: 220px;
+      height: 210px;
       object-fit: cover;
       border-radius: 4px;
       display: block;
@@ -251,7 +349,7 @@
       font-family: 'Caveat', cursive;
       font-size: 1.35rem;
       color: var(--ink);
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     /* Countdown & RSVP */
@@ -263,16 +361,16 @@
       margin: 18px 0 28px;
     }
     .count-box {
-      min-width: 72px;
+      min-width: 76px;
       padding: 12px 10px;
-      background: rgba(255, 253, 249, 0.92);
-      border: 1px solid var(--gold-soft);
-      border-radius: 10px;
+      background: rgba(255, 253, 249, 0.94);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 12px;
     }
     .count-box strong {
       display: block;
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.9rem;
+      font-size: 2rem;
       color: var(--ink);
     }
     .count-box span {
@@ -281,12 +379,11 @@
       text-transform: uppercase;
       color: var(--ink-soft);
     }
-
     .rsvp-card {
-      width: min(440px, 100%);
-      background: rgba(255, 253, 249, 0.95);
-      border: 1px solid var(--gold-soft);
-      border-radius: 16px;
+      width: min(450px, 100%);
+      background: rgba(255, 253, 249, 0.96);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 18px;
       padding: 26px 22px;
       box-shadow: 0 14px 36px rgba(27, 59, 102, 0.12);
       text-align: left;
@@ -298,7 +395,7 @@
       color: var(--ink);
       margin-bottom: 6px;
     }
-    .rsvp-card input, .rsvp-card select {
+    .rsvp-card input, .rsvp-card select, .rsvp-card textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
@@ -308,12 +405,7 @@
       font-size: 14px;
       background: #fff;
     }
-    .rsvp-status {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #1f6b47;
-      font-weight: 500;
-    }
+    .rsvp-status { margin-top: 10px; font-size: 13px; color: #1f6b47; font-weight: 500; }
 
     /* Floating Bottom Corner Controls */
     .corner-music {
@@ -323,27 +415,28 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      border: 1px solid var(--gold-soft);
-      background: rgba(255, 253, 249, 0.95);
-      color: var(--ink);
+      border: 1.5px solid var(--gold);
+      background: rgba(16, 39, 71, 0.94);
+      color: #f8f3e8;
       font-size: 18px;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(27, 59, 102, 0.18);
+      box-shadow: 0 6px 18px rgba(16, 39, 71, 0.28);
       z-index: 900;
     }
     .corner-rsvp {
       position: fixed;
       bottom: 18px;
       right: 18px;
-      padding: 10px 18px;
+      padding: 10px 20px;
       border-radius: 999px;
-      background: var(--ink);
+      background: #173F73;
+      border: 1.5px solid var(--gold);
       color: #fff;
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.08em;
-      box-shadow: 0 6px 18px rgba(27, 59, 102, 0.22);
+      box-shadow: 0 6px 18px rgba(16, 39, 71, 0.28);
       z-index: 900;
     }
   </style>
@@ -353,8 +446,10 @@
   <!-- Mini Studio Controls -->
   <div class="studio-bar" role="toolbar" aria-label="Template Editor Controls">
     <button id="toggleEdit" class="active">Edit Mode: ON</button>
+    <button id="addTextBtn">+ Add Text</button>
+    <button id="addEventBtn">+ Add Event</button>
+    <button id="exportHtmlBtn">Save HTML</button>
     <button id="resetLayout">Reset Layout</button>
-    <span style="opacity:.8">Click text to edit · Drag boxes to move</span>
   </div>
 
   <!-- 1. HERO -->
@@ -368,68 +463,225 @@
     <div class="movable" data-id="hero-names">
       <h1 contenteditable="true">Aarav &amp; Ananya</h1>
     </div>
+    <div class="gold-rule"></div>
     <div class="movable" data-id="hero-meta">
       <p class="lead" contenteditable="true">
         14 February 2027 · Taj Lake Palace, Udaipur<br />
-        Together with their families, joyfully invite you to their wedding celebration.
+        Together with their families, joyfully invite you to their royal wedding celebration.
       </p>
     </div>
     <div class="cta-row movable" data-id="hero-cta">
       <a href="#events" class="btn-primary">View Events</a>
+      <a href="#venue" class="btn-outline">Venue &amp; Travel</a>
       <a href="#rsvp" class="btn-outline">Kindly RSVP</a>
     </div>
   </section>
 
-  <!-- 2. OUR STORY -->
+  <!-- 2. GANESH BLESSING -->
+  <section id="blessings" class="band band--compact blessing-band">
+    <div class="crest movable" data-id="blessing-om" contenteditable="true">ॐ</div>
+    <div class="movable" data-id="blessing-title">
+      <h2 contenteditable="true">With Divine Blessings</h2>
+    </div>
+    <div class="gold-rule"></div>
+    <div class="movable" data-id="blessing-text">
+      <p class="lead" contenteditable="true">
+        वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ। निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥<br />
+        May Lord Ganesha shower His choicest blessings upon our new beginning together.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. OUR STORY TIMELINE -->
   <section id="story" class="band story">
     <p class="eyebrow" contenteditable="true">Our Story</p>
     <div class="movable" data-id="story-heading">
       <h2 contenteditable="true">Written by Lake Pichola</h2>
     </div>
-    <div class="movable" data-id="story-copy">
+    <div class="cards">
+      <article class="card movable" data-id="story-1">
+        <span class="badge" contenteditable="true">2022 · Jaipur</span>
+        <h3 contenteditable="true">First Hello</h3>
+        <p contenteditable="true">A chance conversation over warm masala chai turned into hours of laughter and an instant bond.</p>
+      </article>
+      <article class="card movable" data-id="story-2">
+        <span class="badge" contenteditable="true">2024 · Udaipur</span>
+        <h3 contenteditable="true">Golden Hour Promise</h3>
+        <p contenteditable="true">Beneath the glowing arches of Lake Pichola, we knew we wanted to write every future chapter together.</p>
+      </article>
+      <article class="card movable" data-id="story-3">
+        <span class="badge" contenteditable="true">2027 · Forever</span>
+        <h3 contenteditable="true">The Royal Beginning</h3>
+        <p contenteditable="true">Now surrounded by family and dearest friends, we invite you to bless our wedding celebration.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 4. MEET THE COUPLE -->
+  <section id="couple" class="band couple-band">
+    <p class="eyebrow" contenteditable="true">The Couple</p>
+    <h2 contenteditable="true">Bride &amp; Groom</h2>
+    <div class="couple-grid">
+      <article class="arch-card movable" data-id="card-groom">
+        <img id="img-groom" src="/assets/templates/udaipur-groom-portrait.jpg" alt="Groom portrait" />
+        <label class="img-edit-btn">Replace Photo<input type="file" accept="image/*" hidden data-target="img-groom" /></label>
+        <h3 contenteditable="true">Aarav Mehta</h3>
+        <p class="lead" style="font-size:0.9rem;margin:6px auto 0" contenteditable="true">Son of Mr. Rajesh &amp; Mrs. Kavita Mehta<br />Architect, traveler &amp; sunset dreamer.</p>
+      </article>
+      <article class="arch-card movable" data-id="card-bride">
+        <img id="img-bride" src="/assets/templates/udaipur-bride-portrait.jpg" alt="Bride portrait" />
+        <label class="img-edit-btn">Replace Photo<input type="file" accept="image/*" hidden data-target="img-bride" /></label>
+        <h3 contenteditable="true">Ananya Sharma</h3>
+        <p class="lead" style="font-size:0.9rem;margin:6px auto 0" contenteditable="true">Daughter of Mr. Vikram &amp; Mrs. Meera Sharma<br />Designer, classical dancer &amp; tea lover.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 5. FAMILY INVITATION -->
+  <section id="family" class="band band--compact family-band">
+    <p class="eyebrow" style="color:#e8d7b7" contenteditable="true">With Warmth &amp; Joy</p>
+    <div class="movable" data-id="family-title">
+      <h2 contenteditable="true">Hosted By Our Families</h2>
+    </div>
+    <div class="gold-rule"></div>
+    <div class="movable" data-id="family-names">
       <p class="lead" contenteditable="true">
-        From a quiet coffee in Jaipur to a golden-hour walk by the blue havelis of Udaipur, every chapter has brought us closer to this celebration with the people we love most.
+        The Mehta Family &amp; The Sharma Family<br />
+        cordially request the honour of your presence and heartfelt blessings as their children embark on this sacred journey.
       </p>
     </div>
   </section>
 
-  <!-- 3. EVENTS -->
+  <!-- 6. SCHEDULE OF EVENTS -->
   <section id="events" class="band events">
     <p class="eyebrow" contenteditable="true">Wedding Celebrations</p>
     <h2 contenteditable="true">Schedule of Events</h2>
-    <div class="cards">
+    <div class="cards" id="eventsGrid">
       <article class="card movable" data-id="evt-haldi">
+        <span class="badge" contenteditable="true">13 Feb · 10:00 AM</span>
         <h3 contenteditable="true">Haldi Ceremony</h3>
-        <p contenteditable="true">13 Feb · 10:00 AM<br />Sunlit Courtyard · Auspicious turmeric ceremony filled with marigold petals and joy.</p>
+        <p contenteditable="true">Sunlit Courtyard · Auspicious turmeric ceremony filled with marigold petals and joyful music.</p>
+      </article>
+      <article class="card movable" data-id="evt-mehendi">
+        <span class="badge" contenteditable="true">13 Feb · 02:30 PM</span>
+        <h3 contenteditable="true">Mehendi Afternoon</h3>
+        <p contenteditable="true">Garden Pavilion · Henna artistry, acoustic folk melodies, and refreshing afternoon mocktails.</p>
       </article>
       <article class="card movable" data-id="evt-sangeet">
+        <span class="badge" contenteditable="true">13 Feb · 07:00 PM</span>
         <h3 contenteditable="true">Sangeet Night</h3>
-        <p contenteditable="true">13 Feb · 07:00 PM<br />Royal Terrace · Music, dance, and twilight celebrations under glowing lanterns.</p>
+        <p contenteditable="true">Royal Terrace · Music, dance performances, and twilight celebrations under glowing lanterns.</p>
       </article>
       <article class="card movable" data-id="evt-wedding">
+        <span class="badge" contenteditable="true">14 Feb · 06:30 PM</span>
         <h3 contenteditable="true">Royal Wedding</h3>
-        <p contenteditable="true">14 Feb · 06:30 PM<br />Taj Lake Palace · Pheras overlooking Lake Pichola followed by dinner.</p>
+        <p contenteditable="true">Taj Lake Palace · Pheras overlooking Lake Pichola followed by a grand royal dinner.</p>
+      </article>
+      <article class="card movable" data-id="evt-reception">
+        <span class="badge" contenteditable="true">15 Feb · 07:30 PM</span>
+        <h3 contenteditable="true">Grand Reception</h3>
+        <p contenteditable="true">Crystal Ballroom · An evening of toasts, live jazz, and cherished memories with loved ones.</p>
       </article>
     </div>
   </section>
 
-  <!-- 4. POLAROID GALLERY -->
+  <!-- 7. DRESS CODE & ATTIRE -->
+  <section id="attire" class="band band--compact attire-band">
+    <p class="eyebrow" contenteditable="true">Style Guide</p>
+    <h2 contenteditable="true">Dress Code &amp; Palette</h2>
+    <div class="cards">
+      <article class="card movable" data-id="attire-haldi">
+        <h3 contenteditable="true">Haldi</h3>
+        <div class="swatch-row">
+          <span class="swatch" style="background:#f5b700"></span>
+          <span class="swatch" style="background:#ffe699"></span>
+          <span class="swatch" style="background:#faf5ec"></span>
+        </div>
+        <p contenteditable="true">Shades of marigold, butter yellow, and sunlit ivory kurtas or sarees.</p>
+      </article>
+      <article class="card movable" data-id="attire-sangeet">
+        <h3 contenteditable="true">Sangeet</h3>
+        <div class="swatch-row">
+          <span class="swatch" style="background:#102747"></span>
+          <span class="swatch" style="background:#173F73"></span>
+          <span class="swatch" style="background:#c8a45d"></span>
+        </div>
+        <p contenteditable="true">Indo-western glamour, midnight indigo, shimmering gold, and cocktail gowns.</p>
+      </article>
+      <article class="card movable" data-id="attire-wedding">
+        <h3 contenteditable="true">Wedding</h3>
+        <div class="swatch-row">
+          <span class="swatch" style="background:#8a1c1c"></span>
+          <span class="swatch" style="background:#d4a359"></span>
+          <span class="swatch" style="background:#f8f3e8"></span>
+        </div>
+        <p contenteditable="true">Traditional Indian royal attire — sherwanis, lehengas, and heritage silks.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 8. VENUE & TRAVEL -->
+  <section id="venue" class="band band--compact travel-band">
+    <p class="eyebrow" contenteditable="true">Getting There</p>
+    <h2 contenteditable="true">Venue &amp; Hospitality</h2>
+    <div class="cards">
+      <article class="card movable" data-id="travel-venue">
+        <h3 contenteditable="true">Taj Lake Palace</h3>
+        <p contenteditable="true">Pichola, Udaipur, Rajasthan 313001<br />Private boats depart from Rameshwar Ghat jetty every 15 minutes.</p>
+        <div class="cta-row" style="margin-top:14px">
+          <a href="https://maps.google.com/?q=Taj+Lake+Palace+Udaipur" target="_blank" rel="noopener noreferrer" class="btn-outline">Open Maps</a>
+        </div>
+      </article>
+      <article class="card movable" data-id="travel-airport">
+        <h3 contenteditable="true">Airport Transfers</h3>
+        <p contenteditable="true">Maharana Pratap Airport (UDR) is 40 minutes away. Chauffeur cars are arranged for confirmed guests.</p>
+      </article>
+      <article class="card movable" data-id="travel-stay">
+        <h3 contenteditable="true">Accommodation</h3>
+        <p contenteditable="true">Room blocks are reserved at Taj Lake Palace &amp; Fateh Prakash Palace. Mention “Mehta–Sharma Wedding”.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 9. POLAROID GALLERY -->
   <section id="gallery" class="band gallery">
     <p class="eyebrow" contenteditable="true">Captured Forever</p>
     <h2 contenteditable="true">Our Moments</h2>
     <div class="polaroid-grid">
-      <figure class="polaroid movable" data-id="pol-1" style="--tilt:-2deg">
-        <img src="/assets/templates/udaipur-groom-portrait.jpg" alt="Groom portrait" />
+      <figure class="polaroid movable" data-id="pol-1" style="--tilt:-2.2deg">
+        <img id="img-pol-1" src="/assets/templates/udaipur-groom-portrait.jpg" alt="Moment 1" />
+        <label class="img-edit-btn">Replace<input type="file" accept="image/*" hidden data-target="img-pol-1" /></label>
         <figcaption contenteditable="true">The First Yes</figcaption>
       </figure>
       <figure class="polaroid movable" data-id="pol-2" style="--tilt:1.8deg">
-        <img src="/assets/templates/udaipur-bride-portrait.jpg" alt="Bride portrait" />
+        <img id="img-pol-2" src="/assets/templates/udaipur-bride-portrait.jpg" alt="Moment 2" />
+        <label class="img-edit-btn">Replace<input type="file" accept="image/*" hidden data-target="img-pol-2" /></label>
         <figcaption contenteditable="true">Golden Hour in Udaipur</figcaption>
+      </figure>
+      <figure class="polaroid movable" data-id="pol-3" style="--tilt:-1.4deg">
+        <img id="img-pol-3" src="/assets/templates/udaipur-courtyard-bg.jpg" alt="Moment 3" />
+        <label class="img-edit-btn">Replace<input type="file" accept="image/*" hidden data-target="img-pol-3" /></label>
+        <figcaption contenteditable="true">Blue City Courtyard</figcaption>
+      </figure>
+      <figure class="polaroid movable" data-id="pol-4" style="--tilt:2.1deg">
+        <img id="img-pol-4" src="/assets/templates/udaipur-mandap-bg.jpg" alt="Moment 4" />
+        <label class="img-edit-btn">Replace<input type="file" accept="image/*" hidden data-target="img-pol-4" /></label>
+        <figcaption contenteditable="true">The Royal Mandap</figcaption>
       </figure>
     </div>
   </section>
 
-  <!-- 5. COUNTDOWN & RSVP -->
+  <!-- 10. HASHTAG & BLESSINGS -->
+  <section id="hashtag" class="band band--compact hashtag-band">
+    <p class="eyebrow" contenteditable="true">Share The Love</p>
+    <div class="movable" data-id="hashtag-title">
+      <h2 id="weddingHashtag" contenteditable="true">#AaravWedsAnanya</h2>
+    </div>
+    <p class="lead" contenteditable="true">Tag your favorite wedding memories, dance reels, and candid smiles so we can treasure them forever.</p>
+    <button type="button" id="copyHashtagBtn" class="btn-outline">Copy Hashtag</button>
+  </section>
+
+  <!-- 11. COUNTDOWN & RSVP -->
   <section id="rsvp" class="band rsvp">
     <p class="eyebrow" contenteditable="true">Counting Down</p>
     <h2 contenteditable="true">Until We Say I Do</h2>
@@ -444,46 +696,49 @@
     <form class="rsvp-card movable" data-id="rsvp-form" id="rsvpForm">
       <label for="guestName">Your Full Name</label>
       <input id="guestName" type="text" placeholder="Enter your name" required />
+      <label for="guestCount">Number of Guests</label>
+      <input id="guestCount" type="number" min="1" max="12" value="2" />
       <label for="attendance">Will you attend?</label>
       <select id="attendance">
         <option value="yes">Joyfully Accepts</option>
         <option value="no">Regretfully Declines</option>
       </select>
+      <label for="guestNote">Blessing or Dietary Note (Optional)</label>
+      <textarea id="guestNote" rows="2" placeholder="Leave a warm wish for the couple..."></textarea>
       <button type="submit" class="btn-primary" style="width:100%">Confirm RSVP</button>
       <p class="rsvp-status" id="rsvpStatus"></p>
     </form>
   </section>
 
-  <!-- Floating Corner Controls -->
+  <!-- GRAND CLOSING -->
+  <footer class="band closing-band">
+    <div class="crest" style="background:#173F73;color:#e8d7b7" contenteditable="true">A &amp; A</div>
+    <h2 contenteditable="true">With Love &amp; Gratitude</h2>
+    <p style="max-width:480px;color:rgba(248,243,232,0.86);margin:8px auto 14px" contenteditable="true">
+      Your presence and blessings are the greatest gift we could ever ask for. We cannot wait to welcome you to Udaipur!
+    </p>
+    <p style="font-size:12px;color:#e8d7b7;letter-spacing:0.14em;text-transform:uppercase" contenteditable="true">
+      Mehta &amp; Sharma Families · Udaipur, Rajasthan
+    </p>
+  </footer>
+
+  <!-- Floating Bottom Corner Controls -->
   <button class="corner-music" id="musicBtn" title="Toggle music" aria-label="Toggle music">♪</button>
   <a href="#rsvp" class="corner-rsvp">RSVP</a>
 
   <script>
-    const POS_KEY = 'udaipur_blue_city_positions_v1';
+    const POS_KEY = 'udaipur_blue_city_positions_v2';
     const editBtn = document.getElementById('toggleEdit');
     const resetBtn = document.getElementById('resetLayout');
     let savedPos = JSON.parse(localStorage.getItem(POS_KEY) || '{}');
 
-    // Restore saved element positions
-    function applyPositions() {
-      document.querySelectorAll('.movable').forEach((el) => {
-        const id = el.dataset.id;
-        const pos = savedPos[id] || { x: 0, y: 0 };
-        el.dataset.x = pos.x;
-        el.dataset.y = pos.y;
-        el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-      });
-    }
-    applyPositions();
-
-    // Pointer Dragging (Desktop + Touch)
-    document.querySelectorAll('.movable').forEach((el) => {
+    function bindMovable(el) {
       let dragging = false, startX = 0, startY = 0, originX = 0, originY = 0;
 
       el.addEventListener('pointerdown', (e) => {
         if (!document.body.classList.contains('edit-mode')) return;
         if (e.target.isContentEditable && document.activeElement === e.target) return;
-        if (['INPUT', 'SELECT', 'BUTTON', 'A'].includes(e.target.tagName)) return;
+        if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A', 'LABEL'].includes(e.target.tagName)) return;
 
         dragging = true;
         el.classList.add('dragging');
@@ -511,6 +766,67 @@
         localStorage.setItem(POS_KEY, JSON.stringify(savedPos));
         el.releasePointerCapture(e.pointerId);
       });
+    }
+
+    function applyPositions() {
+      document.querySelectorAll('.movable').forEach((el) => {
+        const pos = savedPos[el.dataset.id] || { x: 0, y: 0 };
+        el.dataset.x = pos.x;
+        el.dataset.y = pos.y;
+        el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+      });
+    }
+
+    document.querySelectorAll('.movable').forEach(bindMovable);
+    applyPositions();
+
+    // Image replacement handlers
+    document.querySelectorAll('input[type="file"][data-target]').forEach((input) => {
+      input.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = document.getElementById(input.dataset.target);
+          if (img && typeof reader.result === 'string') img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    // Add Custom Editable Text Box
+    document.getElementById('addTextBtn').addEventListener('click', () => {
+      const box = document.createElement('div');
+      box.className = 'movable card';
+      box.dataset.id = 'custom-text-' + Date.now();
+      box.style.marginTop = '12px';
+      box.innerHTML = '<p contenteditable="true" style="min-width:180px">Double-click to edit this custom note.</p>';
+      document.getElementById('hero').appendChild(box);
+      bindMovable(box);
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Add Custom Event Card
+    document.getElementById('addEventBtn').addEventListener('click', () => {
+      const card = document.createElement('article');
+      card.className = 'card movable';
+      card.dataset.id = 'evt-custom-' + Date.now();
+      card.innerHTML = '<span class="badge" contenteditable="true">Date · Time</span><h3 contenteditable="true">New Ceremony</h3><p contenteditable="true">Venue · Add details about this wedding celebration.</p>';
+      document.getElementById('eventsGrid').appendChild(card);
+      bindMovable(card);
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Save Edited HTML Snapshot
+    document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'udaipur-blue-city-edited.html';
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
     // Toggle Edit / Preview Mode
@@ -525,9 +841,22 @@
 
     // Reset Layout
     resetBtn.addEventListener('click', () => {
+      if (!confirm('Reset all dragged element positions?')) return;
       savedPos = {};
       localStorage.removeItem(POS_KEY);
       applyPositions();
+    });
+
+    // Copy Wedding Hashtag
+    document.getElementById('copyHashtagBtn').addEventListener('click', async () => {
+      const tag = document.getElementById('weddingHashtag').textContent.trim();
+      try {
+        await navigator.clipboard.writeText(tag);
+        document.getElementById('copyHashtagBtn').textContent = 'Copied ' + tag + '!';
+        setTimeout(() => { document.getElementById('copyHashtagBtn').textContent = 'Copy Hashtag'; }, 2000);
+      } catch {
+        // ignore
+      }
     });
 
     // Live Countdown (14 Feb 2027, 6:30 PM IST)
@@ -552,7 +881,7 @@
         : `Thank you for letting us know, ${name}. You'll be missed!`;
     });
 
-    // Music button toggle state
+    // Music toggle
     document.getElementById('musicBtn').addEventListener('click', (e) => {
       const muted = e.currentTarget.classList.toggle('muted');
       e.currentTarget.textContent = muted ? '🔇' : '♪';
