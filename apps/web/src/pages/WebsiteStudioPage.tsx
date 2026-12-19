@@ -52,6 +52,8 @@ import {
   Square,
   Circle,
   Type,
+  LayoutDashboard,
+  Crown,
 } from 'lucide-react';
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
@@ -533,7 +535,7 @@ export function WebsiteStudioPage() {
     { id: 'couple', label: 'Couple info', icon: Users },
     { id: 'photos', label: 'Couple photos', icon: ImageIcon },
     { id: 'events', label: 'Wedding events', icon: CalendarHeart },
-    { id: 'sections', label: 'Sections', icon: Layers },
+    { id: 'sections', label: 'Sections', icon: LayoutDashboard },
     { id: 'layers', label: 'Layers', icon: Layers },
     { id: 'elements', label: 'Elements', icon: Plus },
     { id: 'backgrounds', label: 'Backgrounds', icon: Paintbrush },
@@ -541,7 +543,7 @@ export function WebsiteStudioPage() {
     { id: 'animations', label: 'Animations', icon: Sparkles },
     { id: 'music', label: 'Music & media', icon: Music },
     { id: 'templates', label: 'Template Manager', icon: FolderPlus },
-    { id: 'brandkit', label: 'Brand Kit', icon: Sparkles },
+    { id: 'brandkit', label: 'Brand Kit', icon: Crown },
   ];
 
   return (
@@ -562,9 +564,9 @@ export function WebsiteStudioPage() {
           </button>
           <div className="h-5 w-px bg-champagne-200 shrink-0" />
           {allProjects.length > 0 ? (
-            <div className="relative min-w-0">
+            <div className="relative min-w-0 flex items-center gap-1.5">
               <select
-                className="input-field py-1 px-2 text-xs sm:text-sm font-heading font-semibold text-burgundy-950 w-auto max-w-[165px] sm:max-w-[190px] pr-7 truncate"
+                className="input-field py-1 px-2 text-xs sm:text-sm font-heading font-semibold text-burgundy-950 w-auto max-w-[165px] sm:max-w-[190px] pr-10 truncate"
                 value={project.id}
                 onChange={(e) => {
                   if (hasUnsavedChanges && !confirm('Discard unsaved changes and switch project?')) return;
@@ -588,7 +590,7 @@ export function WebsiteStudioPage() {
                     success('Renamed', 'Project title updated');
                   }
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-champagne-100 text-champagne-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded hover:bg-champagne-100 text-champagne-600"
                 title="Rename project"
                 aria-label="Rename project"
               >
@@ -613,25 +615,57 @@ export function WebsiteStudioPage() {
           </span>
         </div>
 
-        <div className="flex items-center flex-nowrap gap-1 min-w-0 overflow-x-auto ml-auto">
-          <button
-            onClick={handleUndo}
-            disabled={history.length === 0}
-            className="btn-ghost p-2 disabled:opacity-40"
-            title="Undo (Ctrl+Z)"
-            aria-label="Undo"
-          >
-            <Undo2 className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleRedo}
-            disabled={redoStack.length === 0}
-            className="btn-ghost p-2 disabled:opacity-40"
-            title="Redo (Ctrl+Y)"
-            aria-label="Redo"
-          >
-            <Redo2 className="w-4 h-4" />
-          </button>
+        <div className="flex flex-wrap items-center gap-1.5 ml-auto">
+          {/* Primary Actions - Pinned Right (never wrap) */}
+          <div className="flex items-center gap-1.5 flex-nowrap shrink-0">
+            <button onClick={handlePreviewTab} className="btn-secondary py-1.5 px-2.5 text-xs shrink-0 whitespace-nowrap" title="Open standalone preview">
+              <Eye className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Preview</span>
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isSaving}
+              className="btn-secondary py-1.5 px-2.5 text-xs shrink-0 whitespace-nowrap"
+              title="Save (Ctrl+S)"
+            >
+              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">Save</span>
+            </button>
+            <button
+              onClick={handlePublish}
+              disabled={isPublishing}
+              className="btn-secondary py-1.5 px-2.5 text-xs shrink-0 whitespace-nowrap"
+              title="Publish guest invitation"
+            >
+              {isPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
+              <span className="hidden xl:inline">Publish</span>
+            </button>
+            <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3 text-xs shrink-0 whitespace-nowrap">
+              <Download className="w-3.5 h-3.5" />
+              Export
+            </button>
+          </div>
+
+          {/* Secondary Tools - Can Wrap */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              onClick={handleUndo}
+              disabled={history.length === 0}
+              className="btn-ghost p-2 disabled:opacity-40"
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+            >
+              <Undo2 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleRedo}
+              disabled={redoStack.length === 0}
+              className="btn-ghost p-2 disabled:opacity-40"
+              title="Redo (Ctrl+Y)"
+              aria-label="Redo"
+            >
+              <Redo2 className="w-4 h-4" />
+            </button>
 
           <div className="hidden sm:flex items-center bg-champagne-100 rounded-lg p-0.5">
             <button
@@ -875,15 +909,14 @@ export function WebsiteStudioPage() {
               {isPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
               <span className="hidden xl:inline">Publish</span>
             </button>
-            <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3 text-xs shrink-0">
+            <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3 text-xs shrink-0 whitespace-nowrap">
               <Download className="w-3.5 h-3.5" />
               Export
             </button>
           </div>
         </div>
+      </div>
       </header>
-
-      {/* Mobile View Switcher */}
       <div className="flex lg:hidden border-b border-champagne-200 bg-white">
         {(
           [
@@ -1581,15 +1614,32 @@ export function WebsiteStudioPage() {
                     }))
                   }
                   onDuplicateCanvasElement={(el) => {
-                    const copy: CanvasOverlayElement = { ...el, id: `${el.id}-copy-${Date.now()}`, label: `${el.label} (Copy)` };
-                    commitChange((s) => ({
-                      ...s,
-                      content: {
-                        ...s.content,
-                        canvasElements: [...(s.content.canvasElements || []), copy],
-                      },
-                    }));
+                    const baseId = el.id.replace(/-copy-\d+$/, '');
+                    const newId = `${baseId}-copy-${Date.now()}`;
+                    const copy: CanvasOverlayElement = { ...el, id: newId, label: `${el.label} (Copy)` };
+                    commitChange((s) => {
+                      const origPos = s.content.elementPositions?.[el.id] || { x: 0, y: 0 };
+                      const origStyle = s.content.elementStyles?.[el.id];
+                      return {
+                        ...s,
+                        content: {
+                          ...s.content,
+                          canvasElements: [...(s.content.canvasElements || []), copy],
+                          elementPositions: {
+                            ...(s.content.elementPositions || {}),
+                            [newId]: { x: origPos.x + 20, y: origPos.y + 20 },
+                          },
+                          elementStyles: origStyle
+                            ? {
+                                ...(s.content.elementStyles || {}),
+                                [newId]: { ...origStyle, locked: false },
+                              }
+                            : s.content.elementStyles,
+                        },
+                      };
+                    });
                     setSelectedElementId(copy.id);
+                    success('Duplicated element', `${copy.label} added with offset position.`);
                   }}
                   onRenameCanvasElement={(id, label) =>
                     commitChange((s) => ({
@@ -2496,18 +2546,95 @@ export function WebsiteStudioPage() {
           onDuplicateSection={() => {
             if (!activeSectionMeta) return;
             const newId = `custom-${Date.now()}`;
+            const isCustom = String(activeSectionMeta.id).startsWith('custom-');
+            const builtInSnapshot = (): Partial<WebsiteSectionMeta> => {
+              const g = project?.groom_name?.trim() || 'Groom';
+              const b = project?.bride_name?.trim() || 'Bride';
+              switch (activeSectionMeta.id) {
+                case 'hero':
+                  return {
+                    subtitle: content.announcement || 'Together with their families',
+                    label: `${g} & ${b} (Copy)`,
+                    body: [project?.wedding_date, project?.venue_name].filter(Boolean).join(' · ') || 'Wedding Celebration',
+                    imageUrl: content.heroBgUrl || content.couplePhotoUrl || (theme.layoutVariant === 'udaipur-blue-city' ? '/assets/templates/udaipur-courtyard-bg.jpg' : undefined),
+                    badgeText: content.heroLocationLabel || 'Save The Date',
+                  };
+                case 'blessings':
+                  return {
+                    subtitle: 'Divine Blessings',
+                    label: content.hindiBlessing || 'श्री गणेशाय नमः',
+                    body: content.blessingSubtitle || 'With the blessings of Lord Ganesha and our elders.',
+                    imageUrl: content.blessingImageUrl || undefined,
+                  };
+                case 'couple':
+                  return {
+                    subtitle: 'The Couple',
+                    label: `${g} & ${b} (Copy)`,
+                    body: [content.groomIntro, content.brideIntro].filter(Boolean).join(' · ') || `${content.groomFamily || ''} & ${content.brideFamily || ''}`.trim(),
+                    imageUrl: content.couplePhotoUrl || content.bridePhotoUrl || content.groomPhotoUrl || undefined,
+                  };
+                case 'events': {
+                  const ev0 = content.events[0];
+                  return {
+                    subtitle: 'Wedding Festivities',
+                    label: ev0 ? `${ev0.name} (Copy)` : 'Celebration Schedule (Copy)',
+                    body: ev0 ? `${ev0.date || ''} · ${ev0.time || ''} · ${ev0.venue || ''}`.replace(/^[\s·]+|[\s·]+$/g, '') : 'Event details',
+                    imageUrl: ev0?.imageUrl || (theme.layoutVariant === 'udaipur-blue-city' ? '/assets/templates/udaipur-mandap-bg.jpg' : undefined),
+                  };
+                }
+                case 'moments':
+                  return {
+                    subtitle: content.momentsSubtitle || 'Captured Forever',
+                    label: `${content.momentsTitle || 'Our Moments'} (Copy)`,
+                    imageUrl: content.moments?.[0]?.imageUrl || undefined,
+                    body: content.moments?.[0]?.caption || '',
+                  };
+                case 'venue':
+                  return {
+                    subtitle: 'Venue & Location',
+                    label: `${project?.venue_name || 'Wedding Venue'} (Copy)`,
+                    body: project?.venue_address || 'Venue address',
+                    ctaLabel: content.mapUrl ? 'Get Directions' : undefined,
+                    ctaUrl: content.mapUrl || undefined,
+                  };
+                case 'family':
+                  return {
+                    subtitle: 'With Warmth & Blessings',
+                    label: 'Family Invitation (Copy)',
+                    body: project?.invitation_message || content.closingBlessing || `${content.brideFamily} & ${content.groomFamily}`,
+                  };
+                case 'footer':
+                  return {
+                    subtitle: 'With Love & Gratitude',
+                    label: `${g} & ${b} (Copy)`,
+                    body: content.thankYouMessage || content.closingBlessing || 'Thank you for celebrating with us.',
+                  };
+                default:
+                  return {};
+              }
+            };
+
+            const duplicateMeta: WebsiteSectionMeta = {
+              ...activeSectionMeta,
+              ...(isCustom ? {} : builtInSnapshot()),
+              id: newId,
+              label: isCustom
+                ? `${activeSectionMeta.label} (Copy)`
+                : (builtInSnapshot().label || `${activeSectionMeta.label} (Copy)`),
+              enabled: true,
+            };
+
             commitChange((s) => {
               const idx = s.content.sections.findIndex((sec) => sec.id === activeSectionMeta.id);
               const arr = [...s.content.sections];
-              arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, {
-                ...activeSectionMeta,
-                id: newId,
-                label: `${activeSectionMeta.label} (Copy)`,
-                enabled: true,
-              });
+              arr.splice(idx >= 0 ? idx + 1 : arr.length, 0, duplicateMeta);
               return { ...s, content: { ...s.content, sections: arr } };
             });
             setSelectedSection(newId);
+            window.setTimeout(() => {
+              document.querySelector(`[data-rv-section="${newId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 60);
+            success('Page duplicated', `Created "${duplicateMeta.label}".`);
           }}
           onAddPageBelow={() => {
             if (!activeSectionMeta) return;
@@ -2545,7 +2672,7 @@ export function WebsiteStudioPage() {
           zoom={zoom}
         />
         <div
-          className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative ${previewMode === 'mobile'
+          className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative overflow-x-clip ${previewMode === 'mobile'
             ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
             : 'w-full max-w-4xl'
           }`}
@@ -2878,19 +3005,36 @@ export function WebsiteStudioPage() {
                     onDuplicateCustom={() => {
                       const found = (content.canvasElements || []).find((c) => c.id === selectedElementId);
                       if (!found) return;
+                      const baseId = found.id.replace(/-copy-\d+$/, '');
+                      const newId = `${baseId}-copy-${Date.now()}`;
                       const copy: CanvasOverlayElement = {
                         ...found,
-                        id: `${found.id}-copy-${Date.now()}`,
+                        id: newId,
                         label: `${found.label} (Copy)`,
                       };
-                      commitChange((s) => ({
-                        ...s,
-                        content: {
-                          ...s.content,
-                          canvasElements: [...(s.content.canvasElements || []), copy],
-                        },
-                      }));
+                      commitChange((s) => {
+                        const origPos = s.content.elementPositions?.[found.id] || { x: 0, y: 0 };
+                        const origStyle = s.content.elementStyles?.[found.id];
+                        return {
+                          ...s,
+                          content: {
+                            ...s.content,
+                            canvasElements: [...(s.content.canvasElements || []), copy],
+                            elementPositions: {
+                              ...(s.content.elementPositions || {}),
+                              [newId]: { x: origPos.x + 20, y: origPos.y + 20 },
+                            },
+                            elementStyles: origStyle
+                              ? {
+                                  ...(s.content.elementStyles || {}),
+                                  [newId]: { ...origStyle, locked: false },
+                                }
+                              : s.content.elementStyles,
+                          },
+                        };
+                      });
                       setSelectedElementId(copy.id);
+                      success('Duplicated element', `${copy.label} added with offset position.`);
                     }}
                     onDeleteCustom={() => {
                       commitChange((s) => ({
@@ -2911,6 +3055,7 @@ export function WebsiteStudioPage() {
                         return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
                       })
                     }
+                    measuredSize={selBox ? { width: selBox.width, height: selBox.height } : null}
                   />
                 )}
 
