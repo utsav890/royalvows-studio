@@ -65,7 +65,7 @@ export function ModernMinimalLayout({
       case 'hero': {
         const heroBg = customBg || theme.backgroundColor;
         return (
-          <section key="hero" {...clickProps} className={`relative min-h-[480px] flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.primaryColor }}>
+          <section key="hero" data-rv-section="hero" {...clickProps} className={`relative min-h-[480px] flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.primaryColor }}>
             <div className="max-w-4xl w-full px-4">
               <p className="text-xs uppercase tracking-[0.3em] mb-3 opacity-60">{content.announcement}</p>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light leading-tight mb-2" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>
@@ -82,7 +82,7 @@ export function ModernMinimalLayout({
 
       case 'blessings':
         return (
-          <section key="blessings" {...clickProps} className={`${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
+          <section key="blessings" data-rv-section="blessings" {...clickProps} className={`${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
             <div className="rv-hero-card max-w-2xl mx-auto">
               {content.blessingImageUrl ? (
                 <img src={content.blessingImageUrl} alt="Blessings" className="w-16 h-16 rounded-full object-cover mx-auto mb-4" />
@@ -98,7 +98,7 @@ export function ModernMinimalLayout({
 
       case 'couple':
         return (
-          <section key="couple" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
+          <section key="couple" data-rv-section="couple" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
             <div className="max-w-4xl mx-auto">
               <p className="text-xs uppercase tracking-[0.3em] font-light mb-1" style={{ color: theme.primaryColor }}>The Couple</p>
               <h2 className="text-2xl font-light mb-8" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>{bride(project)} &amp; {groom(project)}</h2>
@@ -173,7 +173,7 @@ export function ModernMinimalLayout({
 
       case 'venue':
         return (
-          <section key="venue" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
+          <section key="venue" data-rv-section="venue" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
             <div className="max-w-xl mx-auto p-6 rounded-xl" style={{ backgroundColor: theme.accentColor }}>
               <p className="text-xs uppercase tracking-[0.3em] font-light mb-1" style={{ color: theme.primaryColor }}>Venue &amp; Location</p>
               <h2 className="text-2xl font-light mb-2" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>{project.venue_name || 'Wedding Venue'}</h2>
@@ -197,7 +197,7 @@ export function ModernMinimalLayout({
 
       case 'family':
         return (
-          <section key="family" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
+          <section key="family" data-rv-section="family" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
             <div className="max-w-xl mx-auto p-6 rounded-xl" style={{ backgroundColor: theme.accentColor }}>
               <p className="text-xs uppercase tracking-[0.3em] font-light mb-1" style={{ color: theme.primaryColor }}>With Warmth</p>
               <h2 className="text-2xl font-light mb-3" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>Family Invitation</h2>
@@ -210,7 +210,7 @@ export function ModernMinimalLayout({
 
       case 'footer':
         return (
-          <footer key="footer" {...clickProps} className={`py-12 px-6 text-center border-t ${clickProps.className || ''}`} style={{ backgroundColor: theme.backgroundColor, borderColor: theme.secondaryColor, borderWidth: '1px', color: theme.textColor }}>
+          <footer key="footer" data-rv-section="footer" {...clickProps} className={`py-12 px-6 text-center border-t ${clickProps.className || ''}`} style={{ backgroundColor: theme.backgroundColor, borderColor: theme.secondaryColor, borderWidth: '1px', color: theme.textColor }}>
             <h2 className="text-2xl font-light" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>{bride(project)} &amp; {groom(project)}</h2>
             <p className="text-sm mt-1 opacity-60">{project.wedding_date || ''}</p>
             <p className="text-xs mt-2 opacity-50">{content.thankYouMessage}</p>

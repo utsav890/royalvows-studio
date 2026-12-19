@@ -12,6 +12,158 @@ import { createAnimationEngine } from './animationEngine';
 import { DEFAULT_ANIMATIONS, INTENSITY_MODIFIERS, SPEED_MODIFIERS } from './defaults';
 import { Play, Pause } from 'lucide-react';
 
+// 8-Point Resize Handle Component
+type ResizeHandleType = 'tl' | 'tc' | 'tr' | 'ml' | 'mr' | 'bl' | 'bc' | 'br';
+
+function ResizeHandle({
+  handle,
+  selectedElementId,
+  selBox,
+  content,
+  onUpdateElementStyle,
+  onUpdateElementPosition,
+  snapToGrid,
+  zoom,
+}: {
+  handle: ResizeHandleType;
+  selectedElementId: string;
+  selBox: { left: number; top: number; width: number; height: number };
+  content: WebsiteContentConfig;
+  onUpdateElementStyle?: (id: string, patch: Partial<ElementStyleConfig>) => void;
+  onUpdateElementPosition?: (id: string, pos: { x: number; y: number }) => void;
+  snapToGrid?: boolean;
+  zoom?: number;
+}) {
+  if (!onUpdateElementStyle) return null;
+
+  const styles = content.elementStyles?.[selectedElementId] || {};
+  const positions = content.elementPositions?.[selectedElementId] || { x: 0, y: 0 };
+  const initWidth = styles.width ?? selBox.width;
+  const initHeight = styles.height ?? selBox.height;
+  const aspectRatio = initHeight / initWidth;
+  const scale = (zoom ?? 100) / 100;
+
+  const handlePositions: Record<ResizeHandleType, { x: string; y: string; cursor: string }> = {
+    tl: { x: '-left-1.5', y: '-top-1.5', cursor: 'nwse-resize' },
+    tc: { x: 'left-1/2 -translate-x-1/2', y: '-top-1.5', cursor: 'ns-resize' },
+    tr: { x: '-right-1.5', y: '-top-1.5', cursor: 'nesw-resize' },
+    ml: { x: '-left-1.5', y: 'top-1/2 -translate-y-1/2', cursor: 'ew-resize' },
+    mr: { x: '-right-1.5', y: 'top-1/2 -translate-y-1/2', cursor: 'ew-resize' },
+    bl: { x: '-left-1.5', y: '-bottom-1.5', cursor: 'nesw-resize' },
+    bc: { x: 'left-1/2 -translate-x-1/2', y: '-bottom-1.5', cursor: 'ns-resize' },
+    br: { x: '-right-1.5', y: '-bottom-1.5', cursor: 'nwse-resize' },
+  };
+
+  const pos = handlePositions[handle] || handlePositions.tl;
+
+  const isLeftHandle = (h: ResizeHandleType) => h.startsWith('l') || h === 'tl' || h === 'bl';
+  const isRightHandle = (h: ResizeHandleType) => h.startsWith('r') || h === 'tr' || h === 'br';
+  const isTopHandle = (h: ResizeHandleType) => h.startsWith('t') || h === 'tl' || h === 'tr';
+  const isBottomHandle = (h: ResizeHandleType) => h.startsWith('b') || h === 'bl' || h === 'br';
+  const isCornerHandle = (h: ResizeHandleType) => h.length === 2 && !h.includes('c');
+
+  return (
+    <div
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const initW = initWidth;
+        const initH = initHeight;
+        const initX = positions.x;
+        const initY = positions.y;
+        const lockAspect = e.shiftKey;
+        const fromCenter = e.altKey;
+
+        const onMove = (ev: PointerEvent) => {
+          const dx = (ev.clientX - startX) / scale;
+          const dy = (ev.clientY - startY) / scale;
+
+          let newW = initW;
+          let newH = initH;
+          let newX = initX;
+          let newY = initY;
+
+          // Horizontal resizing
+          if (isLeftHandle(handle) || isRightHandle(handle) || handle === 'tc' || handle === 'bc') {
+            if (isLeftHandle(handle)) {
+              // Left handles - resize from left edge
+              if (handle !== 'tc' && handle !== 'bc') {
+                const deltaW = -dx * (fromCenter ? 2 : 1);
+                newW = Math.max(20, initW + deltaW);
+                if (!fromCenter) newX = initX - (newW - initW);
+              } else {
+                // Top/bottom center - horizontal resize from center
+                newW = Math.max(20, initW + dx * (handle === 'tc' ? -1 : 1));
+              }
+            } else {
+              // Right handles
+              const deltaW = dx * (fromCenter ? 2 : 1);
+              newW = Math.max(20, initW + deltaW);
+            }
+          }
+
+          // Vertical resizing
+          if (isTopHandle(handle) || isBottomHandle(handle) || handle === 'ml' || handle === 'mr') {
+            if (isTopHandle(handle)) {
+              // Top handles
+              if (handle !== 'ml' && handle !== 'mr') {
+                const deltaH = -dy * (fromCenter ? 2 : 1);
+                newH = Math.max(20, initH + deltaH);
+                if (!fromCenter) newY = initY - (newH - initH);
+              }
+            } else {
+              // Bottom handles
+              const deltaH = dy * (fromCenter ? 2 : 1);
+              newH = Math.max(20, initH + deltaH);
+            }
+          }
+
+          // Apply aspect ratio lock (Shift key)
+          if (lockAspect && aspectRatio > 0) {
+            if (isCornerHandle(handle) || handle === 'tc' || handle === 'bc') {
+              // Corner or top/bottom center - maintain aspect ratio based on width
+              newH = newW * aspectRatio;
+              if (handle === 'tl' || handle === 'bl' || handle === 'tc') newY = initY - (newH - initH);
+            } else if (handle === 'ml' || handle === 'mr') {
+              // Middle left/right - maintain aspect ratio based on height
+              newW = newH / aspectRatio;
+              if (handle === 'ml') newX = initX - (newW - initW);
+            }
+          }
+
+          // Snap to grid
+          if (snapToGrid) {
+            newW = Math.round(newW / 8) * 8;
+            newH = Math.round(newH / 8) * 8;
+            newX = Math.round(newX / 8) * 8;
+            newY = Math.round(newY / 8) * 8;
+          }
+
+          onUpdateElementStyle(selectedElementId, { width: newW, height: newH });
+          if (newX !== initX || newY !== initY) {
+            onUpdateElementPosition?.(selectedElementId, { x: newX, y: newY });
+          }
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      }}
+      title="Drag to resize (Shift: lock aspect, Alt: from center)"
+      className={`pointer-events-auto absolute w-3 h-3 bg-white border-2 border-[#286fd1] rounded-sm shadow ${pos.cursor}`}
+      style={{
+        left: pos.x,
+        top: pos.y,
+      }}
+    />
+  );
+}
+
 interface RoyalBurgundyWebsiteProps {
   project: Project;
   theme: WebsiteThemeConfig;
@@ -35,6 +187,16 @@ interface RoyalBurgundyWebsiteProps {
   onUpdateElementStyle?: (id: string, patch: Partial<ElementStyleConfig>) => void;
   onReportElementIds?: (ids: string[]) => void;
   onReportSelectionBox?: (box: { left: number; top: number; width: number; height: number } | null) => void;
+  // Canvas Navigation
+  activeTool?: 'select' | 'pan' | 'rectangle' | 'circle' | 'line' | 'pen' | 'text';
+  panOffset?: { x: number; y: number };
+  onPanOffsetChange?: (offset: { x: number; y: number }) => void;
+  // Guides
+  guides?: { x: number[]; y: number[] };
+  onGuidesChange?: (guides: { x: number[]; y: number[] }) => void;
+  // Marquee Selection
+  marquee?: { x: number; y: number; width: number; height: number } | null;
+  onMarqueeChange?: (marquee: { x: number; y: number; width: number; height: number } | null) => void;
 }
 
 export function RoyalBurgundyWebsite({
@@ -60,6 +222,13 @@ export function RoyalBurgundyWebsite({
   onUpdateElementStyle,
   onReportElementIds,
   onReportSelectionBox,
+  activeTool = 'select',
+  panOffset = { x: 0, y: 0 },
+  onPanOffsetChange,
+  guides = { x: [], y: [] },
+  onGuidesChange,
+  marquee,
+  onMarqueeChange,
 }: RoyalBurgundyWebsiteProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -70,6 +239,8 @@ export function RoyalBurgundyWebsite({
   const [transitionPulse, setTransitionPulse] = useState(false);
   const [showCenterGuide, setShowCenterGuide] = useState(false);
   const [selBox, setSelBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const [showGuides] = useState(true);
+  const [snapToGuides] = useState(true);
   const isUdaipur = theme.layoutVariant === 'udaipur-blue-city';
   const isEditMode = Boolean(onUpdateElementPosition);
 
@@ -225,10 +396,33 @@ export function RoyalBurgundyWebsite({
     }
   }, [animFocus?.nonce, animFocus?.kind, animFocus?.section, isUdaipur]);
 
-  // Apply saved elementPositions, elementStyles, and selection highlight to [data-rv-drag] elements
+  // Auto-tag untagged editable elements across ALL templates & custom pages,
+  // then apply saved elementPositions, elementStyles, and selection highlight to [data-rv-drag] elements
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
+
+    // Ensure every section/footer has a stable data-rv-section id and editable child tags
+    const secNodes = root.querySelectorAll<HTMLElement>('section, footer');
+    secNodes.forEach((sec, sIdx) => {
+      if (!sec.getAttribute('data-rv-section')) {
+        sec.setAttribute('data-rv-section', `sec-${sIdx}`);
+      }
+      const secId = sec.getAttribute('data-rv-section') || `sec-${sIdx}`;
+      const tagCounts: Record<string, number> = {};
+      sec.querySelectorAll<HTMLElement>('h1, h2, h3, h4, p, blockquote, img').forEach((node) => {
+        if (node.getAttribute('aria-hidden') === 'true') return;
+        if (node.closest('.rv-card-veil, .rv-sec-bg-overlay, .rv-floating-petals')) return;
+        if (node.closest('[data-rv-drag]') && !node.hasAttribute('data-rv-drag')) return;
+        if (!node.hasAttribute('data-rv-drag')) {
+          const tag = node.tagName.toLowerCase();
+          const idx = tagCounts[tag] || 0;
+          tagCounts[tag] = idx + 1;
+          node.setAttribute('data-rv-drag', `${secId}-${tag}-${idx}`);
+        }
+      });
+    });
+
     const positions = content.elementPositions || {};
     const styles = content.elementStyles || {};
     const foundIds: string[] = [];
@@ -462,70 +656,169 @@ export function RoyalBurgundyWebsite({
   }, [isEditMode, selectedElementId, content.elementPositions, onUpdateElementPosition]);
 
   const handleContainerPointerDown = (e: React.PointerEvent) => {
-    if (!isEditMode || !onUpdateElementPosition) return;
+    if (!isEditMode) return;
+    
     const target = e.target as HTMLElement | null;
     const tag = (target?.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a') {
-      // Allow normal interaction on inputs/buttons unless dragging a data-rv-drag wrapper directly
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-    }
-    const dragEl = target?.closest<HTMLElement>('[data-rv-drag]');
-    if (!dragEl) {
-      onSelectElement?.(null);
+    
+    // Pan Tool - Space + drag or middle mouse or H tool
+    if (activeTool === 'pan' || e.button === 1 || (e.shiftKey && e.button === 0)) {
+      e.preventDefault();
+      if (!onPanOffsetChange) return;
+      
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const initPanX = panOffset.x;
+      const initPanY = panOffset.y;
+      
+      const onMove = (ev: PointerEvent) => {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        onPanOffsetChange({ x: initPanX + dx, y: initPanY + dy });
+      };
+      
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
       return;
     }
-    const id = dragEl.getAttribute('data-rv-drag');
-    if (!id) return;
-    onSelectElement?.(id, e.shiftKey);
-    if (content.elementStyles?.[id]?.locked) return;
-
-    const scale = zoom / 100;
-
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const init = content.elementPositions?.[id] || { x: 0, y: 0 };
-    let moved = false;
-    let lastX = init.x;
-    let lastY = init.y;
-
-    const onMove = (ev: PointerEvent) => {
-      // Account for zoom scale: pointer movement in screen space needs to be divided by scale
-      // to get document coordinates
-      const dx = (ev.clientX - startX) / scale;
-      const dy = (ev.clientY - startY) / scale;
-      if (!moved && Math.hypot(dx, dy) < 4) return;
-      moved = true;
-      document.body.style.userSelect = 'none';
-      let nx = Math.round(init.x + dx);
-      let ny = Math.round(init.y + dy);
-      if (snapToGrid) {
-        nx = Math.round(nx / 8) * 8;
-        ny = Math.round(ny / 8) * 8;
+    
+    // Marquee Selection (Select tool + drag on empty space)
+    if (activeTool === 'select') {
+      const marqueeTarget = target?.closest<HTMLElement>('[data-rv-drag]');
+      if (!marqueeTarget) {
+        // Start marquee selection
+        if (!onMarqueeChange) return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        
+        const onMove = (ev: PointerEvent) => {
+          const x = Math.min(startX, ev.clientX);
+          const y = Math.min(startY, ev.clientY);
+          const width = Math.abs(ev.clientX - startX);
+          const height = Math.abs(ev.clientY - startY);
+          onMarqueeChange({ x, y, width, height });
+        };
+        
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          // Convert marquee to selection
+          if (marquee && marquee.width > 10 && marquee.height > 10 && onSelectElement) {
+            const scale = zoom / 100;
+            const containerRect = containerRef.current?.getBoundingClientRect();
+            if (containerRect) {
+              const docX = (marquee.x - containerRect.left) / scale;
+              const docY = (marquee.y - containerRect.top) / scale;
+              const docWidth = marquee.width / scale;
+              const docHeight = marquee.height / scale;
+              
+              // Find elements within marquee
+              const elements = content.canvasElements || [];
+              const selectedIds: string[] = [];
+              elements.forEach((el) => {
+                const elPos = content.elementPositions?.[el.id] || { x: 0, y: 0 };
+                const elWidth = content.elementStyles?.[el.id]?.width ?? 100;
+                const elHeight = content.elementStyles?.[el.id]?.height ?? 100;
+                const elX = elPos.x;
+                const elY = elPos.y;
+                
+                if (elX + elWidth >= docX && elX <= docX + docWidth &&
+                    elY + elHeight >= docY && elY <= docY + docHeight) {
+                  selectedIds.push(el.id);
+                }
+              });
+              
+              if (selectedIds.length > 0) {
+                onSelectElement?.(selectedIds[0], true);
+                selectedIds.slice(1).forEach(id => onSelectElement?.(id, true));
+              } else {
+                onSelectElement?.(null);
+              }
+            }
+          };
+          onMarqueeChange?.(null);
+        };
+        
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        return;
       }
-      if (Math.abs(nx) <= 6) {
-        nx = 0;
-        setShowCenterGuide(true);
-      } else {
+      
+      // Element Drag (existing behavior)
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      const dragEl = target?.closest<HTMLElement>('[data-rv-drag]');
+      if (!dragEl) {
+        onSelectElement?.(null);
+        return;
+      }
+      const id = dragEl.getAttribute('data-rv-drag');
+      if (!id) return;
+      onSelectElement?.(id, e.shiftKey);
+      if (content.elementStyles?.[id]?.locked) return;
+
+      const scale = zoom / 100;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const init = content.elementPositions?.[id] || { x: 0, y: 0 };
+      const st = content.elementStyles?.[id] || {};
+      const extraTransforms: string[] = [];
+      if (st.scale !== undefined && st.scale !== 1) extraTransforms.push(`scale(${st.scale})`);
+      if (st.flipX) extraTransforms.push('scaleX(-1)');
+      if (st.flipY) extraTransforms.push('scaleY(-1)');
+      if (st.rotate !== undefined && st.rotate !== 0) extraTransforms.push(`rotate(${st.rotate}deg)`);
+      const extraTfStr = extraTransforms.length ? ` ${extraTransforms.join(' ')}` : '';
+      let moved = false;
+      let lastX = init.x;
+      let lastY = init.y;
+
+      const onMove = (ev: PointerEvent) => {
+        const dx = (ev.clientX - startX) / scale;
+        const dy = (ev.clientY - startY) / scale;
+        if (!moved && Math.hypot(dx, dy) < 4) return;
+        moved = true;
+        document.body.style.userSelect = 'none';
+        let nx = Math.round(init.x + dx);
+        let ny = Math.round(init.y + dy);
+        if (snapToGrid) {
+          nx = Math.round(nx / 8) * 8;
+          ny = Math.round(ny / 8) * 8;
+        }
+        // Snap to guides
+        if (snapToGuides) {
+          guides.x.forEach(gx => { if (Math.abs(nx - gx) < 8 / scale) nx = gx; });
+          guides.y.forEach(gy => { if (Math.abs(ny - gy) < 8 / scale) ny = gy; });
+        }
+        if (Math.abs(nx) <= 6) {
+          nx = 0;
+          setShowCenterGuide(true);
+        } else {
+          setShowCenterGuide(false);
+        }
+        lastX = nx;
+        lastY = ny;
+        dragEl.style.transform = `translate(${nx}px, ${ny}px)${extraTfStr}`;
+      };
+
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        document.body.style.userSelect = '';
         setShowCenterGuide(false);
-      }
-      lastX = nx;
-      lastY = ny;
-      // Apply transform directly for immediate visual feedback
-      dragEl.style.transform = `translate(${nx}px, ${ny}px)`;
-    };
+        if (moved) {
+          onUpdateElementPosition?.(id, { x: lastX, y: lastY });
+        }
+      };
 
-    const onUp = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      document.body.style.userSelect = '';
-      setShowCenterGuide(false);
-      if (moved) {
-        onUpdateElementPosition(id, { x: lastX, y: lastY });
-      }
-    };
-
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
   };
 
   // Hide floating RSVP pill when #udaipur-rsvp footer is in view
@@ -726,13 +1019,60 @@ export function RoyalBurgundyWebsite({
     if (!dragEl) return;
     const id = dragEl.getAttribute('data-rv-drag');
     if (!id || content.elementStyles?.[id]?.locked) return;
-    if (dragEl.tagName.toLowerCase() === 'img' || dragEl.childElementCount > 0) return;
+    const tag = dragEl.tagName.toLowerCase();
+    if (tag === 'img' || tag === 'svg' || dragEl.childElementCount > 0) return;
+
     e.stopPropagation();
-    const current = dragEl.textContent || '';
-    const updated = window.prompt('Edit text:', current);
-    if (updated !== null && updated !== current) {
-      onUpdateElementStyle(id, { textOverride: updated });
+    const originalText = dragEl.textContent || '';
+    const prevOutline = dragEl.style.outline;
+    const prevCursor = dragEl.style.cursor;
+    dragEl.contentEditable = 'true';
+    dragEl.style.outline = '2px solid #C8A04C';
+    dragEl.style.outlineOffset = '4px';
+    dragEl.style.cursor = 'text';
+    dragEl.focus();
+
+    // Place caret / select text cleanly
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(dragEl);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    } catch {
+      // ignore selection errors
     }
+
+    const cleanup = () => {
+      dragEl.contentEditable = 'false';
+      dragEl.style.outline = prevOutline;
+      dragEl.style.cursor = prevCursor;
+      dragEl.removeEventListener('blur', onBlur);
+      dragEl.removeEventListener('keydown', onKeyDown);
+    };
+
+    const commit = () => {
+      const next = (dragEl.textContent || '').trim();
+      cleanup();
+      if (next !== originalText.trim()) {
+        onUpdateElementStyle(id, { textOverride: next });
+      }
+    };
+
+    const onBlur = () => commit();
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        dragEl.textContent = originalText;
+        cleanup();
+      } else if (ev.key === 'Enter' && !ev.shiftKey && (tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4')) {
+        ev.preventDefault();
+        commit();
+      }
+    };
+
+    dragEl.addEventListener('blur', onBlur);
+    dragEl.addEventListener('keydown', onKeyDown);
   };
 
   const scale = zoom / 100;
@@ -814,6 +1154,13 @@ export function RoyalBurgundyWebsite({
           <div
             aria-hidden="true"
             className="absolute top-0 left-4 right-0 h-4 bg-white/85 border-b border-champagne-300 z-30 pointer-events-none flex items-end text-[8px] font-mono text-dark-brown-600 overflow-hidden"
+            onClick={(e) => {
+              if (!onGuidesChange) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const x = e.clientX - rect.left;
+              onGuidesChange({ x: [...guides.x, x], y: guides.y });
+            }}
+            style={{ cursor: 'crosshair' }}
           >
             {Array.from({ length: 18 }).map((_, i) => (
               <span key={i} className="w-12 shrink-0 border-l border-champagne-400 pl-0.5">
@@ -824,6 +1171,13 @@ export function RoyalBurgundyWebsite({
           <div
             aria-hidden="true"
             className="absolute top-4 left-0 bottom-0 w-4 bg-white/85 border-r border-champagne-300 z-30 pointer-events-none flex flex-col text-[8px] font-mono text-dark-brown-600 overflow-hidden"
+            onClick={(e) => {
+              if (!onGuidesChange) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const y = e.clientY - rect.top;
+              onGuidesChange({ x: guides.x, y: [...guides.y, y] });
+            }}
+            style={{ cursor: 'crosshair' }}
           >
             {Array.from({ length: 24 }).map((_, i) => (
               <span key={i} className="h-12 shrink-0 border-t border-champagne-400 pt-0.5 writing-mode-vertical">
@@ -831,6 +1185,32 @@ export function RoyalBurgundyWebsite({
               </span>
             ))}
           </div>
+        </>
+      )}
+      {showGuides && isEditMode && (
+        <>
+          {guides.x.map((gx, i) => (
+            <div
+              key={`guide-x-${i}`}
+              className="absolute top-0 bottom-0 w-px bg-[#286fd1]/60 pointer-events-none z-20"
+              style={{ left: `${gx}px` }}
+              onDoubleClick={() => {
+                const newX = guides.x.filter((_, idx) => idx !== i);
+                onGuidesChange?.({ x: newX, y: guides.y });
+              }}
+            />
+          ))}
+          {guides.y.map((gy, i) => (
+            <div
+              key={`guide-y-${i}`}
+              className="absolute left-0 right-0 h-px bg-[#286fd1]/60 pointer-events-none z-20"
+              style={{ top: `${gy}px` }}
+              onDoubleClick={() => {
+                const newY = guides.y.filter((_, idx) => idx !== i);
+                onGuidesChange?.({ x: guides.x, y: newY });
+              }}
+            />
+          ))}
         </>
       )}
       {isEditMode && selectedElementId && selBox && !content.elementStyles?.[selectedElementId]?.locked && (
@@ -865,39 +1245,18 @@ export function RoyalBurgundyWebsite({
             title="Drag horizontally to rotate"
             className="pointer-events-auto absolute -top-6 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#286fd1] shadow cursor-grab"
           />
-          {/* Corner Resize Handles */}
-          {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
-            <div
-              key={corner}
-              onPointerDown={(e) => {
-                e.stopPropagation();
-                if (!onUpdateElementStyle) return;
-                const startX = e.clientX;
-                const initScale = content.elementStyles?.[selectedElementId]?.scale ?? 1;
-                const sign = corner === 'tl' || corner === 'bl' ? -1 : 1;
-                const onMove = (ev: PointerEvent) => {
-                  const nextScale = Number(
-                    Math.max(0.4, Math.min(2.2, initScale + ((ev.clientX - startX) * sign) / 140)).toFixed(2)
-                  );
-                  onUpdateElementStyle(selectedElementId, { scale: nextScale });
-                };
-                const onUp = () => {
-                  window.removeEventListener('pointermove', onMove);
-                  window.removeEventListener('pointerup', onUp);
-                };
-                window.addEventListener('pointermove', onMove);
-                window.addEventListener('pointerup', onUp);
-              }}
-              title="Drag to resize"
-              className={`pointer-events-auto absolute w-2.5 h-2.5 bg-white border-2 border-[#286fd1] rounded-sm shadow cursor-nwse-resize ${
-                corner === 'tl'
-                  ? '-top-1.5 -left-1.5'
-                  : corner === 'tr'
-                    ? '-top-1.5 -right-1.5'
-                    : corner === 'bl'
-                      ? '-bottom-1.5 -left-1.5'
-                      : '-bottom-1.5 -right-1.5'
-              }`}
+          {/* 8-Point Resize Handles */}
+          {(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br'] as const).map((handle) => (
+            <ResizeHandle
+              key={handle}
+              handle={handle}
+              selectedElementId={selectedElementId}
+              selBox={selBox}
+              content={content}
+              onUpdateElementStyle={onUpdateElementStyle}
+              onUpdateElementPosition={onUpdateElementPosition}
+              snapToGrid={snapToGrid}
+              zoom={zoom}
             />
           ))}
         </div>

@@ -71,7 +71,7 @@ export function RoyalFramedLayout({
       case 'hero': {
         const heroBg = customBg || `radial-gradient(circle at top, ${theme.primaryColor}, #0A3540)`;
         return (
-          <section key="hero" {...clickProps} className={`relative min-h-[580px] flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.accentColor }}>
+          <section key="hero" data-rv-section="hero" {...clickProps} className={`relative min-h-[580px] flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.accentColor }}>
             <div className="rv-hero-card max-w-lg w-full px-8 py-12 rounded-full border-4 border-double shadow-2xl" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(0,0,0,0.25)' }}>
               <p className="font-hindi text-xl mb-2" style={{ color: theme.secondaryColor }}>ॐ शुभ विवाह</p>
               <p className="text-xs uppercase tracking-[0.2em] mb-3 opacity-90">{content.announcement}</p>
@@ -87,7 +87,7 @@ export function RoyalFramedLayout({
 
       case 'blessings':
         return (
-          <section key="blessings" {...clickProps} className={`${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
+          <section key="blessings" data-rv-section="blessings" {...clickProps} className={`${secPad} ${secBorder} ${clickProps.className || ''} px-6 text-center`} style={{ ...wrapStyle, borderColor: theme.secondaryColor }}>
             <div className="max-w-2xl mx-auto">
               {content.blessingImageUrl ? (
                 <img src={content.blessingImageUrl} alt="Blessings" className="w-24 h-24 rounded-full object-cover mx-auto mb-4 border-4 border-double" style={{ borderColor: theme.secondaryColor }} />
@@ -103,7 +103,7 @@ export function RoyalFramedLayout({
 
       case 'couple':
         return (
-          <section key="couple" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
+          <section key="couple" data-rv-section="couple" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
             <div className="max-w-2xl mx-auto">
               <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>The Couple</p>
               <h2 className="text-3xl font-semibold mb-6" style={{ ...headingStyle, color: theme.primaryColor }}>{bride(project)} &amp; {groom(project)}</h2>
@@ -176,7 +176,7 @@ export function RoyalFramedLayout({
 
       case 'venue':
         return (
-          <section key="venue" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
+          <section key="venue" data-rv-section="venue" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
             <div className="max-w-xl mx-auto bg-white p-8 rounded-2xl border-4 border-double shadow-sm" style={{ borderColor: theme.secondaryColor }}>
               <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>Venue &amp; Location</p>
               <h2 className="text-3xl font-semibold mb-2" style={{ ...headingStyle, color: theme.primaryColor }}>{project.venue_name || 'Wedding Venue'}</h2>
@@ -200,7 +200,7 @@ export function RoyalFramedLayout({
 
       case 'family':
         return (
-          <section key="family" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
+          <section key="family" data-rv-section="family" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
             <div className="max-w-xl mx-auto bg-white p-8 rounded-2xl border-4 border-double shadow-sm" style={{ borderColor: theme.secondaryColor }}>
               <p className="text-xs uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: theme.primaryColor }}>With Warmth</p>
               <h2 className="text-3xl font-semibold mb-3" style={{ ...headingStyle, color: theme.primaryColor }}>Family Invitation</h2>
@@ -213,7 +213,7 @@ export function RoyalFramedLayout({
 
       case 'footer':
         return (
-          <footer key="footer" {...clickProps} className={`py-12 px-6 text-center border-t-4 border-double ${clickProps.className || ''}`} style={{ backgroundColor: theme.primaryColor, borderColor: theme.secondaryColor, color: theme.accentColor }}>
+          <footer key="footer" data-rv-section="footer" {...clickProps} className={`py-12 px-6 text-center border-t-4 border-double ${clickProps.className || ''}`} style={{ backgroundColor: theme.primaryColor, borderColor: theme.secondaryColor, color: theme.accentColor }}>
             <h2 className="text-3xl font-semibold" style={{ ...headingStyle, color: theme.secondaryColor }}>{bride(project)} &amp; {groom(project)}</h2>
             <p className="text-sm mt-1 opacity-90">{project.wedding_date || ''}</p>
             <p className="text-xs mt-2 opacity-75">{content.thankYouMessage}</p>
