@@ -34,6 +34,7 @@ interface RoyalBurgundyWebsiteProps {
   onUpdateElementPosition?: (id: string, pos: { x: number; y: number }) => void;
   onUpdateElementStyle?: (id: string, patch: Partial<ElementStyleConfig>) => void;
   onReportElementIds?: (ids: string[]) => void;
+  onReportSelectionBox?: (box: { left: number; top: number; width: number; height: number } | null) => void;
 }
 
 export function RoyalBurgundyWebsite({
@@ -58,6 +59,7 @@ export function RoyalBurgundyWebsite({
   onUpdateElementPosition,
   onUpdateElementStyle,
   onReportElementIds,
+  onReportSelectionBox,
 }: RoyalBurgundyWebsiteProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -70,6 +72,14 @@ export function RoyalBurgundyWebsite({
   const [selBox, setSelBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const isUdaipur = theme.layoutVariant === 'udaipur-blue-city';
   const isEditMode = Boolean(onUpdateElementPosition);
+
+  // Reset center guide when edit mode changes or component unmounts
+  useEffect(() => {
+    if (!isEditMode) {
+      setShowCenterGuide(false);
+    }
+    return () => setShowCenterGuide(false);
+  }, [isEditMode]);
 
   const openingGate = content.animations?.openingGate || (isUdaipur ? 'skip' : 'royal-doors');
   const veilEnabled = Boolean(content.enableVeilIntro) && openingGate !== 'skip';
@@ -284,6 +294,11 @@ export function RoyalBurgundyWebsite({
         el.style.borderRadius = st.borderRadius !== undefined ? `${st.borderRadius}px` : '';
       }
 
+      // Width, height, and object-fit for images
+      if (st.width !== undefined) el.style.width = `${st.width}px`;
+      if (st.height !== undefined) el.style.height = `${st.height}px`;
+      if (st.objectFit) el.style.objectFit = st.objectFit;
+
       const filters: string[] = [];
       if (st.filterBrightness !== undefined && st.filterBrightness !== 100) filters.push(`brightness(${st.filterBrightness}%)`);
       if (st.filterContrast !== undefined && st.filterContrast !== 100) filters.push(`contrast(${st.filterContrast}%)`);
@@ -320,17 +335,21 @@ export function RoyalBurgundyWebsite({
         const docWidth = rect.width / (zoom / 100);
         const docHeight = rect.height / (zoom / 100);
         
-        setSelBox({
+        const newSelBox = {
           left: docLeft,
           top: docTop,
           width: docWidth,
           height: docHeight,
-        });
+        };
+        setSelBox(newSelBox);
+        onReportSelectionBox?.(newSelBox);
       } else {
         setSelBox(null);
+        onReportSelectionBox?.(null);
       }
     } else {
       setSelBox(null);
+      onReportSelectionBox?.(null);
     }
     onReportElementIds?.(foundIds);
   }, [
@@ -694,6 +713,10 @@ export function RoyalBurgundyWebsite({
     }
   };
 
+  const scale = zoom / 100;
+  // Fixed document width for desktop layout (used for drop coordinate conversion)
+  const documentWidth = isMobilePreview ? 390 : 860;
+
   return (
     <div
       ref={containerRef}
@@ -712,9 +735,8 @@ export function RoyalBurgundyWebsite({
         try {
           const asset = JSON.parse(raw) as { id: string; label: string; svg: string };
           const r = containerRef.current?.getBoundingClientRect();
-          const scale = zoom / 100;
           // Convert screen coordinates to document coordinates (accounting for zoom)
-          const x = r ? Math.round((e.clientX - r.left) / scale - r.width / 2 / scale) : 0;
+          const x = r ? Math.round((e.clientX - r.left) / scale - documentWidth / 2) : 0;
           const y = r ? Math.round((e.clientY - r.top) / scale - 120 / scale) : 0;
           onDropAsset(asset, x, y);
         } catch {
@@ -733,16 +755,21 @@ export function RoyalBurgundyWebsite({
       data-rv-countdown={content.animations?.countdownTick || 'static'}
       data-rv-ambience={bgAmbience}
       data-rv-transition={secTransition}
-      className="relative w-full min-h-full rounded-xl shadow-inner border border-champagne-200 rv-safe-bottom"
+      className="relative min-h-full rounded-xl shadow-inner border border-champagne-200 rv-safe-bottom"
       style={{
         ...bodyStyle,
         ...cssVars,
         ['--rv-anim-duration-mult' as string]: String(durMult),
         backgroundColor: theme.backgroundColor,
         color: textColor,
-        overflowX: 'clip',
+        overflowX: 'hidden',
+        width: '100%',
+        maxWidth: '100%',
+        zoom: isPreview && scale !== 1 ? scale : undefined,
       }}
     >
+      {/* Inner wrapper spans full container width so text and Hindi glyphs never clip */}
+      <div className="min-h-full w-full">
       {showGrid && isEditMode && (
         <div
           aria-hidden="true"
@@ -969,5 +996,6 @@ export function RoyalBurgundyWebsite({
         />
       )}
     </div>
+      </div>
   );
 }

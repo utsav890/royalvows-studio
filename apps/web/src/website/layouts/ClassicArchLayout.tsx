@@ -137,8 +137,8 @@ export function ClassicArchLayout({
               <div className="w-10 h-10 mx-auto mb-3 rounded-full flex items-center justify-center border" style={{ borderColor: theme.secondaryColor, backgroundColor: 'rgba(197,160,89,0.16)', color: theme.secondaryColor }}>
                 <span className="text-base" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif` }}>ॐ</span>
               </div>
-              <p data-rv-drag="hero-announcement" className="text-[11px] sm:text-xs uppercase tracking-[0.2em] mb-3 opacity-90 max-w-[82%] mx-auto">{content.announcement}</p>
-              <h1 data-rv-drag="hero-names" className="font-semibold leading-tight" style={{ ...headingStyle, color: '#FBF7F0', fontSize: 'clamp(2rem, 8vw, 3.25rem)', overflowWrap: 'anywhere' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
+              <p data-rv-drag="hero-announcement" className="text-[11px] sm:text-xs uppercase tracking-[0.18em] leading-relaxed mb-3 opacity-90 w-full max-w-[92%] px-2 mx-auto break-words">{content.announcement}</p>
+              <h1 data-rv-drag="hero-names" className="font-semibold leading-tight py-1 px-2 break-words" style={{ ...headingStyle, color: '#FBF7F0', fontSize: 'clamp(2rem, 8vw, 3.25rem)', overflowWrap: 'anywhere' }}>{bride(project)} <span style={{ color: theme.secondaryColor }}>&amp;</span> {groom(project)}</h1>
               {renderDivider(theme, 'diamond')}
               <p data-rv-drag="hero-date" className="text-lg font-medium" style={{ ...headingStyle, color: theme.secondaryColor }}>{project.wedding_date || 'Date TBD'} {project.wedding_time ? `· ${project.wedding_time}` : ''}</p>
               <p data-rv-drag="hero-venue" className="text-sm mt-1 opacity-90">{project.venue_name || 'Venue TBD'}</p>
@@ -157,7 +157,7 @@ export function ClassicArchLayout({
               ) : (
                 <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl border-2" style={{ ...blessingStyle, borderColor: theme.secondaryColor, color: theme.primaryColor }}>ॐ</div>
               )}
-              <h2 className="text-3xl font-semibold mb-2" style={{ ...blessingStyle, color: theme.primaryColor }}>{content.hindiBlessing}</h2>
+              <h2 className="text-3xl font-semibold leading-relaxed py-1 px-2 mb-2 break-words" style={{ ...blessingStyle, color: theme.primaryColor }}>{content.hindiBlessing}</h2>
               {renderDivider(theme, 'diamond')}
               <p className="text-sm opacity-80">{content.blessingSubtitle}</p>
             </div>

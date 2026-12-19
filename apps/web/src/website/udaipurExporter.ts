@@ -16,8 +16,8 @@ export function generateUdaipurStandaloneHtml(
   content: WebsiteContentConfig,
   assetOverrides: Record<string, string> = {}
 ): string {
-  const bride = project.bride_name || 'Ananya';
-  const groom = project.groom_name || 'Aarav';
+  const bride = project.bride_name?.trim() || 'Bride';
+  const groom = project.groom_name?.trim() || 'Groom';
   const anim = {
     heroEntrance: content.animations?.heroEntrance || 'majestic-bloom',
     cardRevealStyle: content.animations?.cardRevealStyle || '3d-flip',

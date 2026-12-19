@@ -14,8 +14,8 @@ interface LayoutProps {
   onNavigateSection?: (id: WebsiteSectionId) => void;
 }
 
-const brideName = (project: Project) => project.bride_name || 'Ananya';
-const groomName = (project: Project) => project.groom_name || 'Aarav';
+const brideName = (project: Project) => project.bride_name?.trim() || 'Bride';
+const groomName = (project: Project) => project.groom_name?.trim() || 'Groom';
 
 /** Ornate Rajasthani Jharokha Arch SVG frame + photo/illustration */
 function JharokhaArchCard({
@@ -31,7 +31,7 @@ function JharokhaArchCard({
   delayMs: number;
   isGroom?: boolean;
 }) {
-  const initial = name.charAt(0).toUpperCase() || (isGroom ? 'A' : 'B');
+  const initial = name.charAt(0).toUpperCase() || (isGroom ? 'G' : 'B');
   return (
     <div
       className="udaipur-arch-reveal flex flex-col items-center"
@@ -338,7 +338,7 @@ export function UdaipurBlueCityLayout({
         key="hero"
         data-rv-section="hero"
         {...sectionClick('hero')}
-        className={`relative rv-hero-vh min-h-[700px] sm:min-h-[820px] px-4 sm:px-8 pt-12 pb-20 text-center overflow-hidden flex flex-col justify-center ${sectionClick('hero').className || ''}`}
+        className={`relative min-h-[520px] sm:min-h-[600px] px-4 sm:px-8 pt-8 pb-12 text-center overflow-hidden flex flex-col justify-center ${sectionClick('hero').className || ''}`}
         style={{
           background: 'linear-gradient(180deg, #b8cef5 0%, #9bb7e8 55%, #84a6e0 100%)',
         }}
@@ -365,10 +365,10 @@ export function UdaipurBlueCityLayout({
 
         <div className="rv-hero-card relative z-10 max-w-4xl mx-auto w-full">
           {/* Hindi Blessing Header */}
-          <p data-rv-drag="hero-blessing" className="text-lg sm:text-xl mb-1 drop-shadow-[0_1px_2px_rgba(250,246,239,0.9)]" style={{ ...blessingFont, color: '#0f1c30' }}>
+          <p data-rv-drag="hero-blessing" className="text-lg sm:text-xl leading-relaxed py-1 px-2 max-w-full break-words mb-1 drop-shadow-[0_1px_2px_rgba(250,246,239,0.9)]" style={{ ...blessingFont, color: '#0f1c30' }}>
             {content.hindiBlessing || 'ॐ श्री गणेशाय नमः'}
           </p>
-          <p data-rv-drag="hero-location" className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-2 text-[#0f1c30]/85 drop-shadow-[0_1px_2px_rgba(250,246,239,0.8)]">
+          <p data-rv-drag="hero-location" className="text-[11px] uppercase tracking-[0.22em] font-semibold px-2 max-w-full break-words mb-2 text-[#0f1c30]/85 drop-shadow-[0_1px_2px_rgba(250,246,239,0.8)]">
             {content.heroLocationLabel || 'Udaipur · City of Lakes'}
           </p>
 
@@ -384,7 +384,7 @@ export function UdaipurBlueCityLayout({
               <JharokhaArchCard
                 name={groom}
                 roleLabel="The Groom"
-                photoUrl={content.groomPhotoUrl || '/assets/templates/udaipur-groom-portrait.jpg'}
+                photoUrl={content.groomPhotoUrl || undefined}
                 delayMs={0}
                 isGroom
               />
@@ -422,7 +422,7 @@ export function UdaipurBlueCityLayout({
               <JharokhaArchCard
                 name={bride}
                 roleLabel="The Bride"
-                photoUrl={content.bridePhotoUrl || '/assets/templates/udaipur-bride-portrait.jpg'}
+                photoUrl={content.bridePhotoUrl || undefined}
                 delayMs={600}
               />
             </div>
@@ -821,7 +821,7 @@ export function UdaipurBlueCityLayout({
   );
 
   return (
-    <div className="w-full" style={{ backgroundColor: '#faf6ef', color: '#0f1c30', overflowX: 'clip' }}>
+    <div className="w-full" style={{ backgroundColor: '#F8F3E8', color: '#102747', overflowX: 'hidden' }}>
       {enabledSections.map((sec) => {
         if (sectionMap[sec.id]) return sectionMap[sec.id];
         if (String(sec.id).startsWith('custom-')) {
