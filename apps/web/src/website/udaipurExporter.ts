@@ -4,6 +4,69 @@ import { generateAnimationStylesheet } from './animationEngine';
 import { sanitizeCustomHtml, scopeSectionCss } from './CinematicElements';
 import { generateMobileOverridesCss } from './designDocument';
 
+/** Map of known Google Fonts to their available weights for optimal loading */
+const GOOGLE_FONT_WEIGHTS: Record<string, string> = {
+  'Cinzel': '500;600;700',
+  'Cormorant Garamond': 'ital,wght@0,500;0,600;0,700;1,500',
+  'DM Sans': '400;500;600',
+  'Great Vibes': '',
+  'Playfair Display': 'ital,wght@0,500;0,600;0,700;1,500',
+  'Poppins': '400;500;600',
+  'Tiro Devanagari Hindi': '',
+  'Noto Sans Gurmukhi': '400;600',
+  'Noto Serif Bengali': '400;600',
+  'Noto Serif Tamil': '400;600',
+  'Dancing Script': '600',
+  'Rozha One': '',
+  'Inter': '400;500;600;700',
+  'Montserrat': '400;500;600;700',
+  'Lora': '400;500;600;700',
+  'Merriweather': '400;700;900',
+  'Libre Baskerville': '400;700',
+  'Josefin Sans': '400;600;700',
+  'Quicksand': '400;500;600;700',
+  'Nunito': '400;600;700',
+  'Raleway': '400;500;600;700',
+};
+
+/** Build Google Fonts <link> href from a set of font families */
+function buildGoogleFontsHref(fontFamilies: Set<string>): string {
+  const families = Array.from(fontFamilies)
+    .filter((f) => f && f !== 'Georgia' && f !== 'serif' && f !== 'sans-serif' && f !== 'system-ui')
+    .map((f) => {
+      const weights = GOOGLE_FONT_WEIGHTS[f] || '400;500;600;700';
+      return weights ? `${f.replace(/\s+/g, '+')}:${weights}` : f.replace(/\s+/g, '+');
+    })
+    .join('&family=');
+  return families ? `https://fonts.googleapis.com/css2?family=${families}&display=swap` : '';
+}
+
+/** Collect all font families used in theme, content, and section meta */
+function collectFontFamilies(_theme: WebsiteThemeConfig, content: WebsiteContentConfig): Set<string> {
+  const fonts = new Set<string>();
+  // Udaipur layout uses specific fonts
+  fonts.add('Cinzel');
+  fonts.add('Cormorant Garamond');
+  fonts.add('DM Sans');
+  fonts.add('Great Vibes');
+  fonts.add('Playfair Display');
+  fonts.add('Dancing Script');
+  fonts.add('Rozha One');
+  fonts.add('Tiro Devanagari Hindi');
+  // Countdown fonts from section meta
+  content.sections.forEach((s) => {
+    if (s.countdownNumberFont) fonts.add(s.countdownNumberFont);
+    if (s.countdownLabelFont) fonts.add(s.countdownLabelFont);
+  });
+  // Fonts from element styles
+  Object.values(content.elementStyles || {}).forEach((st) => {
+    if (st.fontFamily) fonts.add(st.fontFamily);
+    if (st.tablet?.fontFamily) fonts.add(st.tablet.fontFamily);
+    if (st.mobile?.fontFamily) fonts.add(st.mobile.fontFamily);
+  });
+  return fonts;
+}
+
 // Global calendar functions (defined in exported HTML vanilla JS)
 declare global {
   interface Window {
@@ -29,10 +92,14 @@ export function generateUdaipurStandaloneHtml(
   const bride = project.bride_name?.trim() || 'Bride';
   const groom = project.groom_name?.trim() || 'Groom';
   const anim = {
+    openingGate: content.animations?.openingGate || 'royal-doors',
     heroEntrance: content.animations?.heroEntrance || 'majestic-bloom',
     cardRevealStyle: content.animations?.cardRevealStyle || '3d-flip',
     scrollEntrance: content.animations?.scrollEntrance || 'fade-up',
     cardAccentEffect: content.animations?.cardAccentEffect || 'gold-shimmer',
+    ambientParticles: content.animations?.ambientParticles || 'gold-sparkles',
+    backgroundAmbience: content.animations?.backgroundAmbience || 'subtle-glow',
+    sectionTransition: content.animations?.sectionTransition || 'royal-curtain',
     countdownTick: content.animations?.countdownTick || 'flip-digit',
   };
   const title = `${groom} & ${bride} — Wedding Invitation`;
@@ -176,6 +243,19 @@ export function generateUdaipurStandaloneHtml(
     return found ? found.enabled : true;
   };
 
+  // Collect all font families for dynamic Google Fonts loading
+  const fontFamilies = collectFontFamilies(_theme, content);
+  const googleFontsHref = buildGoogleFontsHref(fontFamilies);
+
+  // Countdown typography from section meta (venue/countdown sections)
+  const countdownSection = content.sections.find((s) => s.id === 'countdown' || s.id === 'venue');
+  const cdNumberFont = countdownSection?.countdownNumberFont || 'Cormorant Garamond';
+  const cdNumberSize = countdownSection?.countdownNumberSize || '1.75rem';
+  const cdNumberColor = countdownSection?.countdownNumberColor || 'var(--royal-blue)';
+  const cdLabelFont = countdownSection?.countdownLabelFont || 'DM Sans';
+  const cdLabelSize = countdownSection?.countdownLabelSize || '0.62rem';
+  const cdLabelColor = countdownSection?.countdownLabelColor || 'var(--royal-blue)';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -190,7 +270,7 @@ export function generateUdaipurStandaloneHtml(
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Rozha+One&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  ${googleFontsHref ? `<link href="${googleFontsHref}" rel="stylesheet" />` : ''}
   <style>
     :root {
       --periwinkle: #A9C6D8;
@@ -200,6 +280,12 @@ export function generateUdaipurStandaloneHtml(
       --navy: #102747;
       --champagne: #E8D7B7;
       --marigold: #f58220;
+      --font-countdown-number: '${cdNumberFont}', Georgia, serif;
+      --font-countdown-label: '${cdLabelFont}', sans-serif;
+      --cd-number-size: ${cdNumberSize};
+      --cd-label-size: ${cdLabelSize};
+      --cd-number-color: ${cdNumberColor};
+      --cd-label-color: ${cdLabelColor};
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: clip; }
@@ -473,10 +559,15 @@ export function generateUdaipurStandaloneHtml(
     .ud-polaroid img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; display: block; }
     .ud-polaroid-cap {
       font-family: 'Great Vibes', 'Dancing Script', cursive;
-      font-size: 1.85rem;
+      font-size: clamp(0.75rem, 1.05vw, 0.9rem);
       color: #1B3B66;
       margin-top: 14px;
-      line-height: 1.1;
+      line-height: 1.2;
+      text-align: center;
+      white-space: normal;
+      word-break: break-word;
+      overflow: visible;
+      text-overflow: unset;
     }
     .ud-peek {
       position: absolute;
@@ -524,13 +615,13 @@ export function generateUdaipurStandaloneHtml(
     }
     .ud-cd-box span {
       display: block;
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: var(--font-countdown-number);
       font-style: italic;
-      font-size: 1.75rem;
+      font-size: var(--cd-number-size);
       font-weight: 600;
-      color: var(--royal-blue);
+      color: var(--cd-number-color);
     }
-    .ud-cd-box small { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.65; }
+    .ud-cd-box small { font-family: var(--font-countdown-label); font-size: var(--cd-label-size); color: var(--cd-label-color); text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.65; }
     .ud-rsvp {
       background: var(--navy);
       color: var(--cream);
@@ -607,6 +698,110 @@ export function generateUdaipurStandaloneHtml(
     .rv-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0) scale(1) !important; }
     @keyframes rvFlipDigit { 0% { transform: perspective(360px) rotateX(-75deg); opacity: 0.45; } 100% { transform: perspective(360px) rotateX(0deg); opacity: 1; } }
     [data-rv-countdown="flip-digit"] .rv-cd-flip { display: inline-block; animation: rvFlipDigit 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-rv-countdown="marigold-bloom"] .rv-cd-flip { display: inline-block; animation: rvCdMarigold 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* ===== Opening Gates — data-gate ===== */
+    @keyframes rvDoorsOpenLeft { 0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; } 100% { transform: perspective(1200px) rotateY(-110deg); opacity: 0; } }
+    @keyframes rvDoorsOpenRight { 0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; } 100% { transform: perspective(1200px) rotateY(110deg); opacity: 0; } }
+    @keyframes rvCurtainPartLeft { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-105%); opacity: 0; } }
+    @keyframes rvCurtainPartRight { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(105%); opacity: 0; } }
+    @keyframes rvArchBloom { 0% { transform: scaleY(0) scaleX(0.3); opacity: 0; transform-origin: bottom center; } 40% { transform: scaleY(1.05) scaleX(0.95); opacity: 0.9; transform-origin: bottom center; } 100% { transform: scaleY(1) scaleX(1); opacity: 1; transform-origin: bottom center; } }
+    @keyframes rvDustFloat { 0%, 100% { transform: translateY(0) translateX(0); opacity: 0.4; } 50% { transform: translateY(-40px) translateX(20px); opacity: 0.8; } }
+    @keyframes rvLotusUnfold { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 60% { transform: scale(1.1) rotate(10deg); opacity: 0.9; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+    @keyframes rvPearlsPull { 0% { transform: translateY(100%); opacity: 1; } 100% { transform: translateY(-10%); opacity: 0; } }
+    @keyframes rvWaxBreak { 0% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(1.15) rotate(12deg); opacity: 1; } 100% { transform: scale(0.85) rotate(-8deg); opacity: 0; } }
+    @keyframes rvEnvelopeOpen { 0% { transform: translateY(0) rotateX(0); } 100% { transform: translateY(-60px) rotateX(60deg); opacity: 0; } }
+
+    /* ===== Hero Entrance — data-hero-anim ===== */
+    @keyframes rvHeroBgZoom { 0% { transform: scale(1.06); opacity: 0.95; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes rvHeroFrameRise { 0% { transform: translateY(40px) scale(0.95); opacity: 0; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3)); } 100% { transform: translateY(0) scale(1); opacity: 1; filter: drop-shadow(0 0 30px rgba(197, 160, 89, 0.35)); } }
+    @keyframes rvHeroTextFade { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes rvHeroNamesReveal { 0% { opacity: 0; transform: translateY(10px) scale(0.95); filter: drop-shadow(0 0 0 rgba(0,0,0,0)); } 50% { filter: drop-shadow(0 0 12px rgba(197, 160, 89, 0.6)); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: drop-shadow(0 0 0 rgba(0,0,0,0)); } }
+    @keyframes rvHeroDetailsSlide { 0% { opacity: 0; transform: translateX(-16px); } 100% { opacity: 1; transform: translateX(0); } }
+    @keyframes rvHeroCtaPop { 0% { opacity: 0; transform: scale(0.85); } 80% { transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+
+    /* ===== Card Reveal Styles — data-card-reveal ===== */
+    @keyframes rvCard3dFlip { 0% { transform: perspective(900px) rotateY(-95deg); opacity: 0; } 100% { transform: perspective(900px) rotateY(0deg); opacity: 1; } }
+    @keyframes rvCardCurtainSplit { 0% { clip-path: inset(0 50% 0 50%); opacity: 0; } 100% { clip-path: inset(0 0 0 0); opacity: 1; } }
+    @keyframes rvCardWaxPop { 0% { transform: scale(1.18); filter: blur(4px); opacity: 0; } 100% { transform: scale(1); filter: blur(0); opacity: 1; } }
+    @keyframes rvCardScrollUnroll { 0% { transform: scaleY(0); opacity: 0; } 100% { transform: scaleY(1); opacity: 1; } }
+    @keyframes rvCardVelvetSlide { 0% { transform: translateX(-108%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+    @keyframes rvCardLotusBloom { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.08) rotate(5deg); opacity: 0.95; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+
+    /* ===== Ambient Particles — data-particles ===== */
+    @keyframes rvParticleFloat { 0% { transform: translateY(0) translateX(0) rotateX(0) rotateY(0) rotateZ(0); opacity: 0; } 10% { opacity: 0.9; } 50% { transform: translateY(-40px) translateX(15px) rotateX(20deg) rotateY(15deg) rotateZ(90deg); opacity: 0.6; } 90% { opacity: 0.9; } 100% { transform: translateY(-120px) translateX(-15px) rotateX(-20deg) rotateY(-15deg) rotateZ(-90deg); opacity: 0; } }
+
+    /* ===== Card Accent Effects — data-accent ===== */
+    @keyframes rvGoldSheen { 0% { transform: translateX(-120%); } 40%, 60% { transform: translateX(120%); } 100% { transform: translateX(-120%); } }
+
+    /* ===== Background Ambience — data-ambience ===== */
+    @keyframes rvAmbienceBreathe { 0%, 100% { transform: scale(1); opacity: 0.25; } 50% { transform: scale(1.15); opacity: 0.55; } }
+
+    /* ===== Section Transitions — data-section-trans ===== */
+    @keyframes rvSecPulseRoyal { 0% { opacity: 0; transform: scaleX(0); background: linear-gradient(90deg, rgba(15,76,92,0.38), rgba(197,160,89,0.35), rgba(15,76,92,0.38)); } 35% { opacity: 0.85; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.05); } }
+    @keyframes rvSecPulseMarigold { 0% { opacity: 0; transform: scaleX(0); background: linear-gradient(90deg, transparent, rgba(245,130,32,0.42), transparent); } 35% { opacity: 0.85; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.05); } }
+
+    /* ===== Countdown Tick — data-countdown-anim ===== */
+    @keyframes rvCdMarigold { 0% { transform: scale(0.8); opacity: 0.5; filter: hue-rotate(0deg); } 100% { transform: scale(1); opacity: 1; filter: hue-rotate(360deg); } }
+
+    /* ===== Opening Gates — data-gate ===== */
+    [data-gate="royal-doors"] .rv-door-left { transform-origin: left center; }
+    [data-gate="royal-doors"] .rv-door-right { transform-origin: right center; }
+    [data-gate="royal-doors"]:not([data-gate-lifted="1"]) .rv-door-left { animation: rvDoorsOpenLeft 1.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="royal-doors"]:not([data-gate-lifted="1"]) .rv-door-right { animation: rvDoorsOpenRight 1.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="golden-curtain"] .rv-door-left, [data-gate="golden-curtain"] .rv-door-right { transform-origin: center center; }
+    [data-gate="golden-curtain"]:not([data-gate-lifted="1"]) .rv-door-left { animation: rvCurtainPartLeft 1.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="golden-curtain"]:not([data-gate-lifted="1"]) .rv-door-right { animation: rvCurtainPartRight 1.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="marigold-arch"] .rv-gate-arch { animation: rvArchBloom 1.6s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="marigold-arch"] .rv-gate-dust { animation: rvDustFloat 3s ease-in-out infinite; }
+    [data-gate="lotus-bloom"] .rv-gate-lotus { animation: rvLotusUnfold 1.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="pull-pearls"] .rv-gate-pearl-string { animation: rvPearlsPull 1.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="wax-envelope"] .rv-gate-wax-seal { animation: rvWaxBreak 1.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="wax-envelope"] .rv-gate-envelope-flap { animation: rvEnvelopeOpen 1.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    /* ===== Hero Entrance — data-hero-anim ===== */
+    [data-hero-anim="majestic-bloom"] .rv-hero-bg { animation: rvHeroBgZoom 2.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-hero-anim="majestic-bloom"] .rv-hero-blessing { animation: rvHeroTextFade 1.2s cubic-bezier(0.22,1,0.36,1) 0.3s both; }
+    [data-hero-anim="majestic-bloom"] .rv-hero-names { animation: rvHeroNamesReveal 1.6s cubic-bezier(0.22,1,0.36,1) 0.7s both; }
+    [data-hero-anim="majestic-bloom"] .rv-hero-details { animation: rvHeroDetailsSlide 1.4s cubic-bezier(0.22,1,0.36,1) 1.1s both; }
+    [data-hero-anim="majestic-bloom"] .rv-hero-cta { animation: rvHeroCtaPop 0.8s cubic-bezier(0.22,1,0.36,1) 1.5s both; }
+    [data-hero-anim="arch-rise"] .rv-hero-bg { animation: rvHeroBgZoom 2.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-hero-anim="arch-rise"] .rv-hero-frame { animation: rvHeroFrameRise 1.8s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+    [data-hero-anim="arch-rise"] .rv-hero-blessing { animation: rvHeroTextFade 1s cubic-bezier(0.22,1,0.36,1) 0.5s both; }
+    [data-hero-anim="arch-rise"] .rv-hero-names { animation: rvHeroNamesReveal 1.4s cubic-bezier(0.22,1,0.36,1) 0.9s both; }
+    [data-hero-anim="royal-glide"] .rv-hero-bg { animation: rvHeroBgZoom 2.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-hero-anim="royal-glide"] .rv-hero-card { animation: rvHeroGlide 1.4s cubic-bezier(0.22,1,0.36,1) 0.3s both; }
+
+    /* ===== Card Reveal Styles — data-card-reveal ===== */
+    [data-card-reveal="3d-flip"] .rv-card-veil { transform-origin: left center; backface-visibility: hidden; animation: rvCard3dFlip 0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-card-reveal="curtain-split"] .rv-card-veil { clip-path: inset(0 0 0 0); animation: rvCardCurtainSplit 0.9s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-card-reveal="wax-seal-pop"] .rv-card-veil { animation: rvCardWaxPop 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    [data-card-reveal="royal-scroll-unroll"] .rv-card-veil { transform-origin: top center; animation: rvCardScrollUnroll 0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-card-reveal="velvet-slide-left"] .rv-card-veil { animation: rvCardVelvetSlide 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-card-reveal="lotus-bloom-reveal"] .rv-card-veil { transform-origin: center center; animation: rvCardLotusBloom 0.9s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    /* ===== Ambient Particles — data-particles ===== */
+    .rv-particle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 40; overflow: visible; }
+    .rv-particle { position: absolute; border-radius: 50%; opacity: 0.85; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); animation: rvParticleFloat linear infinite; }
+    .rv-particle.fg { z-index: 42; filter: blur(0px); }
+    .rv-particle.bg { z-index: 38; filter: blur(1.5px); opacity: 0.55; }
+    [data-particles="gold-sparkles"] .rv-particle { background: radial-gradient(circle, #F5D061 0%, #C5A059 60%, transparent 100%); box-shadow: 0 0 10px rgba(245,208,97,0.6); }
+    [data-particles="marigold-petals"] .rv-particle { background: radial-gradient(circle, #FBBF24 0%, #D97706 70%, transparent 100%); border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%; box-shadow: 0 0 8px rgba(251,191,36,0.5); }
+    [data-particles="rose-petals"] .rv-particle { background: radial-gradient(circle, #FBCFE8 0%, #E879F9 70%, transparent 100%); border-radius: 55% 45% 60% 40% / 45% 55% 35% 55%; box-shadow: 0 0 8px rgba(232,121,249,0.5); }
+    [data-particles="diya-lights"] .rv-particle { background: radial-gradient(circle, #FDE047 0%, #F59E0B 60%, transparent 100%); box-shadow: 0 0 12px rgba(253,224,71,0.8); }
+
+    /* ===== Background Ambience — data-ambience ===== */
+    .rv-ambience-pulse { position: absolute; inset: 0; pointer-events: none; z-index: 5; border-radius: 50%; animation: rvAmbienceBreathe 6s ease-in-out infinite; }
+    [data-ambience="marigold-aura"] .rv-ambience-pulse { background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.25), transparent 60%); }
+    [data-ambience="palace-lanterns"] .rv-ambience-pulse { background: radial-gradient(circle at 30% 30%, rgba(255, 183, 77, 0.22), transparent 48%); }
+    [data-ambience="starry-night"] .rv-ambience-pulse { background: radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.15), transparent 40%); }
+    [data-ambience="subtle-glow"] .rv-ambience-pulse { background: radial-gradient(circle at 50% 40%, rgba(197, 160, 89, 0.16), transparent 55%); }
+
+    /* ===== Section Transitions — data-section-trans ===== */
+    .rv-sec-transition-pulse { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
+    [data-section-trans="royal-curtain"] .rv-sec-transition-pulse { animation: rvSecPulseRoyal 0.72s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-section-trans="marigold-wipe"] .rv-sec-transition-pulse { animation: rvSecPulseMarigold 0.72s cubic-bezier(0.22,1,0.36,1) forwards; }
+
     @media (prefers-reduced-motion: reduce) {
       .ud-arch-wrap { animation: none !important; opacity: 1 !important; transform: none !important; }
       .rv-reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
@@ -622,7 +817,7 @@ export function generateUdaipurStandaloneHtml(
     ${generateMobileOverridesCss(content.elementStyles)}
   </style>
 </head>
-<body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}" ${content.animationStudio?.reducedMotion ? 'data-rv-reduced-motion="1"' : ''} ${content.animationStudio?.enabled ? `data-rv-auto-animate="${escapeHtml(content.animationStudio.preset)}"` : ''}>
+<body data-gate="${escapeHtml(anim.openingGate)}" data-hero-anim="${escapeHtml(anim.heroEntrance)}" data-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-scroll-anim="${escapeHtml(anim.scrollEntrance)}" data-accent="${escapeHtml(anim.cardAccentEffect)}" data-particles="${escapeHtml(anim.ambientParticles)}" data-countdown-anim="${escapeHtml(anim.countdownTick)}" data-section-trans="${escapeHtml(anim.sectionTransition)}" data-ambience="${escapeHtml(anim.backgroundAmbience)}" ${content.animationStudio?.reducedMotion ? 'data-rv-reduced-motion="1"' : ''} ${content.animationStudio?.enabled ? `data-rv-auto-animate="${escapeHtml(content.animationStudio.preset)}"` : ''}>
   ${content.musicUrl ? `<audio id="ud-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
 
   <section class="ud-hero" id="rv-sec-hero">
@@ -683,13 +878,13 @@ export function generateUdaipurStandaloneHtml(
 
   ${extraEvents.length > 0 ? `
   <section style="padding:28px 20px;background:#fff;border-bottom:1px solid rgba(212,175,55,0.35)">
-    <div style="max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+    <div style="max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:16px">
       ${extraEvents.map((ev) => {
         const coupleNames = groom + ' & ' + bride;
         const gcalHref = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.name + ' \u2013 ' + coupleNames) + '&dates=' + (() => { try { var d = new Date(ev.date + 'T' + (ev.time || '00:00') + ':00'); if (isNaN(d.getTime())) return ''; var start = d.toISOString().replace(/[-:]/g, '').split('.')[0]; var end = new Date(d.getTime() + 2*60*60*1000).toISOString().replace(/[-:]/g, '').split('.')[0]; return start + '/' + end; } catch { return ''; } })() + '&location=' + encodeURIComponent(ev.venue || '') + '&details=' + encodeURIComponent([ev.description, ev.venue ? 'Venue: ' + ev.venue : '', ev.date ? 'Date: ' + ev.date + ' at ' + (ev.time || 'TBD') : ''].filter(Boolean).join('\n'));
         const icsOnClick = "downloadEventIcsVanilla(" + JSON.stringify(ev).replace(/"/g, '&quot;') + ", '" + coupleNames + "')";
         return `
-        <div style="background:var(--cream);border:1px solid var(--gold);border-radius:12px;padding:18px">
+        <div style="background:var(--cream);border:1px solid var(--gold);border-radius:12px;padding:18px;flex:1 1 260px;max-width:340px;width:100%">
           <h3 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem">${escapeHtml(ev.name)}</h3>
           <p style="font-size:0.78rem;color:var(--royal-blue);font-weight:600;margin:4px 0">${escapeHtml(ev.date)} \u00b7 ${escapeHtml(ev.time)}</p>
           <p style="font-size:0.8rem;opacity:0.75">${escapeHtml(ev.venue)}</p>
@@ -709,8 +904,10 @@ export function generateUdaipurStandaloneHtml(
   </section>` : ''}
 
   <section class="ud-moments rv-reveal" id="rv-sec-moments">
-    <p class="ud-eyebrow" style="color:var(--periwinkle)">${escapeHtml(content.momentsSubtitle || 'Captured Forever')}</p>
-    <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.4rem">${escapeHtml(content.momentsTitle || 'Our Moments')}</h2>
+    <div style="display:inline-block;background:rgba(250,245,236,0.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:10px 24px;border-radius:999px;border:1px solid rgba(200,164,93,0.4);box-shadow:0 2px 10px rgba(0,0,0,0.12);position:relative;z-index:10;margin-bottom:8px">
+      <p class="ud-eyebrow" style="color:#1B3B66 !important;margin:0 0 2px">${escapeHtml(content.momentsSubtitle || 'Captured Forever')}</p>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.4rem;color:#1B3B66;margin:0;line-height:1.1">${escapeHtml(content.momentsTitle || 'Our Moments')}</h2>
+    </div>
     <div class="ud-stage" id="ud-stage">
       <button type="button" class="ud-peek ud-peek--left" id="ud-peek-prev" aria-label="Previous moment"><img id="ud-peek-prev-img" src="" alt="" /></button>
       <div class="ud-polaroid">
@@ -740,7 +937,7 @@ export function generateUdaipurStandaloneHtml(
   ${customPagesHtml}
   ${(content.canvasElements || []).length > 0 ? `<div style="max-width:780px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px">${(content.canvasElements || []).map((el) => `<div data-rv-drag="${escapeHtml(el.id)}" style="${el.width ? `width:${el.width}px;` : ''}${el.height ? `height:${el.height}px;` : ''}display:inline-flex;align-items:center;justify-content:center;padding:8px">${el.kind === 'text' ? `<span style="font-size:1.125rem">${escapeHtml(el.content)}</span>` : el.kind === 'image' ? `<img src="${escapeHtml(el.content)}" alt="${escapeHtml(el.label)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--gold)">${el.content}</div>`}</div>`).join('')}</div>` : ''}
 
-  ${isSecOn('footer') ? `<footer class="ud-rsvp rv-reveal" id="udaipur-rsvp" data-rv-section="footer">
+  ${isSecOn('footer') ? `<footer class="ud-rsvp rv-reveal" id="udaipur-rsvp" data-rv-section="footer" data-rv-scroll="none">
     <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:9999px;border:2px solid var(--gold);background:var(--royal-blue);color:#FAF5EC;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.25rem;font-weight:600">${escapeHtml((groom[0] || 'G') + ' & ' + (bride[0] || 'B'))}</div>
     <p class="ud-eyebrow" style="color:var(--periwinkle)">With Love &amp; Gratitude</p>
     <h2 style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.2rem;color:#FAF5EC">${escapeHtml(groom)} &amp; ${escapeHtml(bride)}</h2>
@@ -898,6 +1095,17 @@ export function generateUdaipurStandaloneHtml(
         else if (s.frameShape === 'heart') el.style.clipPath = 'polygon(50% 88%, 15% 56%, 5% 36%, 12% 16%, 30% 10%, 50% 28%, 70% 10%, 88% 16%, 95% 36%, 85% 56%)';
         else if (s.frameShape === 'polaroid') { el.style.borderRadius = '4px'; el.style.padding = '8px 8px 28px 8px'; el.style.backgroundColor = '#ffffff'; el.style.boxShadow = '0 10px 26px rgba(0,0,0,0.22)'; }
         else if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
+        // Layout properties
+        if (s.width !== undefined) el.style.width = s.width + 'px';
+        if (s.height !== undefined) el.style.height = s.height + 'px';
+        if (s.minWidth !== undefined) el.style.minWidth = s.minWidth + 'px';
+        if (s.maxWidth !== undefined) el.style.maxWidth = s.maxWidth + 'px';
+        if (s.minHeight !== undefined) el.style.minHeight = s.minHeight + 'px';
+        if (s.maxHeight !== undefined) el.style.maxHeight = s.maxHeight + 'px';
+        if (s.margin) el.style.margin = s.margin;
+        if (s.padding) el.style.padding = s.padding;
+        if (s.overflow) el.style.overflow = s.overflow;
+        if (s.textDecoration) el.style.textDecoration = s.textDecoration;
         if (s.objectFit) el.style.objectFit = s.objectFit;
         if (s.objectPosX !== undefined || s.objectPosY !== undefined) el.style.objectPosition = (s.objectPosX ?? 50) + '% ' + (s.objectPosY ?? 50) + '%';
         var flt = [];

@@ -75,21 +75,21 @@ function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
   const icons = {
     success: <CheckCircle className="w-5 h-5 text-emerald-500" aria-hidden="true" />,
     error: <AlertCircle className="w-5 h-5 text-red-500" aria-hidden="true" />,
-    info: <Info className="w-5 h-5 text-blue-500" aria-hidden="true" />,
+    info: <Info className="w-5 h-5 text-rv-antique-gold/80" aria-hidden="true" />,
     warning: <AlertCircle className="w-5 h-5 text-amber-500" aria-hidden="true" />,
   };
 
   const bgColors = {
     success: 'bg-emerald-50 border-emerald-200',
     error: 'bg-red-50 border-red-200',
-    info: 'bg-blue-50 border-blue-200',
+    info: 'bg-rv-primary-tint border-rv-border',
     warning: 'bg-amber-50 border-amber-200',
   };
 
   const textColors = {
     success: 'text-emerald-800',
     error: 'text-red-800',
-    info: 'text-blue-800',
+    info: 'text-rv-primary-burgundy',
     warning: 'text-amber-800',
   };
 

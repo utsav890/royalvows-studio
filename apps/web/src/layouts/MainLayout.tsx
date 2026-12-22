@@ -12,7 +12,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 
 export function MainLayout() {
@@ -25,6 +25,15 @@ export function MainLayout() {
     }
   });
   const location = useLocation();
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [sidebarOpen]);
 
   const toggleDesktopSidebar = () => {
     setDesktopCollapsed((prev) => {
@@ -49,7 +58,8 @@ export function MainLayout() {
   ];
 
   return (
-    <div className="min-h-screen bg-ivory-50">
+    <div className="min-h-screen bg-rv-canvas-grey">
+      <a href="#main-content" className="skip-link">Skip to content</a>
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
@@ -62,7 +72,7 @@ export function MainLayout() {
       {/* Sidebar */}
       <aside
         className={clsx(
-          'fixed top-0 left-0 z-50 h-full bg-white border-r border-champagne-200 transform transition-all duration-300 ease-in-out lg:translate-x-0',
+          'fixed top-0 left-0 z-50 h-full bg-rv-soft-white border-r border-rv-border transform transition-all duration-300 ease-in-out lg:translate-x-0',
           desktopCollapsed ? 'w-64 lg:w-[76px]' : 'w-64',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
@@ -134,10 +144,14 @@ export function MainLayout() {
       </aside>
 
       {/* Main content */}
-      <main className={clsx('min-h-screen transition-all duration-300', desktopCollapsed ? 'lg:ml-[76px]' : 'lg:ml-64')}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={clsx('min-h-screen transition-all duration-300', desktopCollapsed ? 'lg:ml-[76px]' : 'lg:ml-64')}
+      >
         {/* Top bar */}
-        <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-sm border-b border-champagne-200">
-          <div className="flex items-center justify-between h-16 px-6">
+        <header className="sticky top-0 z-30 bg-rv-soft-white border-b border-rv-border">
+          <div className="flex items-center justify-between h-[60px] px-6">
             <div className="flex items-center gap-2">
               <button
                 className="lg:hidden p-2 rounded-lg hover:bg-champagne-100 text-burgundy-700"

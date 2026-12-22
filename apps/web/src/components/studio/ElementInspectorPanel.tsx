@@ -158,7 +158,7 @@ export function ElementInspectorPanel({
             type="button"
             onClick={onResetElement}
             title="Reset position & styles"
-            className="inline-flex items-center gap-0.5 text-[10px] font-medium text-blue-700 hover:underline pl-1"
+            className="inline-flex items-center gap-0.5 text-[10px] font-medium text-rv-primary-burgundy hover:underline pl-1"
           >
             <RotateCcw className="w-3 h-3" />
             Reset
@@ -181,9 +181,9 @@ export function ElementInspectorPanel({
 
       {/* Position & Size */}
       <CollapsibleSection title="Position & Size" icon={<Maximize2 className="w-3.5 h-3.5" />} defaultOpen={true}>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5 items-end">
           <div>
-            <label className="block text-[10px] text-burgundy-900 mb-0.5">X (px)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5 whitespace-nowrap">X (px)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
@@ -192,7 +192,7 @@ export function ElementInspectorPanel({
             />
           </div>
           <div>
-            <label className="block text-[10px] text-burgundy-900 mb-0.5">Y (px)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5 whitespace-nowrap">Y (px)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
@@ -201,7 +201,7 @@ export function ElementInspectorPanel({
             />
           </div>
           <div>
-            <label className="block text-[10px] text-burgundy-900 mb-0.5">Width (px)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5 whitespace-nowrap">Width (px)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
@@ -210,11 +210,11 @@ export function ElementInspectorPanel({
               placeholder="Auto"
             />
             {measuredSize && (
-              <div className="text-[10px] text-blue-600 mt-0.5">Measured: {Math.round(measuredSize.width)}px</div>
+              <div className="text-[10px] text-rv-antique-gold/80 mt-0.5">Measured: {Math.round(measuredSize.width)}px</div>
             )}
           </div>
           <div>
-            <label className="block text-[10px] text-burgundy-900 mb-0.5">Height (px)</label>
+            <label className="block text-[10px] text-burgundy-900 mb-0.5 whitespace-nowrap">Height (px)</label>
             <input
               type="number"
               className="input-field py-1 text-xs bg-white"
@@ -223,7 +223,7 @@ export function ElementInspectorPanel({
               placeholder="Auto"
             />
             {measuredSize && (
-              <div className="text-[10px] text-blue-600 mt-0.5">Measured: {Math.round(measuredSize.height)}px</div>
+              <div className="text-[10px] text-rv-antique-gold/80 mt-0.5">Measured: {Math.round(measuredSize.height)}px</div>
             )}
           </div>
         </div>
@@ -293,7 +293,7 @@ export function ElementInspectorPanel({
                   type="checkbox"
                   checked={style.aspectLocked}
                   onChange={(e) => onUpdateStyle({ aspectLocked: e.target.checked })}
-                  className="rounded border-blue-300 text-blue-600"
+                  className="rounded border-rv-antique-gold/50 text-rv-antique-gold/80"
                 />
                 <span>Lock Aspect Ratio</span>
               </label>
@@ -314,7 +314,7 @@ export function ElementInspectorPanel({
           <button type="button" title="Align Right" onClick={() => onUpdatePosition({ x: 120, y: position.y })} className="p-1 rounded hover:bg-champagne-50 text-burgundy-900">
             <AlignHorizontalJustifyEnd className="w-3.5 h-3.5" />
           </button>
-          <div className="w-px h-4 bg-blue-200" />
+          <div className="w-px h-4 bg-rv-border" />
           <button type="button" title="Align Top" onClick={() => onUpdatePosition({ x: position.x, y: -40 })} className="p-1 rounded hover:bg-champagne-50 text-burgundy-900">
             <AlignVerticalJustifyStart className="w-3.5 h-3.5" />
           </button>
@@ -331,7 +331,7 @@ export function ElementInspectorPanel({
               type="checkbox"
               checked={style.locked}
               onChange={(e) => onUpdateStyle({ locked: e.target.checked })}
-              className="rounded border-blue-300 text-blue-600"
+              className="rounded border-rv-antique-gold/50 text-rv-antique-gold/80"
             />
             <span>Lock Position</span>
           </label>
@@ -340,7 +340,7 @@ export function ElementInspectorPanel({
               type="checkbox"
               checked={style.hidden}
               onChange={(e) => onUpdateStyle({ hidden: e.target.checked })}
-              className="rounded border-blue-300 text-blue-600"
+              className="rounded border-rv-antique-gold/50 text-rv-antique-gold/80"
             />
             <span>Hide Element</span>
           </label>
@@ -543,7 +543,7 @@ export function ElementInspectorPanel({
               <button
                 type="button"
                 onClick={handleOpenCropEditor}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-semibold hover:bg-blue-700 transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rv-primary-burgundy text-white text-[10px] font-semibold hover:bg-rv-deep-wine transition-colors"
                 title="Open Crop Editor"
               >
                 <Scissors className="w-3 h-3" />
@@ -575,7 +575,7 @@ export function ElementInspectorPanel({
               type="button"
               onClick={() => onUpdateStyle({ flipX: !style.flipX })}
               className={`py-1 rounded-lg border text-[10px] font-semibold ${
-                style.flipX ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-burgundy-950 border-antique-gold-300'
+                style.flipX ? 'bg-rv-antique-gold text-rv-deep-wine border-rv-antique-gold' : 'bg-white text-rv-primary-burgundy border-rv-border'
               }`}
             >
               Flip Horizontal
@@ -584,7 +584,7 @@ export function ElementInspectorPanel({
               type="button"
               onClick={() => onUpdateStyle({ flipY: !style.flipY })}
               className={`py-1 rounded-lg border text-[10px] font-semibold ${
-                style.flipY ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-burgundy-950 border-antique-gold-300'
+                style.flipY ? 'bg-rv-antique-gold text-rv-deep-wine border-rv-antique-gold' : 'bg-white text-rv-primary-burgundy border-rv-border'
               }`}
             >
               Flip Vertical
@@ -599,7 +599,7 @@ export function ElementInspectorPanel({
                 max="100"
                 value={style.objectPosX ?? 50}
                 onChange={(e) => onUpdateStyle({ objectPosX: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
             <label className="block text-[10px] text-burgundy-900">
@@ -610,7 +610,7 @@ export function ElementInspectorPanel({
                 max="100"
                 value={style.objectPosY ?? 50}
                 onChange={(e) => onUpdateStyle({ objectPosY: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
           </div>
@@ -623,7 +623,7 @@ export function ElementInspectorPanel({
                 max="9999"
                 value={style.borderRadius ?? 0}
                 onChange={(e) => onUpdateStyle({ borderRadius: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
             <label className="block text-[10px] text-burgundy-900">
@@ -647,7 +647,7 @@ export function ElementInspectorPanel({
                 max="30"
                 value={style.filterHueRotate ?? 0}
                 onChange={(e) => onUpdateStyle({ filterHueRotate: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
             <label className="block text-[10px] text-burgundy-900">
@@ -658,7 +658,7 @@ export function ElementInspectorPanel({
                 max="100"
                 value={style.filterSepia ?? 0}
                 onChange={(e) => onUpdateStyle({ filterSepia: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
           </div>
@@ -671,7 +671,7 @@ export function ElementInspectorPanel({
                 max="140"
                 value={style.filterBrightness ?? 100}
                 onChange={(e) => onUpdateStyle({ filterBrightness: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
             <label className="block text-[10px] text-burgundy-900">
@@ -682,7 +682,7 @@ export function ElementInspectorPanel({
                 max="140"
                 value={style.filterContrast ?? 100}
                 onChange={(e) => onUpdateStyle({ filterContrast: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
             <label className="block text-[10px] text-burgundy-900">
@@ -693,7 +693,7 @@ export function ElementInspectorPanel({
                 max="160"
                 value={style.filterSaturate ?? 100}
                 onChange={(e) => onUpdateStyle({ filterSaturate: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
             <label className="block text-[10px] text-burgundy-900">
@@ -705,7 +705,7 @@ export function ElementInspectorPanel({
                 step="0.5"
                 value={style.filterBlur ?? 0}
                 onChange={(e) => onUpdateStyle({ filterBlur: Number(e.target.value) })}
-                className="w-full accent-blue-600"
+                className="w-full accent-rv-antique-gold"
               />
             </label>
           </div>

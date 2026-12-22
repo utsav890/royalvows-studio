@@ -86,7 +86,7 @@ export function StudioLayersDrawer({
                 onClick={(e) => onSelectElement(id, e.shiftKey)}
                 className={`flex items-center justify-between gap-1.5 p-2 rounded-xl border cursor-pointer transition-colors ${
                   isSelected
-                    ? 'border-blue-600 bg-blue-50/70'
+                    ? 'border-rv-antique-gold bg-rv-primary-tint/60'
                     : 'border-champagne-200 bg-white hover:border-antique-gold-400'
                 }`}
               >

@@ -8,6 +8,7 @@ import type {
 } from '@/types';
 import { LayoutRenderer } from './LayoutRenderer';
 import { VeilIntroOverlay, FloatingCornerControls, scopeSectionCss, sanitizeCustomHtml } from './CinematicElements';
+import type { CeremonyCanvasApi } from './CeremonyCardCanvas';
 import { createAnimationEngine } from './animationEngine';
 import { DEFAULT_ANIMATIONS, INTENSITY_MODIFIERS, SPEED_MODIFIERS } from './defaults';
 import { resolveElementStyle, resolveElementPosition } from './designDocument';
@@ -25,6 +26,9 @@ function ResizeHandle({
   onUpdateElementPosition,
   snapToGrid,
   zoom,
+  containerRef,
+  setSnapLines,
+  setResizeTooltip,
 }: {
   handle: ResizeHandleType;
   selectedElementId: string;
@@ -34,6 +38,9 @@ function ResizeHandle({
   onUpdateElementPosition?: (id: string, pos: { x: number; y: number }) => void;
   snapToGrid?: boolean;
   zoom?: number;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  setSnapLines: (lines: { type: 'h' | 'v'; pos: number }[]) => void;
+  setResizeTooltip: (tip: { x: number; y: number; text: string } | null) => void;
 }) {
   if (!onUpdateElementStyle) return null;
 
@@ -88,17 +95,14 @@ function ResizeHandle({
           // Horizontal resizing
           if (isLeftHandle(handle) || isRightHandle(handle) || handle === 'tc' || handle === 'bc') {
             if (isLeftHandle(handle)) {
-              // Left handles - resize from left edge
               if (handle !== 'tc' && handle !== 'bc') {
                 const deltaW = -dx * (fromCenter ? 2 : 1);
                 newW = Math.max(20, initW + deltaW);
                 if (!fromCenter) newX = initX - (newW - initW);
               } else {
-                // Top/bottom center - horizontal resize from center
                 newW = Math.max(20, initW + dx * (handle === 'tc' ? -1 : 1));
               }
             } else {
-              // Right handles
               const deltaW = dx * (fromCenter ? 2 : 1);
               newW = Math.max(20, initW + deltaW);
             }
@@ -107,14 +111,12 @@ function ResizeHandle({
           // Vertical resizing
           if (isTopHandle(handle) || isBottomHandle(handle) || handle === 'ml' || handle === 'mr') {
             if (isTopHandle(handle)) {
-              // Top handles
               if (handle !== 'ml' && handle !== 'mr') {
                 const deltaH = -dy * (fromCenter ? 2 : 1);
                 newH = Math.max(20, initH + deltaH);
                 if (!fromCenter) newY = initY - (newH - initH);
               }
             } else {
-              // Bottom handles
               const deltaH = dy * (fromCenter ? 2 : 1);
               newH = Math.max(20, initH + deltaH);
             }
@@ -123,11 +125,9 @@ function ResizeHandle({
           // Apply aspect ratio lock (Shift key)
           if (lockAspect && aspectRatio > 0) {
             if (isCornerHandle(handle) || handle === 'tc' || handle === 'bc') {
-              // Corner or top/bottom center - maintain aspect ratio based on width
               newH = newW * aspectRatio;
               if (handle === 'tl' || handle === 'bl' || handle === 'tc') newY = initY - (newH - initH);
             } else if (handle === 'ml' || handle === 'mr') {
-              // Middle left/right - maintain aspect ratio based on height
               newW = newH / aspectRatio;
               if (handle === 'ml') newX = initX - (newW - initW);
             }
@@ -141,6 +141,65 @@ function ResizeHandle({
             newY = Math.round(newY / 8) * 8;
           }
 
+          // Smart alignment snap lines during resize (only when snap toggle is on)
+          const snapLines: { type: 'h' | 'v'; pos: number }[] = [];
+          if (snapToGrid) {
+            const SNAP_THRESHOLD = 6;
+            const container = containerRef.current;
+            const containerRect = container ? container.getBoundingClientRect() : null;
+            const centerX = containerRect ? (containerRect.left + containerRect.width / 2) / scale : 0;
+            const centerY = containerRect ? (containerRect.top + containerRect.height / 2) / scale : 0;
+
+            const selWidth = newW;
+            const selHeight = newH;
+
+            const siblings: { left: number; right: number; top: number; bottom: number; cx: number; cy: number }[] = [];
+            container?.querySelectorAll<HTMLElement>('[data-rv-drag]').forEach((sib: HTMLElement) => {
+              const sid = sib.getAttribute('data-rv-drag');
+              if (!sid || sid === selectedElementId) return;
+              const r = sib.getBoundingClientRect();
+              const s = content.elementStyles?.[sid] || {};
+              const sW = s.width ?? r.width / scale;
+              const sH = s.height ?? r.height / scale;
+              const sx = content.elementPositions?.[sid]?.x ?? 0;
+              const sy = content.elementPositions?.[sid]?.y ?? 0;
+              siblings.push({ left: sx, right: sx + sW, top: sy, bottom: sy + sH, cx: sx + sW / 2, cy: sy + sH / 2 });
+            });
+
+            const candLeft = newX;
+            const candRight = newX + selWidth;
+            const candTop = newY;
+            const candBottom = newY + selHeight;
+            const candCx = newX + selWidth / 2;
+            const candCy = newY + selHeight / 2;
+
+            const snapVal = (val: number, target: number) => Math.abs(val - target) <= SNAP_THRESHOLD ? target : val;
+
+            if (Math.abs(candCx - centerX) <= SNAP_THRESHOLD) { newX = snapVal(candCx, centerX) - selWidth / 2; snapLines.push({ type: 'v', pos: centerX }); }
+            if (Math.abs(candCy - centerY) <= SNAP_THRESHOLD) { newY = snapVal(candCy, centerY) - selHeight / 2; snapLines.push({ type: 'h', pos: centerY }); }
+
+            siblings.forEach(s => {
+              if (Math.abs(candLeft - s.left) <= SNAP_THRESHOLD) { newX = s.left; snapLines.push({ type: 'v', pos: s.left }); }
+              if (Math.abs(candLeft - s.right) <= SNAP_THRESHOLD) { newX = s.right; snapLines.push({ type: 'v', pos: s.right }); }
+              if (Math.abs(candLeft - s.cx) <= SNAP_THRESHOLD) { newX = s.cx - selWidth / 2; snapLines.push({ type: 'v', pos: s.cx }); }
+              if (Math.abs(candRight - s.left) <= SNAP_THRESHOLD) { newX = s.left - selWidth; snapLines.push({ type: 'v', pos: s.left - selWidth }); }
+              if (Math.abs(candRight - s.right) <= SNAP_THRESHOLD) { newX = s.right - selWidth; snapLines.push({ type: 'v', pos: s.right - selWidth }); }
+              if (Math.abs(candRight - s.cx) <= SNAP_THRESHOLD) { newX = s.cx - selWidth / 2; snapLines.push({ type: 'v', pos: s.cx - selWidth / 2 }); }
+              if (Math.abs(candTop - s.top) <= SNAP_THRESHOLD) { newY = s.top; snapLines.push({ type: 'h', pos: s.top }); }
+              if (Math.abs(candTop - s.bottom) <= SNAP_THRESHOLD) { newY = s.bottom; snapLines.push({ type: 'h', pos: s.bottom }); }
+              if (Math.abs(candTop - s.cy) <= SNAP_THRESHOLD) { newY = s.cy - selHeight / 2; snapLines.push({ type: 'h', pos: s.cy - selHeight / 2 }); }
+              if (Math.abs(candBottom - s.top) <= SNAP_THRESHOLD) { newY = s.top - selHeight; snapLines.push({ type: 'h', pos: s.top - selHeight }); }
+              if (Math.abs(candBottom - s.bottom) <= SNAP_THRESHOLD) { newY = s.bottom - selHeight; snapLines.push({ type: 'h', pos: s.bottom - selHeight }); }
+              if (Math.abs(candBottom - s.cy) <= SNAP_THRESHOLD) { newY = s.cy - selHeight / 2; snapLines.push({ type: 'h', pos: s.cy - selHeight / 2 }); }
+            });
+          }
+
+          setSnapLines(snapLines);
+
+          // Show resize tooltip
+          const tooltipText = `${Math.round(newW)} × ${Math.round(newH)} px`;
+          setResizeTooltip({ x: ev.clientX + 12, y: ev.clientY - 8, text: tooltipText });
+
           onUpdateElementStyle(selectedElementId, { width: newW, height: newH });
           if (newX !== initX || newY !== initY) {
             onUpdateElementPosition?.(selectedElementId, { x: newX, y: newY });
@@ -150,13 +209,15 @@ function ResizeHandle({
         const onUp = () => {
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
+          setSnapLines([]);
+          setResizeTooltip(null);
         };
 
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
       }}
       title="Drag to resize (Shift: lock aspect, Alt: from center)"
-      className={`pointer-events-auto absolute w-3 h-3 bg-white border-2 border-[#C8A45D] rounded-sm shadow ${pos.cursor}`}
+      className={`rv-resize-handle ${handle} pointer-events-auto absolute w-3 h-3 bg-white border-2 border-[#C8A45D] rounded-sm shadow ${pos.cursor}`}
       style={{
         left: pos.x,
         top: pos.y,
@@ -189,6 +250,8 @@ interface RoyalBurgundyWebsiteProps {
   onUpdateElementStyle?: (id: string, patch: Partial<ElementStyleConfig>) => void;
   onReportElementIds?: (ids: string[]) => void;
   onReportSelectionBox?: (box: { left: number; top: number; width: number; height: number } | null) => void;
+  onDuplicateElement?: (id: string) => void;
+  onDeleteElement?: (id: string) => void;
   // Canvas Navigation
   activeTool?: 'select' | 'pan' | 'rectangle' | 'circle' | 'line' | 'pen' | 'text';
   panOffset?: { x: number; y: number };
@@ -199,6 +262,40 @@ interface RoyalBurgundyWebsiteProps {
   // Marquee Selection
   marquee?: { x: number; y: number; width: number; height: number } | null;
   onMarqueeChange?: (marquee: { x: number; y: number; width: number; height: number } | null) => void;
+  /** Studio canvas only — enables on-canvas ceremony card editing.
+   *  Never set in Preview Studio, Animation Studio or exports. */
+  studioEditing?: boolean;
+  ceremonyApi?: CeremonyCanvasApi;
+  onReplayAnimations?: () => void;
+}
+
+// Compute tight bounds for text elements using Range API
+function computeTextBounds(el: HTMLElement): DOMRect {
+  const range = document.createRange();
+  try {
+    if (el.firstChild) {
+      range.setStart(el.firstChild, 0);
+      range.setEnd(el.lastChild || el.firstChild, (el.lastChild?.textContent?.length || 0));
+      const rects = range.getClientRects();
+      if (rects.length > 0) {
+        let minLeft = Infinity, minTop = Infinity, maxRight = -Infinity, maxBottom = -Infinity;
+        for (const r of rects) {
+          minLeft = Math.min(minLeft, r.left);
+          minTop = Math.min(minTop, r.top);
+          maxRight = Math.max(maxRight, r.right);
+          maxBottom = Math.max(maxBottom, r.bottom);
+        }
+        return {
+          left: minLeft, top: minTop, right: maxRight, bottom: maxBottom,
+          width: maxRight - minLeft, height: maxBottom - minTop,
+          x: minLeft, y: minTop, toJSON: () => ({})
+        } as DOMRect;
+      }
+    }
+  } catch {
+    return el.getBoundingClientRect();
+  }
+  return el.getBoundingClientRect();
 }
 
 export function RoyalBurgundyWebsite({
@@ -225,6 +322,8 @@ export function RoyalBurgundyWebsite({
   onUpdateElementStyle,
   onReportElementIds,
   onReportSelectionBox,
+  onDuplicateElement,
+  onDeleteElement,
   activeTool = 'select',
   panOffset = { x: 0, y: 0 },
   onPanOffsetChange,
@@ -232,6 +331,8 @@ export function RoyalBurgundyWebsite({
   onGuidesChange,
   marquee,
   onMarqueeChange,
+  studioEditing = false,
+  ceremonyApi,
 }: RoyalBurgundyWebsiteProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -242,8 +343,17 @@ export function RoyalBurgundyWebsite({
   const [transitionPulse, setTransitionPulse] = useState(false);
   const [showCenterGuide, setShowCenterGuide] = useState(false);
   const [selBox, setSelBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const [animReplayKey, setAnimReplayKey] = useState(0);
   const [showGuides] = useState(true);
   const [snapToGuides] = useState(true);
+  // Smart alignment snap lines
+  const [snapLines, setSnapLines] = useState<{ type: 'h' | 'v'; pos: number }[]>([]);
+  // Resize tooltip
+  const [resizeTooltip, setResizeTooltip] = useState<{ x: number; y: number; text: string } | null>(null);
+  // Context menu
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; targetId: string } | null>(null);
+  // Clipboard for copy/paste style
+  const [clipboardStyle, setClipboardStyle] = useState<Partial<ElementStyleConfig> | null>(null);
   const isUdaipur = theme.layoutVariant === 'udaipur-blue-city';
   const isEditMode = Boolean(onUpdateElementPosition);
 
@@ -304,7 +414,7 @@ export function RoyalBurgundyWebsite({
           }
         });
       },
-      { threshold: 0.14 }
+      { root: containerRef.current, threshold: 0.14 }
     );
 
     targets.forEach((el) => observer.observe(el));
@@ -320,20 +430,45 @@ export function RoyalBurgundyWebsite({
   ]);
 
   // Immediate live replay when an animation dropdown changes in Studio
+  const lastScrolledSectionRef = useRef<string | null>(null);
+  const lastScrollTimeRef = useRef<number>(0);
+
   useEffect(() => {
     const root = containerRef.current;
     if (!root || !animFocus?.nonce) return;
 
+    const now = performance.now();
+    // Cooldown: prevent scrollIntoView more than once every 300ms to avoid jitter
+    if (now - lastScrollTimeRef.current < 300) return;
+
     const targetSecId =
       isUdaipur && animFocus.section === 'countdown' ? 'venue' : animFocus.section;
-    if (targetSecId) {
-      const secEl = root.querySelector(`[data-rv-section="${targetSecId}"]`);
-      secEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Only scroll if target section isn't already visible and is different from last scrolled
+    if (targetSecId && targetSecId !== lastScrolledSectionRef.current) {
+      const secEl = root.querySelector<HTMLElement>(`[data-rv-section="${targetSecId}"]`);
+      if (secEl) {
+        const rect = secEl.getBoundingClientRect();
+        const rootRect = root.getBoundingClientRect();
+        const isAlreadyVisible =
+          rect.top >= 0 &&
+          rect.bottom <= rootRect.height &&
+          rect.left >= 0 &&
+          rect.right <= rootRect.width;
+        if (!isAlreadyVisible) {
+          secEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          lastScrolledSectionRef.current = targetSecId;
+          lastScrollTimeRef.current = now;
+        }
+      }
     }
 
-    if (animFocus.kind === 'gate' || animFocus.kind === 'replay-all') {
+    // Only scroll root to top for gate/replay-all if not already at top
+    if ((animFocus.kind === 'gate' || animFocus.kind === 'replay-all') && root.scrollTop > 0) {
       root.scrollIntoView({ behavior: 'smooth', block: 'start' });
       setVeilLifted(false);
+      setAnimReplayKey((k) => k + 1);
+      lastScrollTimeRef.current = now;
     }
     if (animFocus.kind === 'hero' || animFocus.kind === 'replay-all') {
       root.querySelectorAll<HTMLElement>('.rv-hero-card').forEach((el) => {
@@ -570,6 +705,7 @@ export function RoyalBurgundyWebsite({
 
   // Update selection box after DOM transforms are applied
   // Runs after the first effect applies transforms, using requestAnimationFrame to avoid layout thrashing
+  // Throttled to prevent fluctuation: only updates at most every 100ms and only when position changes by >1px
   useEffect(() => {
     if (!isEditMode || !selectedElementId) {
       setSelBox(null);
@@ -577,7 +713,14 @@ export function RoyalBurgundyWebsite({
       return;
     }
     let rafId: number;
+    let lastUpdate = 0;
+    let lastLeft = 0;
+    let lastTop = 0;
+    let lastWidth = 0;
+    let lastHeight = 0;
+    let initialized = false;
     const run = () => {
+      const now = performance.now();
       const root = containerRef.current;
       if (!root) return;
       const selEl = root.querySelector<HTMLElement>(`[data-rv-drag="${CSS.escape(selectedElementId)}"]`);
@@ -587,25 +730,53 @@ export function RoyalBurgundyWebsite({
         onReportSelectionBox?.(null);
         return;
       }
+      
+      // For text elements (h1-h6, p, span, etc.), compute tight bounds around text content
+      // instead of the full element bounding box
+      const isTextElement = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'SPAN', 'A', 'BLOCKQUOTE'].includes(selEl.tagName);
+      const finalRect = isTextElement ? computeTextBounds(selEl) : selEl.getBoundingClientRect();
+      
       const scale = zoom / 100;
-      const elRect = selEl.getBoundingClientRect();
-      const sectionEl = selEl.closest<HTMLElement>('[data-rv-section]');
-      const referenceEl = sectionEl || container;
+      const referenceEl = selEl.closest<HTMLElement>('[data-rv-section]') || containerRef.current;
+      if (!referenceEl) {
+        setSelBox(null);
+        onReportSelectionBox?.(null);
+        return;
+      }
       const referenceRect = referenceEl.getBoundingClientRect();
       
-      const left = (elRect.left - referenceRect.left) / scale;
-      const top = (elRect.top - referenceRect.top) / scale;
-      let width = elRect.width / scale;
-      let height = elRect.height / scale;
+      const left = (finalRect.left - referenceRect.left) / scale;
+      const top = (finalRect.top - referenceRect.top) / scale;
+      let width = finalRect.width / scale;
+      let height = finalRect.height / scale;
       if (width === 0 && selEl.offsetWidth > 0) width = selEl.offsetWidth / scale;
       if (height === 0 && selEl.offsetHeight > 0) height = selEl.offsetHeight / scale;
       const st = content.elementStyles?.[selectedElementId] || {};
       if (width === 0 && st.width) width = st.width;
       if (height === 0 && st.height) height = st.height;
       
-      const newSelBox = { left, top, width, height };
-      setSelBox(newSelBox);
-      onReportSelectionBox?.(newSelBox);
+      // Throttle: limit updates to ~10fps (100ms) and skip if position hasn't meaningfully changed
+      const timeThrottled = now - lastUpdate >= 100;
+      const hasMoved =
+        !initialized ||
+        Math.abs(left - lastLeft) > 1 ||
+        Math.abs(top - lastTop) > 1 ||
+        Math.abs(width - lastWidth) > 1 ||
+        Math.abs(height - lastHeight) > 1;
+      
+      if (timeThrottled && hasMoved) {
+        lastUpdate = now;
+        lastLeft = left;
+        lastTop = top;
+        lastWidth = width;
+        lastHeight = height;
+        initialized = true;
+        const newSelBox = { left, top, width, height };
+        setSelBox(newSelBox);
+        onReportSelectionBox?.(newSelBox);
+      }
+      
+      rafId = requestAnimationFrame(run);
     };
     rafId = requestAnimationFrame(run);
     return () => cancelAnimationFrame(rafId);
@@ -804,6 +975,14 @@ export function RoyalBurgundyWebsite({
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
         return;
       }
+      // Inline canvas-edit fields (Celebration Schedule ceremony cards) manage
+      // their own click-to-edit behavior. Skip element selection/drag for them:
+      // selecting the auto-tagged host element (e.g. the card's <h3>) would hide
+      // the section toolbar sub-bar mid-interaction, shifting the layout and
+      // making the second click of a double-click land on a different field.
+      if (target?.closest('.rv-canvas-editable')) {
+        return;
+      }
       const dragEl = target?.closest<HTMLElement>('[data-rv-drag]');
       if (!dragEl) {
         onSelectElement?.(null);
@@ -846,14 +1025,74 @@ export function RoyalBurgundyWebsite({
           guides.x.forEach(gx => { if (Math.abs(nx - gx) < 8 / scale) nx = gx; });
           guides.y.forEach(gy => { if (Math.abs(ny - gy) < 8 / scale) ny = gy; });
         }
-        if (Math.abs(nx) <= 6) {
-          nx = 0;
-          setShowCenterGuide(true);
-        } else {
-          setShowCenterGuide(false);
+        // Smart alignment snap lines (only when snap toggle is on)
+        const snapLines: { type: 'h' | 'v'; pos: number }[] = [];
+        if (snapToGrid) {
+          const SNAP_THRESHOLD = 6;
+          const container = containerRef.current;
+          const containerRect = container ? container.getBoundingClientRect() : null;
+          const centerX = containerRect ? (containerRect.left + containerRect.width / 2) / scale : 0;
+          const centerY = containerRect ? (containerRect.top + containerRect.height / 2) / scale : 0;
+
+          // Gather sibling element bounds
+          const selWidth = content.elementStyles?.[id]?.width ?? dragEl.offsetWidth / scale;
+          const selHeight = content.elementStyles?.[id]?.height ?? dragEl.offsetHeight / scale;
+
+          const siblings: { left: number; right: number; top: number; bottom: number; cx: number; cy: number; id: string }[] = [];
+          container?.querySelectorAll<HTMLElement>('[data-rv-drag]').forEach((sib: HTMLElement) => {
+            const sid = sib.getAttribute('data-rv-drag');
+            if (!sid || sid === id) return;
+            const r = sib.getBoundingClientRect();
+            const s = content.elementStyles?.[sid] || {};
+            const sW = s.width ?? r.width / scale;
+            const sH = s.height ?? r.height / scale;
+            const sx = content.elementPositions?.[sid]?.x ?? 0;
+            const sy = content.elementPositions?.[sid]?.y ?? 0;
+            siblings.push({
+              left: sx, right: sx + sW, top: sy, bottom: sy + sH,
+              cx: sx + sW / 2, cy: sy + sH / 2, id: sid,
+            });
+          });
+
+          // Candidate positions for the dragged element after applying nx/ny
+          const candLeft = nx;
+          const candRight = nx + selWidth;
+          const candTop = ny;
+          const candBottom = ny + selHeight;
+          const candCx = nx + selWidth / 2;
+          const candCy = ny + selHeight / 2;
+
+          const snapVal = (val: number, target: number) => Math.abs(val - target) <= SNAP_THRESHOLD ? target : val;
+
+          // Vertical centerline
+          if (Math.abs(candCx - centerX) <= SNAP_THRESHOLD) { nx = snapVal(candCx, centerX) - selWidth / 2; snapLines.push({ type: 'v', pos: centerX }); }
+          // Horizontal centerline
+          if (Math.abs(candCy - centerY) <= SNAP_THRESHOLD) { ny = snapVal(candCy, centerY) - selHeight / 2; snapLines.push({ type: 'h', pos: centerY }); }
+
+          siblings.forEach(s => {
+            // Left edge aligns with sibling left/right/center
+            if (Math.abs(candLeft - s.left) <= SNAP_THRESHOLD) { nx = s.left; snapLines.push({ type: 'v', pos: s.left }); }
+            if (Math.abs(candLeft - s.right) <= SNAP_THRESHOLD) { nx = s.right; snapLines.push({ type: 'v', pos: s.right }); }
+            if (Math.abs(candLeft - s.cx) <= SNAP_THRESHOLD) { nx = s.cx - selWidth / 2; snapLines.push({ type: 'v', pos: s.cx }); }
+            // Right edge aligns with sibling left/right/center
+            if (Math.abs(candRight - s.left) <= SNAP_THRESHOLD) { nx = s.left - selWidth; snapLines.push({ type: 'v', pos: s.left - selWidth }); }
+            if (Math.abs(candRight - s.right) <= SNAP_THRESHOLD) { nx = s.right - selWidth; snapLines.push({ type: 'v', pos: s.right - selWidth }); }
+            if (Math.abs(candRight - s.cx) <= SNAP_THRESHOLD) { nx = s.cx - selWidth / 2; snapLines.push({ type: 'v', pos: s.cx - selWidth / 2 }); }
+            // Top edge aligns with sibling top/bottom/center
+            if (Math.abs(candTop - s.top) <= SNAP_THRESHOLD) { ny = s.top; snapLines.push({ type: 'h', pos: s.top }); }
+            if (Math.abs(candTop - s.bottom) <= SNAP_THRESHOLD) { ny = s.bottom; snapLines.push({ type: 'h', pos: s.bottom }); }
+            if (Math.abs(candTop - s.cy) <= SNAP_THRESHOLD) { ny = s.cy - selHeight / 2; snapLines.push({ type: 'h', pos: s.cy - selHeight / 2 }); }
+            // Bottom edge aligns with sibling top/bottom/center
+            if (Math.abs(candBottom - s.top) <= SNAP_THRESHOLD) { ny = s.top - selHeight; snapLines.push({ type: 'h', pos: s.top - selHeight }); }
+            if (Math.abs(candBottom - s.bottom) <= SNAP_THRESHOLD) { ny = s.bottom - selHeight; snapLines.push({ type: 'h', pos: s.bottom - selHeight }); }
+            if (Math.abs(candBottom - s.cy) <= SNAP_THRESHOLD) { ny = s.cy - selHeight / 2; snapLines.push({ type: 'h', pos: s.cy - selHeight / 2 }); }
+          });
         }
+
+        if (Math.abs(nx) <= 6) { nx = 0; setShowCenterGuide(true); } else { setShowCenterGuide(false); }
         lastX = nx;
         lastY = ny;
+        setSnapLines(snapLines);
         dragEl.style.transform = `translate(${nx}px, ${ny}px)${extraTfStr}`;
       };
 
@@ -862,6 +1101,7 @@ export function RoyalBurgundyWebsite({
         window.removeEventListener('pointerup', onUp);
         document.body.style.userSelect = '';
         setShowCenterGuide(false);
+        setSnapLines([]);
         if (moved) {
           onUpdateElementPosition?.(id, { x: lastX, y: lastY });
         }
@@ -871,6 +1111,52 @@ export function RoyalBurgundyWebsite({
       window.addEventListener('pointerup', onUp);
     }
   };
+
+  // Right-click context menu on canvas elements
+  const handleContainerContextMenu = (e: React.MouseEvent) => {
+    if (!isEditMode) return;
+    const target = e.target as HTMLElement | null;
+    const dragEl = target?.closest<HTMLElement>('[data-rv-drag]');
+    if (!dragEl) {
+      setContextMenu(null);
+      return;
+    }
+    e.preventDefault();
+    const id = dragEl.getAttribute('data-rv-drag');
+    if (!id) return;
+    onSelectElement?.(id, false);
+    // Clamp menu inside viewport
+    const menuWidth = 170;
+    const menuHeight = 220;
+    let mx = e.clientX;
+    let my = e.clientY;
+    if (mx + menuWidth > window.innerWidth) mx = window.innerWidth - menuWidth - 8;
+    if (my + menuHeight > window.innerHeight) my = window.innerHeight - menuHeight - 8;
+    if (mx < 8) mx = 8;
+    if (my < 8) my = 8;
+    setContextMenu({ x: mx, y: my, targetId: id });
+  };
+
+  // Global click/Escape/scroll to dismiss context menu
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (contextMenu && !(e.target as HTMLElement)?.closest('.rv-context-menu')) {
+        setContextMenu(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setContextMenu(null);
+    };
+    const onScroll = () => setContextMenu(null);
+    document.addEventListener('click', onDocClick, true);
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      document.removeEventListener('click', onDocClick, true);
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [contextMenu]);
 
   // Hide floating RSVP pill when #udaipur-rsvp footer is in view
   useEffect(() => {
@@ -911,12 +1197,15 @@ export function RoyalBurgundyWebsite({
     let rafId = 0;
     let lastTime = performance.now();
     let carry = 0;
+    let stopped = false;
 
     const pauseOnUserInput = () => {
+      stopped = true;
       setIsAutoScrolling(false);
     };
 
     const step = (now: number) => {
+      if (stopped) return;
       const dt = Math.min(100, now - lastTime);
       lastTime = now;
       carry += (52 * dt) / 1000;
@@ -943,13 +1232,19 @@ export function RoyalBurgundyWebsite({
     };
 
     rafId = window.requestAnimationFrame(step);
+    // Pause auto-scroll on ANY user interaction to prevent fighting with manual scroll
     window.addEventListener('wheel', pauseOnUserInput, { passive: true });
     window.addEventListener('touchstart', pauseOnUserInput, { passive: true });
+    window.addEventListener('pointerdown', pauseOnUserInput, { passive: true });
+    window.addEventListener('keydown', pauseOnUserInput, { passive: true });
 
     return () => {
+      stopped = true;
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('wheel', pauseOnUserInput);
       window.removeEventListener('touchstart', pauseOnUserInput);
+      window.removeEventListener('pointerdown', pauseOnUserInput);
+      window.removeEventListener('keydown', pauseOnUserInput);
     };
   }, [isUdaipur, isAutoScrolling]);
 
@@ -1017,6 +1312,25 @@ export function RoyalBurgundyWebsite({
         .catch(() => {});
     }
   };
+
+  // Force-reflow trick when animReplayKey bumps: temporarily blank data attributes
+  // so CSS re-applies all animations on the next render.
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    const attrs = ['data-gate', 'data-hero-anim', 'data-card-reveal', 'data-scroll-anim', 'data-accent', 'data-particles', 'data-countdown-anim', 'data-section-trans', 'data-ambience'];
+    const saved: Record<string, string | null> = {};
+    attrs.forEach((a) => {
+      saved[a] = root.getAttribute(a);
+      root.setAttribute(a, 'none');
+    });
+    void root.offsetHeight; // force reflow
+    attrs.forEach((a) => {
+      const v = saved[a];
+      if (v !== null) root.setAttribute(a, v);
+      else root.removeAttribute(a);
+    });
+  }, [animReplayKey]);
 
   const handleToggleMusic = () => {
     if (!content.musicUrl || !audioRef.current) {
@@ -1135,6 +1449,7 @@ export function RoyalBurgundyWebsite({
       ref={containerRef}
       onPointerDown={handleContainerPointerDown}
       onDoubleClick={handleContainerDoubleClick}
+      onContextMenu={handleContainerContextMenu}
       onDragOver={(e) => {
         if (isEditMode && e.dataTransfer.types.includes('application/x-rv-asset')) {
           e.preventDefault();
@@ -1161,14 +1476,17 @@ export function RoyalBurgundyWebsite({
       data-rv-edit-mode={isEditMode ? '1' : undefined}
       data-rv-reduced-motion={studioCfg?.reducedMotion ? '1' : undefined}
       data-rv-auto-animate={studioCfg?.enabled ? studioCfg.preset : undefined}
-      data-rv-hero={content.animations?.heroEntrance || 'majestic-bloom'}
-      data-rv-card-reveal={content.animations?.cardRevealStyle || 'fade-reveal'}
-      data-rv-scroll={content.animations?.scrollEntrance || 'fade-up'}
-      data-rv-accent={content.animations?.cardAccentEffect || 'none'}
-      data-rv-countdown={content.animations?.countdownTick || 'static'}
-      data-rv-ambience={bgAmbience}
-      data-rv-transition={secTransition}
-      className="relative min-h-full rounded-xl shadow-inner border border-champagne-200 rv-safe-bottom"
+      data-gate={content.animations?.openingGate || 'royal-doors'}
+      data-hero-anim={content.animations?.heroEntrance || 'majestic-bloom'}
+      data-card-reveal={content.animations?.cardRevealStyle || 'fade-reveal'}
+      data-scroll-anim={(isPreview || isEditMode) ? 'none' : (content.animations?.scrollEntrance || 'fade-up')}
+      data-accent={content.animations?.cardAccentEffect || 'none'}
+      data-particles={content.animations?.ambientParticles || 'gold-sparkles'}
+      data-countdown-anim={content.animations?.countdownTick || 'static'}
+      data-section-trans={content.animations?.sectionTransition || 'royal-curtain'}
+      data-ambience={content.animations?.backgroundAmbience || 'subtle-glow'}
+      data-anim-replay={animReplayKey}
+      className={`rv-preview-wrap relative min-h-full rounded-xl shadow-inner border border-champagne-200 rv-safe-bottom`}
       style={{
         ...bodyStyle,
         ...cssVars,
@@ -1176,6 +1494,7 @@ export function RoyalBurgundyWebsite({
         backgroundColor: theme.backgroundColor,
         color: textColor,
         overflowX: 'clip',
+        overflowY: 'visible',
         width: '100%',
         maxWidth: '100%',
         zoom: isPreview && scale !== 1 ? scale : undefined,
@@ -1273,53 +1592,83 @@ export function RoyalBurgundyWebsite({
             .join('\n')}
         </style>
       )}
-      {isEditMode && selectedElementId && selBox && !content.elementStyles?.[selectedElementId]?.locked && (
-        <div
-          aria-hidden="true"
-          className="absolute pointer-events-none z-30 border-2 border-[#C8A45D] rounded"
-          style={{
-            left: `${selBox.left}px`,
-            top: `${selBox.top}px`,
-            width: `${selBox.width}px`,
-            height: `${selBox.height}px`,
-          }}
-        >
-          {/* Top Rotation Handle */}
+      {isEditMode && selectedElementId && selBox && (
+        <>
+          {/* Selection bounding box */}
           <div
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              if (!onUpdateElementStyle) return;
-              const startX = e.clientX;
-              const initRot = content.elementStyles?.[selectedElementId]?.rotate ?? 0;
-              const onMove = (ev: PointerEvent) => {
-                const rot = Math.max(-180, Math.min(180, Math.round(initRot + (ev.clientX - startX) * 0.6)));
-                onUpdateElementStyle(selectedElementId, { rotate: rot });
-              };
-              const onUp = () => {
-                window.removeEventListener('pointermove', onMove);
-                window.removeEventListener('pointerup', onUp);
-              };
-              window.addEventListener('pointermove', onMove);
-              window.addEventListener('pointerup', onUp);
+            aria-hidden="true"
+            className="rv-selection-box pointer-events-none z-30"
+            style={{
+              left: `${selBox.left}px`,
+              top: `${selBox.top}px`,
+              width: `${selBox.width}px`,
+              height: `${selBox.height}px`,
             }}
-            title="Drag horizontally to rotate"
-            className="pointer-events-auto absolute -top-6 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#C8A45D] shadow cursor-grab"
           />
-          {/* 8-Point Resize Handles */}
-          {(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br'] as const).map((handle) => (
-            <ResizeHandle
-              key={handle}
-              handle={handle}
-              selectedElementId={selectedElementId}
-              selBox={selBox}
-              content={content}
-              onUpdateElementStyle={onUpdateElementStyle}
-              onUpdateElementPosition={onUpdateElementPosition}
-              snapToGrid={snapToGrid}
-              zoom={zoom}
+          {!content.elementStyles?.[selectedElementId]?.locked && (
+            <>
+              {/* Top Rotation Handle */}
+              <div
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  if (!onUpdateElementStyle) return;
+                  const startX = e.clientX;
+                  const initRot = content.elementStyles?.[selectedElementId]?.rotate ?? 0;
+                  const onMove = (ev: PointerEvent) => {
+                    const rot = Math.max(-180, Math.min(180, Math.round(initRot + (ev.clientX - startX) * 0.6)));
+                    onUpdateElementStyle(selectedElementId, { rotate: rot });
+                  };
+                  const onUp = () => {
+                    window.removeEventListener('pointermove', onMove);
+                    window.removeEventListener('pointerup', onUp);
+                  };
+                  window.addEventListener('pointermove', onMove);
+                  window.addEventListener('pointerup', onUp);
+                }}
+                title="Drag horizontally to rotate"
+                className="rv-rotation-handle pointer-events-auto absolute -top-6 left-1/2 -translate-x-1/2 w-4 h-4 shadow cursor-grab"
+              />
+              {/* 8-Point Resize Handles */}
+              {(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br'] as const).map((handle) => (
+                <ResizeHandle
+                  key={handle}
+                  handle={handle}
+                  selectedElementId={selectedElementId}
+                  selBox={selBox}
+                  content={content}
+                  onUpdateElementStyle={onUpdateElementStyle}
+                  onUpdateElementPosition={onUpdateElementPosition}
+                  snapToGrid={snapToGrid}
+                  zoom={zoom}
+                  containerRef={containerRef}
+                  setSnapLines={setSnapLines}
+                  setResizeTooltip={setResizeTooltip}
+                />
+              ))}
+            </>
+          )}
+          {content.elementStyles?.[selectedElementId]?.locked && (
+            <div className="rv-locked-badge pointer-events-none absolute -top-6 right-1/2" aria-hidden="true" />
+          )}
+          {/* Smart alignment snap lines */}
+          {snapLines.map((line, i) => (
+            <div
+              key={`snap-${i}`}
+              className={`rv-snap-line ${line.type === 'v' ? 'v' : 'h'}`}
+              style={{
+                [line.type === 'v' ? 'left' : 'top']: `${line.pos}px`,
+                [line.type === 'v' ? 'height' : 'width']: line.type === 'v' ? '100vh' : '100vw',
+                [line.type === 'v' ? 'top' : 'left']: '0',
+              }}
             />
           ))}
-        </div>
+          {/* Resize tooltip */}
+          {resizeTooltip && (
+            <div className="rv-resize-tooltip" style={{ left: `${resizeTooltip.x}px`, top: `${resizeTooltip.y}px` }}>
+              {resizeTooltip.text}
+            </div>
+          )}
+        </>
       )}
       {showCenterGuide && isEditMode && (
         <div
@@ -1328,10 +1677,37 @@ export function RoyalBurgundyWebsite({
         />
       )}
       {bgAmbience !== 'none' && (
-        <div className={`rv-ambience-layer rv-ambience--${bgAmbience}`} aria-hidden="true" />
+        <>
+          <div className={`rv-ambience-layer rv-ambience--${bgAmbience}`} aria-hidden="true" />
+          <div className="rv-ambience-pulse" aria-hidden="true" />
+        </>
       )}
       {transitionPulse && secTransition !== 'none' && (
         <div className={`rv-sec-transition-pulse rv-sec-transition--${secTransition}`} aria-hidden="true" />
+      )}
+      {/* Ambient particles layer — only when not in edit mode and particles enabled */}
+      {!isEditMode && content.animations?.ambientParticles && content.animations?.ambientParticles !== 'off' && (
+        <div className="rv-particle-layer" aria-hidden="true">
+          {Array.from({ length: 18 }).map((_, i) => (
+            <div
+              key={i}
+              className={`rv-particle ${i % 3 === 0 ? 'fg' : 'bg'}`}
+              style={{
+                left: `${10 + (i * 37) % 85}%`,
+                top: `${10 + (i * 53) % 85}%`,
+                width: `${10 + (i * 2) % 13}px`,
+                height: `${10 + (i * 2) % 13}px`,
+                animationDuration: `${4 + (i % 5)}s`,
+                animationDelay: `${- (i % 6)}s`,
+                background: i % 3 === 0
+                  ? 'radial-gradient(circle, #F5D061 0%, #C5A059 70%, transparent 100%)'
+                  : i % 3 === 1
+                    ? 'radial-gradient(circle, #FBBF24 0%, #D97706 70%, transparent 100%)'
+                    : 'radial-gradient(circle, #FDE047 0%, #F59E0B 70%, transparent 100%)',
+              }}
+            />
+          ))}
+        </div>
       )}
       {content.musicUrl && <audio ref={audioRef} src={content.musicUrl} loop preload="none" />}
 
@@ -1352,8 +1728,11 @@ export function RoyalBurgundyWebsite({
         theme={theme}
         content={content}
         isMobilePreview={isMobilePreview}
+        isPreview={isPreview}
         selectedSection={selectedSection}
         onSelectSection={onSelectSection}
+        studioEditing={studioEditing}
+        ceremonyApi={ceremonyApi}
       />
 
       {(content.canvasElements || []).length > 0 && (
@@ -1385,11 +1764,9 @@ export function RoyalBurgundyWebsite({
         </div>
       )}
 
-      {isUdaipur ? (
+      {isUdaipur && !isPreview ? (
         <div
-          className={`${
-            isPreview ? 'sticky bottom-3 px-4' : 'fixed bottom-5 left-0 right-0 px-5'
-          } z-40 pointer-events-none flex items-center justify-between`}
+          className="fixed bottom-5 left-0 right-0 px-5 z-40 pointer-events-none flex items-center justify-between"
         >
           <button
             type="button"
@@ -1435,6 +1812,125 @@ export function RoyalBurgundyWebsite({
           isPreview={isPreview}
           onJumpToSection={handleJumpToSection}
         />
+      )}
+
+      {/* Right-click context menu */}
+      {contextMenu && (
+        <div
+          className="rv-context-menu"
+          style={{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }}
+          onContextMenu={(e) => e.stopPropagation()}
+        >
+          {(content.canvasElements || []).some((c) => c.id === contextMenu?.targetId) && (
+            <>
+              <div
+                className="rv-context-menu-item"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const id = contextMenu?.targetId;
+                  if (!id || !onDuplicateElement) return;
+                  onDuplicateElement(id);
+                  setContextMenu(null);
+                }}
+              >
+                <span>Duplicate</span>
+                <span className="kbd">Ctrl+D</span>
+              </div>
+              <div className="rv-context-menu-separator" />
+            </>
+          )}
+          <div className="rv-context-menu-separator" />
+          <div
+            className="rv-context-menu-item"
+            onClick={(e) => {
+              e.stopPropagation();
+              const id = contextMenu?.targetId;
+              if (!id || !onUpdateElementStyle) return;
+              const st = content.elementStyles?.[id] || {};
+              const curZ = st.zIndex ?? 0;
+              onUpdateElementStyle(id, { zIndex: curZ + 1 });
+              setContextMenu(null);
+            }}
+          >
+            <span>Bring Forward</span>
+          </div>
+          <div
+            className="rv-context-menu-item"
+            onClick={(e) => {
+              e.stopPropagation();
+              const id = contextMenu?.targetId;
+              if (!id || !onUpdateElementStyle) return;
+              const st = content.elementStyles?.[id] || {};
+              const curZ = st.zIndex ?? 0;
+              onUpdateElementStyle(id, { zIndex: Math.max(0, curZ - 1) });
+              setContextMenu(null);
+            }}
+          >
+            <span>Send Backward</span>
+          </div>
+          <div className="rv-context-menu-separator" />
+          <div
+            className="rv-context-menu-item"
+            onClick={(e) => {
+              e.stopPropagation();
+              const id = contextMenu?.targetId;
+              if (!id || !onUpdateElementStyle) return;
+              const locked = Boolean(content.elementStyles?.[id]?.locked);
+              onUpdateElementStyle(id, { locked: !locked });
+              setContextMenu(null);
+            }}
+          >
+            <span>{content.elementStyles?.[contextMenu?.targetId]?.locked ? 'Unlock Element' : 'Lock Element'}</span>
+          </div>
+          <div className="rv-context-menu-separator" />
+          <div
+            className="rv-context-menu-item"
+            onClick={(e) => {
+              e.stopPropagation();
+              const id = contextMenu?.targetId;
+              if (!id || !onUpdateElementStyle) return;
+              const st = content.elementStyles?.[id] || {};
+              const copy: Record<string, unknown> = {};
+              ['color','bgColor','fontSize','fontFamily','fontWeight','letterSpacing','lineHeight','textTransform','textShadow','textGradient','textOutline','textAlign','borderRadius','borderWidth','borderColor','shadow','frameShape','flipX','flipY','objectPosX','objectPosY','filterBrightness','filterContrast','filterSaturate','filterBlur','filterSepia','filterGrayscale','filterHueRotate','opacity','width','height','textDecoration','objectFit'].forEach((k) => {
+                if (st[k as keyof ElementStyleConfig] !== undefined) copy[k] = st[k as keyof ElementStyleConfig];
+              });
+              setClipboardStyle(copy as Partial<ElementStyleConfig>);
+              setContextMenu(null);
+            }}
+          >
+            <span>Copy Style</span>
+          </div>
+          <div
+            className="rv-context-menu-item"
+            onClick={(e) => {
+              e.stopPropagation();
+              const id = contextMenu?.targetId;
+              if (!id || !onUpdateElementStyle || !clipboardStyle) return;
+              onUpdateElementStyle(id, clipboardStyle);
+              setContextMenu(null);
+            }}
+          >
+            <span>Paste Style</span>
+          </div>
+          {(content.canvasElements || []).some((c) => c.id === contextMenu?.targetId) && (
+            <>
+              <div className="rv-context-menu-separator" />
+              <div
+                className="rv-context-menu-item danger"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const id = contextMenu?.targetId;
+                  if (!id || !onDeleteElement) return;
+                  onDeleteElement(id);
+                  setContextMenu(null);
+                }}
+              >
+                <span>Delete</span>
+                <span className="kbd">Delete</span>
+              </div>
+            </>
+          )}
+        </div>
       )}
     </div>
       </div>

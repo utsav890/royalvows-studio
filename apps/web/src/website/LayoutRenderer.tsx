@@ -1,4 +1,5 @@
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
+import type { CeremonyCanvasApi } from '@/website/CeremonyCardCanvas';
 import { ClassicArchLayout } from './layouts/ClassicArchLayout';
 import { EditorialSplitLayout } from './layouts/EditorialSplitLayout';
 import { ModernMinimalLayout } from './layouts/ModernMinimalLayout';
@@ -11,8 +12,12 @@ interface LayoutRendererProps {
   theme: WebsiteThemeConfig;
   content: WebsiteContentConfig;
   isMobilePreview?: boolean;
+  isPreview?: boolean;
   selectedSection?: WebsiteSectionId | null;
   onSelectSection?: (id: WebsiteSectionId) => void;
+  /** Studio canvas only — on-canvas ceremony card editing (never in previews/exports). */
+  studioEditing?: boolean;
+  ceremonyApi?: CeremonyCanvasApi;
 }
 
 export function LayoutRenderer({
@@ -20,8 +25,11 @@ export function LayoutRenderer({
   theme,
   content,
   isMobilePreview = false,
+  isPreview = false,
   selectedSection = null,
   onSelectSection,
+  studioEditing = false,
+  ceremonyApi,
 }: LayoutRendererProps) {
   const layoutVariant = theme.layoutVariant || 'classic-arch';
 
@@ -33,6 +41,7 @@ export function LayoutRenderer({
           theme={theme}
           content={content}
           isMobilePreview={isMobilePreview}
+          isPreview={isPreview}
           selectedSection={selectedSection}
           onSelectSection={onSelectSection}
         />
@@ -44,6 +53,7 @@ export function LayoutRenderer({
           theme={theme}
           content={content}
           isMobilePreview={isMobilePreview}
+          isPreview={isPreview}
           selectedSection={selectedSection}
           onSelectSection={onSelectSection}
         />
@@ -55,6 +65,7 @@ export function LayoutRenderer({
           theme={theme}
           content={content}
           isMobilePreview={isMobilePreview}
+          isPreview={isPreview}
           selectedSection={selectedSection}
           onSelectSection={onSelectSection}
         />
@@ -66,6 +77,7 @@ export function LayoutRenderer({
           theme={theme}
           content={content}
           isMobilePreview={isMobilePreview}
+          isPreview={isPreview}
           selectedSection={selectedSection}
           onSelectSection={onSelectSection}
         />
@@ -77,6 +89,7 @@ export function LayoutRenderer({
           theme={theme}
           content={content}
           isMobilePreview={isMobilePreview}
+          isPreview={isPreview}
           selectedSection={selectedSection}
           onSelectSection={onSelectSection}
         />
@@ -89,8 +102,11 @@ export function LayoutRenderer({
           theme={theme}
           content={content}
           isMobilePreview={isMobilePreview}
+          isPreview={isPreview}
           selectedSection={selectedSection}
           onSelectSection={onSelectSection}
+          studioEditing={studioEditing}
+          ceremonyApi={ceremonyApi}
         />
       );
   }

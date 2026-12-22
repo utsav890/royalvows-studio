@@ -9,6 +9,7 @@ interface LayoutProps {
   theme: WebsiteThemeConfig;
   content: WebsiteContentConfig;
   isMobilePreview?: boolean;
+  isPreview?: boolean;
   selectedSection?: WebsiteSectionId | null;
   onSelectSection?: (id: WebsiteSectionId) => void;
 }
@@ -130,7 +131,7 @@ function GoldenWindowFrame({
           {role}
         </p>
       </div>
-      <h3 className="mt-2 text-2xl font-semibold italic drop-shadow-sm" style={{ color: '#FAF5EC' }}>
+      <h3 className="mt-2 text-2xl font-semibold italic drop-shadow-sm" style={{ color: '#163055' }}>
         {name}
       </h3>
     </div>
@@ -179,6 +180,7 @@ export function UdaipurShadiKaGharLayout({
   theme,
   content,
   isMobilePreview = false,
+  isPreview = false,
   selectedSection = null,
   onSelectSection,
 }: LayoutProps) {
@@ -262,6 +264,10 @@ export function UdaipurShadiKaGharLayout({
             'linear-gradient(180deg, rgba(220,238,252,0.72) 0%, rgba(250,242,226,0.18) 46%, rgba(22,40,68,0.58) 100%)',
         }}
       />
+      {/* Preview scrim for hero text readability */}
+      {isPreview && (
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(22,40,68,0.35) 0%, rgba(22,40,68,0.15) 50%, rgba(22,40,68,0.45) 100%)' }} />
+      )}
 
       <FloatingPetals
         enabled={content.enableFloatingPetals !== false}
@@ -302,10 +308,10 @@ export function UdaipurShadiKaGharLayout({
           <span style={{ color: GOLD_BRIGHT }}>&amp;</span>{' '}
           <span style={{ color: '#FAF5EC' }}>{bride}</span>
         </h1>
-        <p data-rv-drag="shadi-hero-date" className="mt-2.5 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5" style={{ color: '#FAF5EC' }}>
-          <Calendar className="w-3.5 h-3.5" style={{ color: GOLD_BRIGHT }} />
+        <p data-rv-drag="shadi-hero-date" className="mt-2.5 text-xs sm:text-sm font-medium inline-flex flex-wrap items-center justify-center gap-1.5" style={{ color: '#FAF5EC' }}>
+          <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: GOLD_BRIGHT }} />
           {formattedDate}
-          {project.venue_name ? ` · ${project.venue_name}` : ''}
+          {project.venue_name && <span className="flex items-center gap-1.5 whitespace-normal break-words"><MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: GOLD_BRIGHT }} />{project.venue_name}</span>}
         </p>
       </div>
 
@@ -366,6 +372,10 @@ export function UdaipurShadiKaGharLayout({
         className="absolute inset-0 pointer-events-none"
         style={{ background: 'linear-gradient(180deg, rgba(22,40,68,0.22) 0%, rgba(22,40,68,0.12) 55%, rgba(22,40,68,0.42) 100%)' }}
       />
+      {/* Preview scrim for couple text readability */}
+      {isPreview && (
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(250,245,226,0.75) 0%, rgba(250,245,226,0.45) 50%, rgba(250,245,226,0.75) 100%)' }} />
+      )}
       {isStudio && <EditChip label="Edit Couple Windows" />}
       <div className="relative z-10 max-w-5xl mx-auto">
         <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: GOLD_BRIGHT }}>
@@ -431,12 +441,21 @@ export function UdaipurShadiKaGharLayout({
       />
       {isStudio && <EditChip label="Edit Polaroid Wall" />}
       <div className="relative z-10 max-w-5xl mx-auto">
-        <p data-rv-drag="shadi-moments-sub" className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: GOLD_BRIGHT }}>
-          {content.momentsSubtitle || 'Captured Forever'}
-        </p>
-        <h2 data-rv-drag="shadi-moments-title" className="text-4xl sm:text-5xl leading-none mb-2" style={{ ...scriptFont, color: '#FAF5EC' }}>
-          {content.momentsTitle || 'Our Moments'}
-        </h2>
+        <div
+          className="inline-block backdrop-blur-sm px-6 py-2.5 rounded-full shadow-sm mb-3 relative z-20 border border-[#C8A45D]/40"
+          style={{
+            backgroundColor: 'rgba(250, 245, 236, 0.92)',
+            WebkitBackdropFilter: 'blur(4px)',
+            backdropFilter: 'blur(4px)',
+          }}
+        >
+          <p data-rv-drag="shadi-moments-sub" className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-0.5" style={{ color: '#1B3B66' }}>
+            {content.momentsSubtitle || 'Captured Forever'}
+          </p>
+          <h2 data-rv-drag="shadi-moments-title" className="text-4xl sm:text-5xl leading-none" style={{ ...scriptFont, color: '#1B3B66' }}>
+            {content.momentsTitle || 'Our Moments'}
+          </h2>
+        </div>
 
         <StringLightsSvg />
 
@@ -458,7 +477,7 @@ export function UdaipurShadiKaGharLayout({
                 <div className="aspect-[4/4.3] overflow-hidden bg-[#E6EEF9]">
                   <img src={m.imageUrl} alt={m.caption} className="w-full h-full object-cover" />
                 </div>
-                <figcaption className="mt-2.5 text-lg sm:text-xl leading-none truncate" style={{ ...scriptFont, color: '#1B3B66' }}>
+                <figcaption className="rv-polaroid-caption mt-2.5" style={{ ...scriptFont, color: '#1B3B66' }}>
                   {m.caption}
                 </figcaption>
               </figure>
@@ -490,7 +509,7 @@ export function UdaipurShadiKaGharLayout({
           Celebration Scrolls
         </h2>
 
-        <div className={`grid grid-cols-1 ${isMobilePreview ? 'gap-6' : 'sm:grid-cols-2 lg:grid-cols-4 gap-5'} items-stretch`}>
+        <div className={`flex flex-wrap justify-center ${isMobilePreview ? 'gap-6' : 'gap-6'} items-stretch`}>
           {content.events.map((ev) => {
             const evLower = ev.name.toLowerCase();
             const sceneArt =
@@ -504,7 +523,7 @@ export function UdaipurShadiKaGharLayout({
               <article
                 key={ev.id}
                 data-rv-drag={`shadi-scroll-${ev.id}`}
-                className="rv-event-card relative flex flex-col items-center pt-3"
+                className={`rv-event-card relative flex flex-col items-center pt-3 w-full ${isMobilePreview ? '' : 'sm:w-[calc(50%-0.75rem)] max-w-[340px]'}`}
               >
                 {/* Wooden hanging scroll rod */}
                 <div className="w-[106%] h-3 rounded-full bg-gradient-to-b from-[#9A6838] to-[#5E3818] shadow-md z-10" />
@@ -584,21 +603,37 @@ export function UdaipurShadiKaGharLayout({
           {project.venue_address || 'Lake Pichola, Udaipur, Rajasthan'}
         </p>
 
-        <div className="grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto mb-6">
-          {[
-            { v: timeLeft.days, l: 'Days' },
-            { v: timeLeft.hours, l: 'Hours' },
-            { v: timeLeft.mins, l: 'Mins' },
-            { v: timeLeft.secs, l: 'Secs' },
-          ].map((item) => (
-            <div key={item.l} className="py-3 rounded-xl border" style={{ backgroundColor: SANDSTONE_IVORY, borderColor: ANTIQUE_GOLD }}>
-              <span className="rv-cd-flip block text-2xl font-semibold italic" style={{ ...headingFont, color: HAVELI_DEEP }}>
-                {item.v}
-              </span>
-              <span className="text-[9px] uppercase tracking-widest text-[#162844]/70">{item.l}</span>
-            </div>
-          ))}
-        </div>
+        {(() => {
+            const venueSection = content.sections.find((s) => s.id === 'venue');
+            const numberFont = venueSection?.countdownNumberFont || 'Cormorant Garamond';
+            const numberSize = venueSection?.countdownNumberSize || '32px';
+            const numberColor = venueSection?.countdownNumberColor || '#163055';
+            const labelFont = venueSection?.countdownLabelFont || 'DM Sans';
+            const labelSize = venueSection?.countdownLabelSize || '10px';
+            const labelColor = venueSection?.countdownLabelColor || '#6B532E';
+            const layout = venueSection?.countdownLayout || 'stacked';
+            const numberStyle = { fontFamily: `'${numberFont}', Georgia, serif`, fontSize: numberSize, color: numberColor, fontVariantNumeric: 'tabular-nums' as const, fontWeight: 600 as const, fontStyle: 'italic' as const };
+            const labelStyle = { fontFamily: `'${labelFont}', system-ui, sans-serif`, fontSize: labelSize, color: labelColor, textTransform: 'uppercase' as const, letterSpacing: '0.14em', fontWeight: 500 as const };
+            const tileStyle = { backgroundColor: SANDSTONE_IVORY, borderColor: ANTIQUE_GOLD };
+            const tiles = [
+              { v: timeLeft.days, l: 'Days' },
+              { v: timeLeft.hours, l: 'Hours' },
+              { v: timeLeft.mins, l: 'Mins' },
+              { v: timeLeft.secs, l: 'Secs' },
+            ];
+            return (
+              <div className={layout === 'inline' ? 'flex flex-wrap justify-center gap-2 sm:gap-3 max-w-md mx-auto mb-6' : 'grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto mb-6'}>
+                {tiles.map((item) => (
+                  <div key={item.l} className="py-3 rounded-xl border" style={tileStyle}>
+                    <span className="rv-cd-flip block" style={numberStyle}>
+                      {item.v}
+                    </span>
+                    <span style={labelStyle}>{item.l}</span>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
         {content.mapUrl && (
           <a
@@ -649,7 +684,7 @@ export function UdaipurShadiKaGharLayout({
       key="footer"
       data-rv-section="footer"
       {...sectionClick('footer')}
-      className={`px-6 py-14 text-center rv-reveal ${sectionClick('footer').className}`}
+      className={`px-6 py-6 text-center rv-reveal ${sectionClick('footer').className}`}
       style={{ backgroundColor: HAVELI_DEEP, color: '#FAF5EC' }}
     >
       {isStudio && <EditChip label="Edit Closing" />}

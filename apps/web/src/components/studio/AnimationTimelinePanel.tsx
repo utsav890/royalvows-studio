@@ -126,7 +126,7 @@ export function AnimationTimelinePanel({
       </div>
 
       {/* Playhead Scrubber Ruler (aligned with track lane column) */}
-      <div className="grid grid-cols-[120px_1fr_68px] items-center gap-2">
+      <div className="grid grid-cols-[160px_1fr_124px] items-center gap-2">
         <span className="text-[9px] uppercase tracking-wider text-[#E8CFA0]/60 font-semibold pl-1">
           Tracks
         </span>
@@ -157,6 +157,7 @@ export function AnimationTimelinePanel({
           Effect
         </span>
       </div>
+      {/* Track rows now use 160px for label column */}
 
       {/* Element Tracks */}
       <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -166,7 +167,7 @@ export function AnimationTimelinePanel({
           return (
             <div
               key={track.id}
-              className="grid grid-cols-[120px_1fr_68px] items-center gap-2 text-[10px] py-1 border-b border-white/10 last:border-b-0"
+              className="grid grid-cols-[160px_1fr_124px] items-center gap-2 text-[10px] py-1 border-b border-white/10 last:border-b-0"
             >
               {/* Track Label + Toggle */}
               <div className="flex items-center gap-1 min-w-0">
@@ -208,7 +209,7 @@ export function AnimationTimelinePanel({
                 />
                 {/* Clip bar */}
                 <div
-                  className={`absolute top-1 bottom-1 rounded flex items-center justify-between px-1.5 text-[9px] font-semibold truncate border ${
+                  className={`absolute top-1 bottom-1 rounded flex items-center justify-between px-1.5 text-[9px] font-semibold overflow-hidden border ${
                     track.enabled
                       ? 'bg-[#641C2D] border-[#C8A45D] text-[#F8EBD5]'
                       : 'bg-white/10 border-white/20 text-white/40'
@@ -217,7 +218,7 @@ export function AnimationTimelinePanel({
                   title={`${track.effect} (${track.startTime}s → ${(track.startTime + track.duration).toFixed(1)}s)`}
                 >
                   <span className="w-1.5 h-1.5 rotate-45 bg-[#F3D882] shrink-0" />
-                  <span className="truncate mx-1">{ANIMATION_EFFECTS[track.effect]?.label || track.effect}</span>
+                  <span className="mx-1 whitespace-nowrap overflow-hidden text-ellipsis">{ANIMATION_EFFECTS[track.effect]?.label || track.effect}</span>
                   <span className="w-1.5 h-1.5 rotate-45 bg-[#F3D882] shrink-0" />
                 </div>
               </div>
@@ -234,7 +235,7 @@ export function AnimationTimelinePanel({
                     keyframes: eff.keyframes.map((k) => ({ ...k })),
                   });
                 }}
-                className="bg-black/40 border border-white/15 rounded px-1 py-0.5 text-[9px] text-[#E8CFA0] focus:outline-none"
+                className="bg-black/40 border border-white/15 rounded px-2 py-0.5 text-[9px] text-[#E8CFA0] focus:outline-none"
               >
                 {Object.entries(ANIMATION_EFFECTS).map(([k, def]) => (
                   <option key={k} value={k}>

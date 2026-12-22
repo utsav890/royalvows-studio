@@ -137,9 +137,9 @@ export function CanvaFloatingToolbar({
       ref={toolbarRef}
       onClick={(e) => e.stopPropagation()}
       style={toolbarStyle}
-      className="flex flex-nowrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur border border-champagne-300 shadow-lg text-[11px] overflow-x-auto"
+      className="flex flex-nowrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-sm bg-rv-soft-white border border-rv-border shadow-sm text-[11px] overflow-x-auto"
     >
-      <span className="font-semibold text-blue-950 truncate max-w-[120px] flex-shrink-0">
+      <span className="font-semibold text-rv-primary-burgundy truncate max-w-[120px] flex-shrink-0">
         {selectedElementId}
       </span>
       <div className="flex flex-nowrap items-center gap-1.5 flex-shrink-0 overflow-x-auto">
@@ -152,7 +152,7 @@ export function CanvaFloatingToolbar({
             step="0.05"
             value={elementStyle?.scale ?? 1}
             onChange={(e) => onUpdateElementStyle({ scale: Number(e.target.value) })}
-            className="w-14 accent-blue-600"
+            className="w-14 accent-rv-antique-gold"
           />
         </label>
         <label className="flex items-center gap-1 text-[11px]">
@@ -164,7 +164,7 @@ export function CanvaFloatingToolbar({
             step="1"
             value={elementStyle?.rotate ?? 0}
             onChange={(e) => onUpdateElementStyle({ rotate: Number(e.target.value) })}
-            className="w-14 accent-blue-600"
+            className="w-14 accent-rv-antique-gold"
           />
         </label>
         <label className="flex items-center gap-1 text-[11px]">
@@ -176,21 +176,21 @@ export function CanvaFloatingToolbar({
             step="0.05"
             value={elementStyle?.opacity ?? 1}
             onChange={(e) => onUpdateElementStyle({ opacity: Number(e.target.value) })}
-            className="w-12 accent-blue-600"
+            className="w-12 accent-rv-antique-gold"
           />
         </label>
-        <div className="flex items-center rounded-lg border border-champagne-200 overflow-hidden bg-white">
+        <div className="flex items-center rounded-sm border border-rv-border overflow-hidden bg-rv-warm-ivory">
           <button
             type="button"
             title="Decrease font size"
             onClick={() =>
               onUpdateElementStyle({ fontSize: Math.max(10, (elementStyle?.fontSize ?? 16) - 2) })
             }
-            className="px-1.5 py-1 text-[11px] font-semibold hover:bg-champagne-50"
+            className="px-1.5 py-1 text-[11px] font-semibold hover:bg-rv-surface-subtle text-rv-primary-burgundy"
           >
             A-
           </button>
-          <span className="px-1.5 text-[10px] font-mono text-dark-brown-700 border-x border-champagne-200">
+          <span className="px-1.5 text-[10px] font-mono text-rv-muted-text border-x border-rv-border">
             {elementStyle?.fontSize ? `${elementStyle.fontSize}px` : 'Auto'}
           </span>
           <button
@@ -199,7 +199,7 @@ export function CanvaFloatingToolbar({
             onClick={() =>
               onUpdateElementStyle({ fontSize: Math.min(72, (elementStyle?.fontSize ?? 18) + 2) })
             }
-            className="px-1.5 py-1 text-[11px] font-semibold hover:bg-champagne-50"
+            className="px-1.5 py-1 text-[11px] font-semibold hover:bg-rv-surface-subtle text-rv-primary-burgundy"
           >
             A+
           </button>
@@ -212,11 +212,9 @@ export function CanvaFloatingToolbar({
               fontWeight: elementStyle?.fontWeight === 'bold' ? 'normal' : 'bold',
             })
           }
-          className={`p-1.5 rounded-lg border ${
-            elementStyle?.fontWeight === 'bold'
-              ? 'bg-blue-600 border-blue-600 text-white'
-              : 'bg-white border-champagne-200 text-dark-brown-700 hover:bg-champagne-50'
-          }`}
+          className={`p-1.5 rounded-sm border ${elementStyle?.fontWeight === 'bold'
+            ? 'bg-rv-antique-gold border-rv-antique-gold text-rv-deep-wine'
+            : 'bg-rv-warm-ivory border-rv-border text-rv-primary-burgundy hover:bg-rv-surface-subtle'}`}
         >
           <Bold className="w-3.5 h-3.5" />
         </button>
@@ -229,10 +227,10 @@ export function CanvaFloatingToolbar({
             step="2"
             value={elementStyle?.borderRadius ?? 0}
             onChange={(e) => onUpdateElementStyle({ borderRadius: Number(e.target.value) })}
-            className="w-12 accent-blue-600"
+            className="w-12 accent-rv-antique-gold"
           />
         </label>
-        <div className="flex items-center rounded-lg border border-champagne-200 overflow-hidden">
+        <div className="flex items-center rounded-sm border border-rv-border overflow-hidden">
           {(['left', 'center', 'right'] as const).map((align) => {
             const Icon = align === 'left' ? AlignLeft : align === 'center' ? AlignCenter : AlignRight;
             const active = elementStyle?.textAlign === align;
@@ -242,7 +240,7 @@ export function CanvaFloatingToolbar({
                 type="button"
                 title={`Align ${align}`}
                 onClick={() => onUpdateElementStyle({ textAlign: align })}
-                className={`p-1 ${active ? 'bg-blue-600 text-white' : 'bg-white text-dark-brown-700 hover:bg-champagne-50'}`}
+                className={`p-1 ${active ? 'bg-rv-antique-gold text-rv-deep-wine' : 'bg-rv-warm-ivory text-rv-primary-burgundy hover:bg-rv-surface-subtle'}`}
               >
                 <Icon className="w-3.5 h-3.5" />
               </button>
@@ -253,7 +251,7 @@ export function CanvaFloatingToolbar({
           <span>Text</span>
           <input
             type="color"
-            value={elementStyle?.color || '#0f1c30'}
+            value={elementStyle?.color || '#641C2D'}
             onChange={(e) => onUpdateElementStyle({ color: e.target.value })}
             className="w-6 h-6 rounded border cursor-pointer"
           />
@@ -262,7 +260,7 @@ export function CanvaFloatingToolbar({
           <span>Fill</span>
           <input
             type="color"
-            value={elementStyle?.bgColor || '#ffffff'}
+            value={elementStyle?.bgColor || '#F8F0E3'}
             onChange={(e) => onUpdateElementStyle({ bgColor: e.target.value })}
             className="w-6 h-6 rounded border cursor-pointer"
           />
@@ -271,10 +269,10 @@ export function CanvaFloatingToolbar({
           type="button"
           title={elementStyle?.hidden ? 'Show element' : 'Hide element'}
           onClick={() => onUpdateElementStyle({ hidden: !elementStyle?.hidden })}
-          className={`p-1.5 rounded-lg border ${
+          className={`p-1.5 rounded-sm border ${
             elementStyle?.hidden
-              ? 'bg-amber-50 border-amber-300 text-amber-800'
-              : 'bg-white border-champagne-200 text-dark-brown-700 hover:bg-champagne-50'
+              ? 'bg-rv-primary-tint border-rv-border text-rv-primary-burgundy'
+              : 'bg-rv-warm-ivory border-rv-border text-rv-primary-burgundy hover:bg-rv-surface-subtle'
           }`}
         >
           {elementStyle?.hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -282,7 +280,7 @@ export function CanvaFloatingToolbar({
         <button
           type="button"
           onClick={onResetElement}
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-full font-semibold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-full font-semibold bg-rv-primary-tint text-rv-primary-burgundy border border-rv-border hover:bg-rv-primary-tint/80"
         >
           <RotateCcw className="w-3 h-3" />
           Reset

@@ -161,7 +161,7 @@ export function PublishedInvitationsPage() {
                       : 'bg-champagne-100 text-dark-brown-700'
                   }`}
                 >
-                  {item.publishing_status}
+                  {item.is_published ? 'Published' : 'Unpublished'}
                 </span>
               </div>
 

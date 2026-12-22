@@ -82,6 +82,146 @@ export function generateAnimationStylesheet(_animations: AnimationSettings, _int
       0%, 100% { box-shadow: 0 4px 16px rgba(212,175,55,0.16); }
       50% { box-shadow: 0 8px 28px rgba(212,175,55,0.45), 0 0 0 2px rgba(212,175,55,0.35); }
     }
+
+    /* ===== Opening Gates — data-gate ===== */
+    @keyframes rvDoorsOpenLeft {
+      0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+      100% { transform: perspective(1200px) rotateY(-110deg); opacity: 0; }
+    }
+    @keyframes rvDoorsOpenRight {
+      0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+      100% { transform: perspective(1200px) rotateY(110deg); opacity: 0; }
+    }
+    @keyframes rvCurtainPartLeft {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(-105%); opacity: 0; }
+    }
+    @keyframes rvCurtainPartRight {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(105%); opacity: 0; }
+    }
+    @keyframes rvArchBloom {
+      0% { transform: scaleY(0) scaleX(0.3); opacity: 0; transform-origin: bottom center; }
+      40% { transform: scaleY(1.05) scaleX(0.95); opacity: 0.9; transform-origin: bottom center; }
+      100% { transform: scaleY(1) scaleX(1); opacity: 1; transform-origin: bottom center; }
+    }
+    @keyframes rvDustFloat {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0.4; }
+      50% { transform: translateY(-40px) translateX(20px); opacity: 0.8; }
+    }
+    @keyframes rvLotusUnfold {
+      0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+      60% { transform: scale(1.1) rotate(10deg); opacity: 0.9; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes rvPearlsPull {
+      0% { transform: translateY(100%); opacity: 1; }
+      100% { transform: translateY(-10%); opacity: 0; }
+    }
+    @keyframes rvWaxBreak {
+      0% { transform: scale(1) rotate(0); opacity: 1; }
+      50% { transform: scale(1.15) rotate(12deg); opacity: 1; }
+      100% { transform: scale(0.85) rotate(-8deg); opacity: 0; }
+    }
+    @keyframes rvEnvelopeOpen {
+      0% { transform: translateY(0) rotateX(0); }
+      100% { transform: translateY(-60px) rotateX(60deg); opacity: 0; }
+    }
+
+    /* ===== Hero Entrance — data-hero-anim ===== */
+    @keyframes rvHeroBgZoom {
+      0% { transform: scale(1.06); opacity: 0.95; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes rvHeroFrameRise {
+      0% { transform: translateY(40px) scale(0.95); opacity: 0; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3)); }
+      100% { transform: translateY(0) scale(1); opacity: 1; filter: drop-shadow(0 0 30px rgba(197, 160, 89, 0.35)); }
+    }
+    @keyframes rvHeroTextFade {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes rvHeroNamesReveal {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); filter: drop-shadow(0 0 0 rgba(0,0,0,0)); }
+      50% { filter: drop-shadow(0 0 12px rgba(197, 160, 89, 0.6)); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: drop-shadow(0 0 0 rgba(0,0,0,0)); }
+    }
+    @keyframes rvHeroDetailsSlide {
+      0% { opacity: 0; transform: translateX(-16px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes rvHeroCtaPop {
+      0% { opacity: 0; transform: scale(0.85); }
+      80% { transform: scale(1.05); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ===== Card Reveal Styles — data-card-reveal ===== */
+    @keyframes rvCard3dFlip {
+      0% { transform: perspective(900px) rotateY(-95deg); opacity: 0; }
+      100% { transform: perspective(900px) rotateY(0deg); opacity: 1; }
+    }
+    @keyframes rvCardCurtainSplit {
+      0% { clip-path: inset(0 50% 0 50%); opacity: 0; }
+      100% { clip-path: inset(0 0 0 0); opacity: 1; }
+    }
+    @keyframes rvCardWaxPop {
+      0% { transform: scale(1.18); filter: blur(4px); opacity: 0; }
+      100% { transform: scale(1); filter: blur(0); opacity: 1; }
+    }
+    @keyframes rvCardScrollUnroll {
+      0% { transform: scaleY(0); opacity: 0; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes rvCardVelvetSlide {
+      0% { transform: translateX(-108%); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes rvCardLotusBloom {
+      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+      60% { transform: scale(1.08) rotate(5deg); opacity: 0.95; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* ===== Ambient Particles — data-particles ===== */
+    @keyframes rvParticleFloat {
+      0% { transform: translateY(0) translateX(0) rotateX(0) rotateY(0) rotateZ(0); opacity: 0; }
+      10% { opacity: 0.9; }
+      50% { transform: translateY(-40px) translateX(15px) rotateX(20deg) rotateY(15deg) rotateZ(90deg); opacity: 0.6; }
+      90% { opacity: 0.9; }
+      100% { transform: translateY(-120px) translateX(-15px) rotateX(-20deg) rotateY(-15deg) rotateZ(-90deg); opacity: 0; }
+    }
+
+    /* ===== Card Accent Effects — data-accent ===== */
+    @keyframes rvGoldSheen {
+      0% { transform: translateX(-120%); }
+      40%, 60% { transform: translateX(120%); }
+      100% { transform: translateX(-120%); }
+    }
+
+    /* ===== Background Ambience — data-ambience ===== */
+    @keyframes rvAmbienceBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.25; }
+      50% { transform: scale(1.15); opacity: 0.55; }
+    }
+
+    /* ===== Section Transitions — data-section-trans ===== */
+    @keyframes rvSecPulseRoyal {
+      0% { opacity: 0; transform: scaleX(0); background: linear-gradient(90deg, rgba(15,76,92,0.38), rgba(197,160,89,0.35), rgba(15,76,92,0.38)); }
+      35% { opacity: 0.85; transform: scaleX(1); }
+      100% { opacity: 0; transform: scaleX(1.05); }
+    }
+    @keyframes rvSecPulseMarigold {
+      0% { opacity: 0; transform: scaleX(0); background: linear-gradient(90deg, transparent, rgba(245,130,32,0.42), transparent); }
+      35% { opacity: 0.85; transform: scaleX(1); }
+      100% { opacity: 0; transform: scaleX(1.05); }
+    }
+
+    /* ===== Countdown Tick — data-countdown-anim ===== */
+    @keyframes rvCdMarigold {
+      0% { transform: scale(0.8); opacity: 0.5; filter: hue-rotate(0deg); }
+      100% { transform: scale(1); opacity: 1; filter: hue-rotate(360deg); }
+    }
   `;
 }
 

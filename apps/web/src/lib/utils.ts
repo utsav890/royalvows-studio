@@ -79,9 +79,9 @@ export function getStatusColor(status: string): string {
     rendering: 'bg-antique-gold-100 text-antique-gold-700 animate-pulse',
     completed: 'bg-emerald-100 text-emerald-700',
     failed: 'bg-red-100 text-red-700',
-    queued: 'bg-blue-100 text-blue-700',
-    preparing: 'bg-blue-100 text-blue-700',
-    encoding: 'bg-purple-100 text-purple-700',
+    queued: 'bg-rv-primary-tint text-rv-primary-burgundy',
+    preparing: 'bg-rv-primary-tint text-rv-primary-burgundy animate-pulse',
+    encoding: 'bg-rv-gold-tint text-rv-antique-gold/80',
   };
   return colors[status] || 'bg-gray-100 text-gray-700';
 }
@@ -98,6 +98,20 @@ export function getStatusLabel(status: string): string {
     encoding: 'Encoding',
   };
   return labels[status] || status;
+}
+
+/**
+ * Returns a high-contrast text color (#1a1a1a or #ffffff) for the given hex
+ * background color, based on relative luminance (ITU-R BT.601).
+ */
+export function getReadableTextColor(hex: string): string {
+  const clean = (hex || '').replace('#', '').trim();
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return '#ffffff';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.6 ? '#1a1a1a' : '#ffffff';
 }
 
 export function isValidDate(dateString: string): boolean {

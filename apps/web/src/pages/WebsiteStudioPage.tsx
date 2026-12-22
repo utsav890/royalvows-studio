@@ -1,12 +1,8 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft,
-  Save,
-  Eye,
   Undo2,
   Redo2,
-  Download,
   Monitor,
   Smartphone,
   Loader2,
@@ -20,28 +16,16 @@ import {
   FileCode,
   Copy,
   X,
-  Calendar,
-  CalendarHeart,
-  Users,
   Image as ImageIcon,
-  Paintbrush,
   Sparkles,
-  Layers,
-  Palette,
-  Music,
   Maximize2,
   Minimize2,
   ZoomIn,
   ZoomOut,
-  Globe,
-  PanelLeftClose,
-  PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
   CheckCircle2,
   RotateCcw,
-  FolderPlus,
-  Edit3,
   Grid3X3,
   Magnet,
   Ruler,
@@ -52,20 +36,29 @@ import {
   Square,
   Circle,
   Type,
-  LayoutDashboard,
-  Crown,
+  Layout,
+  Music,
+  Layers as LayersIcon,
+  Palette,
+  Folder,
+  Text,
+  Settings as SettingsIcon,
+  Play,
+  Download,
+  ChevronLeft,
+  ChevronDown,
+  RefreshCw,
+  Search,
 } from 'lucide-react';
 import { useProject, useProjects, useUpdateProject } from '@/hooks/useProjects';
 import { api } from '@/services/api';
 import { useToast } from '@/components/Toast';
 import { buildInitialWebsiteState, THEME_PRESETS, DEFAULT_ANIMATIONS, UDAIPUR_DEFAULT_ANIMATIONS, DEFAULT_SECTIONS, DEFAULT_ANIMATION_STUDIO_CONFIG, createDefaultBrandKit } from '@/website/defaults';
-import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
 import { TEMPLATE_REGISTRY } from '@/website/templates/registry';
 import { getAllLayoutVariants } from '@/website/templates/layoutRegistry';
 import { Check, Clapperboard } from 'lucide-react';
 import { StudioElementsDrawer } from '@/components/studio/StudioElementsDrawer';
 import { StudioBackgroundsDrawer } from '@/components/studio/StudioBackgroundsDrawer';
-import { CanvaFloatingToolbar } from '@/components/studio/CanvaFloatingToolbar';
 import { CinematicReelModal } from '@/components/studio/CinematicReelModal';
 import { AnimationStudioModal } from '@/components/studio/AnimationStudioModal';
 import { StudioLayersDrawer } from '@/components/studio/StudioLayersDrawer';
@@ -82,6 +75,7 @@ import {
   buildZipArchive,
   triggerFileDownload,
 } from '@/website/exporter';
+import { LayoutRenderer } from '@/website/LayoutRenderer';
 import type {
   Project,
   WebsiteThemeConfig,
@@ -94,7 +88,7 @@ import type {
   ElementStyleConfig,
 } from '@/types';
 
-type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'layers' | 'elements' | 'backgrounds' | 'theme' | 'animations' | 'music' | 'templates' | 'brandkit';
+type StudioTab = 'wedding' | 'couple' | 'photos' | 'events' | 'sections' | 'layers' | 'elements' | 'backgrounds' | 'theme' | 'animations' | 'music' | 'templates' | 'brandkit' | 'text' | 'uploads' | 'audio' | 'pages' | 'designs';
 type MobilePane = 'editor' | 'preview' | 'properties';
 
 interface StudioSnapshot {
@@ -166,7 +160,7 @@ export function WebsiteStudioPage() {
   const [selectedSection, setSelectedSection] = useState<WebsiteSectionId | null>('hero');
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [multiSelectedIds, setMultiSelectedIds] = useState<string[]>([]);
-  const [canvasElementIds, setCanvasElementIds] = useState<string[]>([]);
+  const [canvasElementIds] = useState<string[]>([]);
   const [showGrid, setShowGrid] = useState(false);
   const [snapToGrid, setSnapToGrid] = useState(false);
   const [showRulers, setShowRulers] = useState(false);
@@ -174,25 +168,19 @@ export function WebsiteStudioPage() {
   const [clipboardElement, setClipboardElement] = useState<CanvasOverlayElement | null>(null);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [zoom, setZoom] = useState<number>(100);
-  const [selBox, setSelBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const [selBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [leftCollapsed, setLeftCollapsed] = useState(false);
+  const [bottomMode, setBottomMode] = useState<'pages' | 'timeline'>('pages');
   const [rightCollapsed, setRightCollapsed] = useState(false);
-  const [mobilePane, setMobilePane] = useState<MobilePane>('editor');
+  const [mobilePane, setMobilePane] = useState<MobilePane>('preview');
 
   // Canvas Tool System
   type CanvasTool = 'select' | 'pan' | 'rectangle' | 'circle' | 'line' | 'pen' | 'text';
   const [activeTool, setActiveTool] = useState<CanvasTool>('select');
   
   // Canvas Pan State
-  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  const [, setPanOffset] = useState({ x: 0, y: 0 });
   
-  // Guides
-  const [guides, setGuides] = useState<{ x: number[]; y: number[] }>({ x: [], y: [] });
-  
-  // Selection/Marquee
-  const [marquee, setMarquee] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
-
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishedLink, setPublishedLink] = useState<string | null>(null);
@@ -530,7 +518,7 @@ export function WebsiteStudioPage() {
   if (isLoading || !draft) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 text-antique-gold-950 animate-spin" />
+        <Loader2 className="w-8 h-8 text-rv-antique-gold animate-spin" />
       </div>
     );
   }
@@ -540,380 +528,158 @@ export function WebsiteStudioPage() {
     ? content.sections.find((s) => s.id === selectedSection) || null
     : null;
 
-  const sidebarTabs: { id: StudioTab; label: string; icon: typeof Calendar }[] = [
-    { id: 'wedding', label: 'Wedding details', icon: Calendar },
-    { id: 'couple', label: 'Couple info', icon: Users },
-    { id: 'photos', label: 'Couple photos', icon: ImageIcon },
-    { id: 'events', label: 'Wedding events', icon: CalendarHeart },
-    { id: 'sections', label: 'Sections', icon: LayoutDashboard },
-    { id: 'layers', label: 'Layers', icon: Layers },
-    { id: 'elements', label: 'Elements', icon: Plus },
-    { id: 'backgrounds', label: 'Backgrounds', icon: Paintbrush },
-    { id: 'theme', label: 'Theme & templates', icon: Palette },
-    { id: 'animations', label: 'Animations', icon: Sparkles },
-    { id: 'music', label: 'Music & media', icon: Music },
-    { id: 'templates', label: 'Template Manager', icon: FolderPlus },
-    { id: 'brandkit', label: 'Brand Kit', icon: Crown },
+  const sidebarTabs: { id: StudioTab; label: string; icon: string }[] = [
+    { id: 'templates', label: 'Templates', icon: 'grid_view' },
+    { id: 'elements', label: 'Elements', icon: 'interests' },
+    { id: 'text', label: 'Text', icon: 'title' },
+    { id: 'uploads', label: 'Uploads', icon: 'cloud_upload' },
+    { id: 'photos', label: 'Photos', icon: 'photo_library' },
+    { id: 'backgrounds', label: 'Backdrop', icon: 'texture' },
+    { id: 'audio', label: 'Audio', icon: 'music_note' },
+    { id: 'pages', label: 'Pages', icon: 'auto_stories' },
+    { id: 'brandkit', label: 'Brand Kit', icon: 'palette' },
+    { id: 'designs', label: 'Designs', icon: 'folder_special' },
   ];
 
   return (
     <div
-      className={`flex flex-col bg-ivory-50 ${isFullscreen ? 'fixed inset-0 z-50' : 'h-[calc(100vh-5rem)] -m-6 lg:-m-8'
+      className={`rv-app-shell studio-atelier-shell flex flex-col ${isFullscreen ? 'fixed inset-0 z-50' : 'min-h-[dvh]'
         }`}
     >
-      {/* Top Toolbar */}
-      <header className="relative z-50 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 px-3 py-2 bg-white border-b border-champagne-200 shadow-sm">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            onClick={() => navigate('/')}
-            className="btn-ghost px-2 py-1.5 text-xs shrink-0"
+      {/* A. Top Navigation (~60px) */}
+      <header className="rv-top-bar">
+        <div className="rv-top-bar__group flex-1">
+          <a
+            href="#"
+            onClick={(e) => { e.preventDefault(); navigate('/'); }}
+            className="rv-top-bar__brand group"
             title="Back to Dashboard"
+            aria-label="RoyalVows Studio Home"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden 2xl:inline">Dashboard</span>
-          </button>
-          <div className="h-5 w-px bg-champagne-200 shrink-0" />
+            <div className="rv-top-bar__brand-mark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3L15.5 8.5L21 9.5L17 14L18 20L12 17L6 20L7 14L3 9.5L8.5 8.5L12 3Z" stroke="#C6A15B" strokeWidth="1.6" strokeLinejoin="round"></path>
+                <circle cx="12" cy="12" r="2.2" fill="#F8F0E3"></circle>
+              </svg>
+            </div>
+            <div className="hidden sm:flex flex-col">
+              <span className="rv-top-bar__brand-name">RoyalVows</span>
+            </div>
+          </a>
+          <div className="rv-top-bar__divider hidden sm:block" />
           {allProjects.length > 0 ? (
-            <div className="flex items-center gap-1.5 min-w-0">
-              <select
-                className="input-field py-1 px-2 text-xs sm:text-sm font-heading font-semibold text-burgundy-950 min-w-0 max-w-[180px] sm:max-w-[210px] truncate"
-                value={project.id}
-                onChange={(e) => {
-                  if (hasUnsavedChanges && !confirm('Discard unsaved changes and switch project?')) return;
-                  setDraft(null);
-                  navigate(`/projects/${e.target.value}/studio`);
-                }}
-                aria-label="Select project"
-              >
-                {allProjects.map((p) => {
-                  const hasDup = allProjects.filter((o) => o.title === p.title).length > 1;
-                  const label = hasDup
-                    ? `${p.title} · ${p.template_id.replace(/-/g, ' ')} (${p.id.slice(0, 4)})`
-                    : p.title;
-                  return (
-                    <option key={p.id} value={p.id}>
-                      {label}
-                    </option>
-                  );
-                })}
-              </select>
+            <div className="rv-top-bar__project hidden sm:flex">
+              <button type="button" className="rv-top-bar__project-btn min-w-0 max-w-[220px]">
+                <span className="rv-top-bar__project-title truncate">{project.title}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-rv-muted-text shrink-0" aria-hidden="true" />
+              </button>
               <button
                 type="button"
-                onClick={() => {
-                  const newTitle = prompt('Rename project:', project.title);
-                  if (newTitle && newTitle.trim() && newTitle.trim() !== project.title) {
-                    updateProject.mutate({ id: project.id, data: { title: newTitle.trim() } });
-                    success('Renamed', 'Project title updated');
-                  }
-                }}
-                className="p-1.5 rounded hover:bg-champagne-100 text-champagne-600 shrink-0"
-                title="Rename project"
-                aria-label="Rename project"
+                id="save-status"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="rv-top-bar__save shrink-0 disabled:opacity-60"
+                title={hasUnsavedChanges ? 'Save unsaved changes' : 'All changes saved'}
               >
-                <Edit3 className="w-3.5 h-3.5" />
+                <span className="rv-top-bar__save-icon" aria-hidden="true">
+                  {isSaving ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-rv-primary-burgundy" />
+                  ) : hasUnsavedChanges ? (
+                    <Upload className="w-3.5 h-3.5 text-amber-600" />
+                  ) : (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  )}
+                </span>
+                <span className={`rv-top-bar__save-label ${hasUnsavedChanges ? 'rv-top-bar__save-label--unsaved' : ''}`}>
+                  {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Unsaved' : 'Saved'}
+                </span>
               </button>
             </div>
           ) : (
-            <h1 className="font-heading text-lg font-semibold text-burgundy-950 truncate max-w-[200px]">
+            <h1 className="rv-top-bar__project-empty truncate max-w-[200px]">
               {project.title}
             </h1>
           )}
-          <span
-            className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium shrink-0 whitespace-nowrap ${isSaving
-              ? 'bg-champagne-100 text-dark-brown-700'
-              : hasUnsavedChanges
-                ? 'bg-amber-100 text-amber-800'
-                : 'bg-emerald-50 text-emerald-700'
-              }`}
-          >
-            {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Unsaved changes' : 'Saved'}
-          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-          {/* Primary Actions - Pinned Right (never wrap) */}
-          <div className="flex items-center gap-1.5 flex-nowrap shrink-0">
-            <button onClick={() => setShowPreviewStudio(true)} className="btn-secondary py-1.5 px-2.5 text-xs shrink-0 whitespace-nowrap" title="Open Preview Studio (Desktop, Tablet, Mobile & Auto-Play)">
-              <Eye className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Preview</span>
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="btn-secondary py-1.5 px-2.5 text-xs shrink-0 whitespace-nowrap"
-              title="Save (Ctrl+S)"
-            >
-              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">Save</span>
-            </button>
-            <button
-              onClick={handlePublish}
-              disabled={isPublishing}
-              className="btn-secondary py-1.5 px-2.5 text-xs shrink-0 whitespace-nowrap"
-              title="Publish guest invitation"
-            >
-              {isPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
-              <span className="hidden xl:inline">Publish</span>
-            </button>
-            <button onClick={() => setShowExportModal(true)} className="btn-primary py-1.5 px-3 text-xs shrink-0 whitespace-nowrap">
-              <Download className="w-3.5 h-3.5" />
-              Export
-            </button>
-          </div>
-
-          {/* Secondary Tools - Can Wrap */}
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="rv-top-bar__actions shrink-0">
+          <div className="rv-top-bar__undo-redo">
             <button
               onClick={handleUndo}
               disabled={history.length === 0}
-              className="btn-ghost p-2 disabled:opacity-40"
-              title="Undo (Ctrl+Z)"
-              aria-label="Undo"
+              className="rv-top-bar__icon-btn"
+              title="Undo (⌘Z)"
+              aria-label="Undo (Cmd+Z)"
             >
-              <Undo2 className="w-4 h-4" />
+              <Undo2 className="rv-top-bar__icon" />
             </button>
             <button
               onClick={handleRedo}
               disabled={redoStack.length === 0}
-              className="btn-ghost p-2 disabled:opacity-40"
-              title="Redo (Ctrl+Y)"
-              aria-label="Redo"
+              className="rv-top-bar__icon-btn"
+              title="Redo (⌘⇧Z)"
+              aria-label="Redo (Cmd+Shift+Z)"
             >
-              <Redo2 className="w-4 h-4" />
-            </button>
-
-
-
-          {/* Canvas Tool Palette */}
-          <div className="hidden md:flex items-center gap-0.5 bg-champagne-100 rounded-lg p-0.5 ml-2">
-            <button
-              onClick={() => setActiveTool('select')}
-              className={`p-1.5 rounded ${activeTool === 'select' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-              title="Selection Tool (V)"
-              aria-label="Selection Tool"
-            >
-              <MousePointer2 className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setActiveTool('pan')}
-              className={`p-1.5 rounded ${activeTool === 'pan' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-              title="Pan Tool (H)"
-              aria-label="Pan Tool"
-            >
-              <Hand className="w-3.5 h-3.5" />
-            </button>
-            <div className="w-px h-6 bg-champagne-300 mx-1" />
-            <button
-              onClick={() => setActiveTool('rectangle')}
-              className={`p-1.5 rounded ${activeTool === 'rectangle' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-              title="Rectangle (R)"
-              aria-label="Rectangle"
-            >
-              <Square className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setActiveTool('circle')}
-              className={`p-1.5 rounded ${activeTool === 'circle' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-              title="Ellipse (C)"
-              aria-label="Ellipse"
-            >
-              <Circle className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setActiveTool('line')}
-              className={`p-1.5 rounded ${activeTool === 'line' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-              title="Line (L)"
-              aria-label="Line"
-            >
-              <Square className="w-3.5 h-3.5 rotate-45" />
-            </button>
-            <button
-              onClick={() => setActiveTool('pen')}
-              className={`p-1.5 rounded ${activeTool === 'pen' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-              title="Pen Tool (P)"
-              aria-label="Pen Tool"
-            >
-              <PenTool className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setActiveTool('text')}
-              className={`p-1.5 rounded ${activeTool === 'text' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-              title="Text Tool (T)"
-              aria-label="Text Tool"
-            >
-              <Type className="w-3.5 h-3.5" />
+              <Redo2 className="rv-top-bar__icon" />
             </button>
           </div>
 
-          <div className="hidden md:flex items-center gap-1 bg-champagne-100 rounded-lg px-2 py-1 text-xs">
-            <button
-              onClick={() => setZoom((z) => Math.max(25, z - 10))}
-              className="hover:text-burgundy-950"
-              title="Zoom out (min 25%)"
-              aria-label="Zoom out"
-            >
-              <ZoomOut className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoom(100)}
-              className="w-10 text-center font-mono hover:bg-white hover:shadow-sm rounded px-0.5 transition-colors"
-              title="Current zoom: {zoom}% — Click to reset to 100%"
-              aria-label={`Current zoom ${zoom}%, click to reset to 100%`}
-            >
-              {zoom}%
-            </button>
-            <button
-              onClick={() => setZoom((z) => Math.min(200, z + 10))}
-              className="hover:text-burgundy-950"
-              title="Zoom in (max 200%)"
-              aria-label="Zoom in"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const avail = (centerPaneRef.current?.clientWidth || 720) - 48;
-                const target = previewMode === 'mobile' ? 390 : 860;
-                const fit = Math.max(25, Math.min(100, Math.floor((avail / target) * 100)));
-                setZoom(fit);
-              }}
-              className="ml-0.5 px-1.5 py-0.5 rounded bg-white text-[10px] font-semibold text-burgundy-950 border border-champagne-300 hover:bg-champagne-50"
-              title="Fit canvas to screen"
-            >
-              Fit
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!selBox) return;
-                const avail = (centerPaneRef.current?.clientWidth || 720) - 48;
-                const padding = 40;
-                const fitW = (avail - padding) / selBox.width;
-                const fitH = (avail - padding) / selBox.height;
-                const fit = Math.max(25, Math.min(200, Math.floor(Math.min(fitW, fitH) * 100)));
-                setZoom(fit);
-                // Center pan on selection
-                const centerX = selBox.left + selBox.width / 2;
-                const centerY = selBox.top + selBox.height / 2;
-                const availW = centerPaneRef.current?.clientWidth || 720;
-                const availH = centerPaneRef.current?.clientHeight || 720;
-                setPanOffset({ x: availW / 2 - centerX * fit / 100, y: availH / 2 - centerY * fit / 100 });
-              }}
-              className="px-1.5 py-0.5 rounded bg-white text-[10px] font-semibold text-burgundy-950 border border-champagne-300 hover:bg-champagne-50"
-              title="Fit selection to screen"
-              disabled={!selBox}
-            >
-              Fit Sel
-            </button>
-            <div className="w-px h-6 bg-champagne-300 mx-1" />
-            <div className="inline-flex items-center bg-champagne-100 rounded-lg p-0.5" role="group" aria-label="Preview viewport">
-              <button
-                type="button"
-                onClick={() => setPreviewMode('desktop')}
-                className={`p-1.5 rounded ${previewMode === 'desktop' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-                title="Desktop preview"
-                aria-label="Desktop preview"
-                aria-pressed={previewMode === 'desktop'}
-              >
-                <Monitor className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewMode('mobile')}
-                className={`p-1.5 rounded ${previewMode === 'mobile' ? 'bg-white shadow-sm text-burgundy-950' : 'text-champagne-700'}`}
-                title="Mobile preview (390px)"
-                aria-label="Mobile preview"
-                aria-pressed={previewMode === 'mobile'}
-              >
-                <Smartphone className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setShowGrid((g) => !g)}
-            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${showGrid ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
-              }`}
-            title="Toggle alignment grid"
-            aria-label="Toggle alignment grid"
-          >
-            <Grid3X3 className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => setSnapToGrid((s) => !s)}
-            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${snapToGrid ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
-              }`}
-            title="Toggle snap to 8px grid"
-            aria-label="Toggle snap to grid"
-          >
-            <Magnet className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => setShowRulers((r) => !r)}
-            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${showRulers ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
-              }`}
-            title="Toggle rulers"
-            aria-label="Toggle rulers"
-          >
-            <Ruler className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => setShowSafeArea((a) => !a)}
-            className={`hidden md:inline-flex p-1.5 rounded-lg border text-xs shrink-0 ${showSafeArea ? 'bg-blue-50 border-blue-300 text-blue-700' : 'btn-ghost border-transparent'
-              }`}
-            title="Toggle safe-area guides"
-            aria-label="Toggle safe-area guides"
-          >
-            <Frame className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => setIsFullscreen((f) => !f)}
-            className="hidden sm:inline-flex btn-ghost p-2"
-            title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen preview'}
-            aria-label="Toggle fullscreen"
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
-
-          {draft?.content.enableVeilIntro && (
-            <button
-              onClick={() => setVeilReplayKey((k) => k + 1)}
-              className="hidden sm:inline-flex btn-ghost p-2"
-              title="Replay veil intro animation"
-              aria-label="Replay veil intro"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
-          )}
-
-          <div className="flex items-center gap-1 flex-nowrap shrink-0 ml-1 pl-1 border-l border-champagne-200">
-            <button
-              onClick={() => setShowReelModal(true)}
-              className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
-              title="Convert edited template into an animated Instagram/WhatsApp Reel"
-            >
-              <Clapperboard className="w-3.5 h-3.5" />
-              <span className="hidden 2xl:inline">Convert to Reel</span>
-              <span className="hidden sm:inline 2xl:hidden">Reel</span>
-            </button>
-            <button
-              onClick={() => setShowAnimationStudio(true)}
-              className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#e6c35c] hover:bg-[#d4af37] text-[#4f0e1c] border border-[#b8922d] shadow-[0_0_10px_rgba(212,175,55,0.3)] transition-all shrink-0"
-              title="Open Animation Studio — Auto-animate your invitation"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Animate</span>
-            </button>
+          <div role="tablist" aria-label="Project mode" className="rv-top-bar__mode-tabs">
+            <button role="tab" id="mode-invitation" aria-selected="true" tabIndex={0} className="rv-top-bar__mode-tab cursor-pointer">Invitation</button>
+            <button role="tab" id="mode-website" aria-selected="false" tabIndex={-1} className="rv-top-bar__mode-tab cursor-pointer">Website</button>
+            <button role="tab" id="mode-video" aria-selected="false" tabIndex={-1} className="rv-top-bar__mode-tab cursor-pointer">Video</button>
           </div>
         </div>
-      </div>
+
+        <div className="rv-top-bar__group hidden sm:flex shrink-0">
+          <div className="rv-top-bar__preview-group" role="group" aria-label="Preview device">
+            <button type="button" onClick={() => setPreviewMode('desktop')} aria-label="Desktop preview" title="Desktop View" aria-pressed={previewMode === 'desktop'} className={`rv-top-bar__preview-btn ${previewMode === 'desktop' ? 'rv-top-bar__preview-btn--active' : ''}`}>
+              <Monitor className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => setPreviewMode('mobile')} aria-label="Mobile preview" title="Mobile View" aria-pressed={previewMode === 'mobile'} className={`rv-top-bar__preview-btn ${previewMode === 'mobile' ? 'rv-top-bar__preview-btn--active' : ''}`}>
+              <Smartphone className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <button type="button" onClick={handleWhatsAppShare} aria-label="Share invitation" className="rv-top-bar__text-btn">
+            <span className="rv-top-bar__text-btn-icon" aria-hidden="true"><Share2 className="w-4 h-4" /></span>
+            <span className="font-label text-label-md hidden 2xl:inline">Share</span>
+          </button>
+
+          <button type="button" onClick={() => setShowPreviewStudio(true)} aria-label="Preview" className="rv-top-bar__text-btn">
+            <span className="rv-top-bar__text-btn-icon" aria-hidden="true"><Play className="w-4 h-4 text-rv-primary-burgundy" /></span>
+            <span className="font-label text-label-md hidden 2xl:inline">Preview</span>
+          </button>
+
+          <button type="button" onClick={() => setShowExportModal(true)} aria-label="Export" className="rv-top-bar__text-btn">
+            <span className="rv-top-bar__text-btn-icon" aria-hidden="true"><Download className="w-4 h-4 text-rv-primary-burgundy" /></span>
+            <span className="font-label text-label-md hidden 2xl:inline">Export</span>
+          </button>
+
+          <button type="button" onClick={() => setIsFullscreen((f) => !f)} aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'} className="rv-top-bar__icon-btn">
+            {isFullscreen ? <Minimize2 className="rv-top-bar__icon" /> : <Maximize2 className="rv-top-bar__icon" />}
+          </button>
+          {draft.content.enableVeilIntro && (
+            <button type="button" onClick={() => setVeilReplayKey((key) => key + 1)} aria-label="Replay invitation intro" title="Replay intro" className="rv-top-bar__icon-btn">
+              <RotateCcw className="rv-top-bar__icon" />
+            </button>
+          )}
+          <button type="button" onClick={() => setShowReelModal(true)} aria-label="Open Reel studio" title="Convert to Reel" className="rv-top-bar__icon-btn">
+            <Clapperboard className="w-4 h-4" />
+          </button>
+          <button type="button" onClick={() => setShowAnimationStudio(true)} aria-label="Open Animation Studio" title="Animation Studio" className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#e6c35c] hover:bg-[#d4af37] text-[#4f0e1c] border border-[#b8922d] transition-all shrink-0">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">Animate</span>
+          </button>
+          <button type="button" className="rv-top-bar__publish" onClick={handlePublish} disabled={isPublishing}>
+            <span className="font-label text-label-md">Publish</span>
+          </button>
+        </div>
       </header>
       {/* Section Toolbar Sub-bar - shows when a section is selected but no element */}
       {activeSectionMeta && !selectedElementId && (
-        <div className="hidden lg:flex items-center justify-between gap-3 px-3 py-2 bg-champagne-50 border-b border-champagne-200 shrink-0">
-          <span className="text-xs font-semibold text-burgundy-950 truncate max-w-[200px]">
+        <div className="hidden lg:flex items-center justify-between gap-3 px-3 py-2 bg-rv-warm-ivory border-b border-rv-border shrink-0">
+          <span className="text-xs font-semibold text-rv-primary-burgundy truncate max-w-[200px]">
             Page: {activeSectionMeta.label}
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -932,7 +698,7 @@ export function WebsiteStudioPage() {
                 }
               }}
               title="Move Page Up"
-              className="p-1.5 rounded-full bg-white text-burgundy-950 hover:bg-champagne-100 disabled:opacity-40 border border-champagne-200"
+              className="p-1.5 rounded-full bg-rv-soft-white text-rv-primary-burgundy hover:bg-rv-warm-ivory disabled:opacity-40 border border-rv-border"
               aria-label="Move Page Up"
             >
               <ArrowUp className="w-3.5 h-3.5" />
@@ -952,7 +718,7 @@ export function WebsiteStudioPage() {
                 }
               }}
               title="Move Page Down"
-              className="p-1.5 rounded-full bg-white text-burgundy-950 hover:bg-champagne-100 disabled:opacity-40 border border-champagne-200"
+              className="p-1.5 rounded-full bg-rv-soft-white text-rv-primary-burgundy hover:bg-rv-warm-ivory disabled:opacity-40 border border-rv-border"
               aria-label="Move Page Down"
             >
               <ArrowDown className="w-3.5 h-3.5" />
@@ -1047,7 +813,7 @@ export function WebsiteStudioPage() {
                 }, 60);
               }}
               title="Duplicate this page"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-white text-burgundy-950 hover:bg-champagne-100 border border-champagne-200"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-rv-soft-white text-rv-primary-burgundy hover:bg-rv-warm-ivory border border-rv-border"
             >
               <Copy className="w-3 h-3" />
               <span className="hidden sm:inline">Duplicate</span>
@@ -1075,7 +841,7 @@ export function WebsiteStudioPage() {
                 setSelectedSection(newId);
               }}
               title="Insert a new page below"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-burgundy-950 text-white hover:bg-burgundy-900"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-semibold bg-rv-primary-burgundy text-white hover:bg-rv-deep-wine"
             >
               <Plus className="w-3 h-3" />
               <span className="hidden sm:inline">Add Page</span>
@@ -1103,9 +869,8 @@ export function WebsiteStudioPage() {
           </div>
         </div>
       )}
-      <div className="flex lg:hidden border-b border-champagne-200 bg-white">
-        {(
-          [
+      <div className="mobile-pane-tab-bar flex lg:hidden border-b border-[var(--rv-border)] bg-[var(--rv-soft-white)]">
+        {( [
             { id: 'editor', label: 'Edit Content' },
             { id: 'preview', label: 'Live Preview' },
             { id: 'properties', label: 'Properties' },
@@ -1115,8 +880,8 @@ export function WebsiteStudioPage() {
             key={pane.id}
             onClick={() => setMobilePane(pane.id)}
             className={`flex-1 py-2.5 text-xs font-semibold border-b-2 ${mobilePane === pane.id
-              ? 'border-burgundy-950 text-burgundy-950 bg-burgundy-50'
-              : 'border-transparent text-dark-brown-600'
+              ? 'border-[var(--rv-primary-burgundy)] text-[var(--rv-primary-burgundy)] bg-[var(--rv-primary-tint)]'
+              : 'border-transparent text-[var(--rv-muted-text)]'
               }`}
           >
             {pane.label}
@@ -1125,73 +890,159 @@ export function WebsiteStudioPage() {
       </div>
 
       {/* 3-Panel Studio Workspace */}
-      <div className="flex-1 flex min-h-0 overflow-hidden relative">
-        {/* Left Panel */}
+      <div className="rv-workspace studio-atelier-workspace flex-1 flex min-h-0 overflow-hidden relative">
+        {/* B. Left Toolbar (~260px-300px) */}
         <aside
-          className={`${mobilePane === 'editor' ? 'flex' : 'hidden lg:flex'
-            } ${leftCollapsed ? 'lg:w-14' : 'w-full lg:w-[376px]'
-            } bg-white border-r border-champagne-200 flex-shrink-0 min-h-0 transition-all duration-200`}
+          className={`rv-left-panel studio-atelier-left ${mobilePane === 'editor' ? 'flex w-full lg:w-[300px]' : '!hidden lg:!flex lg:w-[300px]'} shrink-0 bg-rv-soft-white border-r border-rv-border min-h-0`}
+          aria-label="Asset library"
         >
-          {/* Compact Icon Rail */}
-          <div className="w-14 border-r border-champagne-100 flex flex-col items-center py-3 gap-1.5 bg-champagne-50/40 overflow-y-auto shrink-0">
-            <button
-              onClick={() => setLeftCollapsed((c) => !c)}
-              className="hidden lg:flex p-2 rounded-lg text-dark-brown-600 hover:bg-champagne-100 mb-2"
-              title={leftCollapsed ? 'Expand editor panel' : 'Collapse editor panel'}
-            >
-              {leftCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
-            </button>
+          {/* Vertical Navigation Rail */}
+          <nav className="studio-atelier-rail w-[72px] shrink-0 border-r border-rv-border bg-rv-soft-white flex flex-col items-center py-sm gap-xs overflow-y-auto" aria-label="Editor tools">
             {sidebarTabs.map((t) => {
-              const Icon = t.icon;
               const active = activeTab === t.id;
+              const iconMap: Record<string, React.ReactNode> = {
+                templates: <Layout className="w-5 h-5" />,
+                elements: <LayersIcon className="w-5 h-5" />,
+                text: <Text className="w-5 h-5" />,
+                uploads: <Upload className="w-5 h-5" />,
+                photos: <ImageIcon className="w-5 h-5" />,
+                backgrounds: <Palette className="w-5 h-5" />,
+                audio: <Music className="w-5 h-5" />,
+                pages: <Folder className="w-5 h-5" />,
+                brandkit: <SettingsIcon className="w-5 h-5" />,
+                designs: <ImageIcon className="w-5 h-5" />,
+              };
               return (
                 <button
                   key={t.id}
-                  onClick={() => {
-                    setActiveTab(t.id);
-                    setLeftCollapsed(false);
-                  }}
-                  title={t.label}
-                  aria-label={t.label}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${active
-                    ? 'bg-burgundy-950 text-ivory-50 shadow-sm'
-                    : 'text-dark-brown-700 hover:bg-burgundy-50 hover:text-burgundy-950'
-                    }`}
+                  type="button"
+                  data-rail-tab={t.id}
+                  data-active={active}
+                  onClick={() => setActiveTab(t.id)}
+                  className={`rail-tab w-[64px] py-sm rounded-sm flex flex-col items-center gap-xs cursor-pointer ${active ? 'bg-[var(--rv-primary-tint)] text-[var(--rv-primary-burgundy)] border-r-2 border-[var(--rv-primary-burgundy)]' : 'text-[var(--rv-muted-text)] hover:text-[var(--rv-primary-burgundy)] hover:bg-[var(--rv-surface-subtle)]'}`}
                 >
-                  <Icon className="w-4 h-4" />
+                  {iconMap[t.id] || <span className="text-[18px]" aria-hidden="true">{t.icon}</span>}
+                  <span className={`font-label text-[10px] whitespace-nowrap ${active ? 'font-semibold' : 'font-medium'}`}>{t.label}</span>
                 </button>
               );
             })}
-          </div>
+          </nav>
 
-          {/* Left Form Body */}
-          {!leftCollapsed && (
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 text-sm">
-              <div className="border-b border-champagne-100 pb-2">
-                <h2 className="font-heading text-lg font-semibold text-burgundy-950">
+          {/* Expandable Content Panel */}
+          <div className="studio-atelier-drawer flex-1 flex flex-col min-w-0 min-h-0 bg-rv-soft-white">
+            {/* Search Header */}
+            <div className="studio-search-header">
+              <div className="studio-search-title-row">
+                <h2 id="drawer-title" className="studio-search-title">
                   {sidebarTabs.find((t) => t.id === activeTab)?.label}
                 </h2>
+                <button type="button" aria-label="Collapse panel" className="studio-search-collapse">
+                  <ChevronLeft className="studio-search-collapse-icon w-4 h-4" aria-hidden="true" />
+                </button>
               </div>
+              {/* Search */}
+              <label className="studio-search-field">
+                <div className="studio-search-control">
+                  <span aria-hidden="true" className="studio-search-icon">
+                    <Search className="studio-search-icon-symbol w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <input type="search" placeholder="Search assets" className="studio-search-input" />
+                </div>
+              </label>
+            </div>
+
+            {/* Drawer Body Content */}
+            <div className="flex-1 overflow-y-auto p-lg flex flex-col gap-lg">
+              {activeTab === 'text' && (
+                <div className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = `text-${Date.now()}`;
+                      commitChange((s) => ({
+                        ...s,
+                        content: {
+                          ...s.content,
+                          canvasElements: [
+                            ...(s.content.canvasElements || []),
+                            {
+                              id,
+                              sectionId: selectedSection || 'hero',
+                              kind: 'text',
+                              label: 'Editorial Heading',
+                              content: 'Your Editorial Heading',
+                              x: 50,
+                              y: 50,
+                              width: 320,
+                              height: 80,
+                            },
+                          ],
+                        },
+                      }));
+                      setSelectedElementId(id);
+                      success('Text added', 'Editorial heading added to the invitation canvas.');
+                    }}
+                    className="rv-btn-primary w-full py-2 text-xs"
+                  >
+                    Add Editorial Heading
+                  </button>
+
+                  <div className="space-y-2">
+                    <span className="rv-label text-xs">Hindi &amp; Couple Presets</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        commitChange((s) => ({
+                          ...s,
+                          content: { ...s.content, hindiBlessing: '॥ शुभ विवाह ॥' },
+                        }))
+                      }
+                      className="w-full p-3 rounded-sm bg-rv-warm-ivory border border-rv-border hover:border-rv-antique-gold text-center"
+                    >
+                      <span className="font-hindi text-xl text-rv-primary-burgundy block">॥ शुभ विवाह ॥</span>
+                      <span className="text-[11px] text-rv-muted-text">Noto Serif Devanagari</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        commitChange((s) => ({
+                          ...s,
+                          content: {
+                            ...s.content,
+                            announcement: `${project.bride_name || 'Bride'} & ${project.groom_name || 'Groom'}`,
+                          },
+                        }))
+                      }
+                      className="w-full p-3 rounded-sm bg-rv-warm-ivory border border-rv-border hover:border-rv-antique-gold text-center"
+                    >
+                      <span className="font-heading text-xl text-rv-deep-wine block">
+                        {project.bride_name || 'Bride'} &amp; {project.groom_name || 'Groom'}
+                      </span>
+                      <span className="text-[11px] text-rv-muted-text">Cormorant Garamond</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {activeTab === 'wedding' && (
                 <>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="min-w-0">
-                      <label className="label-field text-xs">Wedding Date</label>
+                  <div className="studio-wedding-fields">
+                    <div className="studio-wedding-field">
+                      <label className="rv-label studio-wedding-label">Wedding Date</label>
                       <input
                         type="date"
-                        className="input-field w-full min-w-0 px-2 py-2 text-xs tabular-nums"
+                        className="rv-input studio-wedding-input"
                         value={project.wedding_date || ''}
                         onChange={(e) =>
                           commitChange((s) => ({ ...s, project: { ...s.project, wedding_date: e.target.value } }))
                         }
                       />
                     </div>
-                    <div className="min-w-0">
-                      <label className="label-field text-xs">Time</label>
+                    <div className="studio-wedding-field">
+                      <label className="rv-label studio-wedding-label">Time</label>
                       <input
                         type="time"
-                        className="input-field w-full min-w-0 px-2 py-2 text-xs tabular-nums"
+                        className="rv-input studio-wedding-input"
                         value={project.wedding_time || ''}
                         onChange={(e) =>
                           commitChange((s) => ({ ...s, project: { ...s.project, wedding_time: e.target.value } }))
@@ -1200,10 +1051,10 @@ export function WebsiteStudioPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="label-field text-xs">Hero Announcement</label>
+                    <label className="rv-label text-xs">Hero Announcement</label>
                     <textarea
                       rows={2}
-                      className="input-field py-2 text-xs"
+                      className="rv-input py-2 text-xs"
                       value={content.announcement}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, content: { ...s.content, announcement: e.target.value } }))
@@ -1211,9 +1062,9 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Hindi / Regional Blessing</label>
+                    <label className="rv-label text-xs">Hindi / Regional Blessing</label>
                     <input
-                      className="input-field py-2 text-sm font-hindi"
+                      className="rv-input py-2 text-sm font-hindi"
                       value={content.hindiBlessing}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))
@@ -1221,9 +1072,9 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Venue Name</label>
+                    <label className="rv-label text-xs">Venue Name</label>
                     <input
-                      className="input-field py-2 text-sm"
+                      className="rv-input py-2 text-sm"
                       value={project.venue_name || ''}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, project: { ...s.project, venue_name: e.target.value } }))
@@ -1231,9 +1082,9 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Venue Address</label>
+                    <label className="rv-label text-xs">Venue Address</label>
                     <input
-                      className="input-field py-2 text-sm"
+                      className="rv-input py-2 text-sm"
                       value={project.venue_address || ''}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, project: { ...s.project, venue_address: e.target.value } }))
@@ -1241,9 +1092,9 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Google Maps URL</label>
+                    <label className="rv-label text-xs">Google Maps URL</label>
                     <input
-                      className="input-field py-2 text-xs"
+                      className="rv-input py-2 text-xs"
                       value={content.mapUrl}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, content: { ...s.content, mapUrl: e.target.value } }))
@@ -1256,9 +1107,9 @@ export function WebsiteStudioPage() {
               {activeTab === 'couple' && (
                 <>
                   <div>
-                    <label className="label-field text-xs">Bride Name</label>
+                    <label className="rv-label text-xs">Bride Name</label>
                     <input
-                      className="input-field py-2 text-sm"
+                      className="rv-input py-2 text-sm"
                       value={project.bride_name || ''}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))
@@ -1266,10 +1117,10 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Bride Introduction</label>
+                    <label className="rv-label text-xs">Bride Introduction</label>
                     <textarea
                       rows={2}
-                      className="input-field py-2 text-xs"
+                      className="rv-input py-2 text-xs"
                       value={content.brideIntro}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, content: { ...s.content, brideIntro: e.target.value } }))
@@ -1277,9 +1128,9 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Groom Name</label>
+                    <label className="rv-label text-xs">Groom Name</label>
                     <input
-                      className="input-field py-2 text-sm"
+                      className="rv-input py-2 text-sm"
                       value={project.groom_name || ''}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))
@@ -1287,10 +1138,10 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Groom Introduction</label>
+                    <label className="rv-label text-xs">Groom Introduction</label>
                     <textarea
                       rows={2}
-                      className="input-field py-2 text-xs"
+                      className="rv-input py-2 text-xs"
                       value={content.groomIntro}
                       onChange={(e) =>
                         commitChange((s) => ({ ...s, content: { ...s.content, groomIntro: e.target.value } }))
@@ -1298,10 +1149,10 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Family Invitation Message</label>
+                    <label className="rv-label text-xs">Family Invitation Message</label>
                     <textarea
                       rows={3}
-                      className="input-field py-2 text-xs"
+                      className="rv-input py-2 text-xs"
                       value={project.invitation_message || ''}
                       onChange={(e) =>
                         commitChange((s) => ({
@@ -1314,7 +1165,7 @@ export function WebsiteStudioPage() {
                 </>
               )}
 
-              {activeTab === 'photos' && (
+              {activeTab === 'photos' || activeTab === 'uploads' ? (
                 <div className="space-y-4">
                   {(
                     [
@@ -1324,9 +1175,9 @@ export function WebsiteStudioPage() {
                       { label: 'Blessings / Ganesh Image', key: 'blessingImageUrl' },
                     ] as const
                   ).map((item) => (
-                    <div key={item.key} className="p-3 rounded-xl border border-champagne-200 space-y-2">
+                    <div key={item.key} className="p-3 rounded-xl border border-rv-border space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="font-medium text-xs text-burgundy-950">{item.label}</span>
+                        <span className="font-medium text-xs text-rv-primary-burgundy">{item.label}</span>
                         {content[item.key] && (
                           <button
                             onClick={() =>
@@ -1338,7 +1189,7 @@ export function WebsiteStudioPage() {
                           </button>
                         )}
                       </div>
-                      <label className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-dashed border-antique-gold-950 text-xs cursor-pointer hover:bg-champagne-50">
+                      <label className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-dashed border-rv-antique-gold text-xs cursor-pointer hover:bg-rv-warm-ivory">
                         <Upload className="w-3.5 h-3.5" />
                         Upload Image
                         <input
@@ -1358,8 +1209,8 @@ export function WebsiteStudioPage() {
                       </label>
                     </div>
                   ))}
-                  <div className="pt-3 border-t border-champagne-200">
-                    <p className="text-xs font-semibold text-burgundy-950 mb-2">Photo Library</p>
+                  <div className="pt-3 border-t border-rv-border">
+                    <p className="text-xs font-semibold text-rv-primary-burgundy mb-2">Photo Library</p>
                     <PhotoLibraryDrawer
                       photos={content.uploadedPhotos || []}
                       groomPhotoUrl={content.groomPhotoUrl}
@@ -1421,7 +1272,7 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                 </div>
-              )}
+              ) : null}
 
               {activeTab === 'events' && (
                 <div className="space-y-3">
@@ -1445,14 +1296,14 @@ export function WebsiteStudioPage() {
                         },
                       }))
                     }
-                    className="btn-secondary w-full py-2 text-xs"
+                    className="rv-btn-secondary w-full py-2 text-xs"
                   >
                     <Plus className="w-4 h-4" /> Add Event
                   </button>
                   {content.events.map((ev, idx) => (
-                    <div key={ev.id} className="p-3 rounded-xl border border-champagne-200 space-y-2">
+                    <div key={ev.id} className="p-3 rounded-xl border border-rv-border space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-xs text-burgundy-950">{ev.name}</span>
+                        <span className="font-semibold text-xs text-rv-primary-burgundy">{ev.name}</span>
                         <div className="flex gap-1">
                           <button
                             disabled={idx === 0}
@@ -1484,7 +1335,7 @@ export function WebsiteStudioPage() {
                         </div>
                       </div>
                       <input
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={ev.name}
                         placeholder="Event name"
                         onChange={(e) =>
@@ -1497,7 +1348,7 @@ export function WebsiteStudioPage() {
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={ev.date}
                           placeholder="Date"
                           onChange={(e) =>
@@ -1509,7 +1360,7 @@ export function WebsiteStudioPage() {
                           }
                         />
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={ev.time}
                           placeholder="Time"
                           onChange={(e) =>
@@ -1522,7 +1373,7 @@ export function WebsiteStudioPage() {
                         />
                       </div>
                       <input
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={ev.venue}
                         placeholder="Venue"
                         onChange={(e) =>
@@ -1535,7 +1386,7 @@ export function WebsiteStudioPage() {
                       />
                       <textarea
                         rows={4}
-                        className="input-field py-1.5 text-xs resize-y min-h-[72px]"
+                        className="rv-input py-1.5 text-xs resize-y min-h-[72px]"
                         value={ev.description || ''}
                         placeholder="Short description..."
                         onChange={(e) =>
@@ -1546,8 +1397,8 @@ export function WebsiteStudioPage() {
                           })
                         }
                       />
-                      <div className="pt-1.5 border-t border-champagne-100 space-y-1.5">
-                        <span className="block text-[11px] font-medium text-dark-brown-700">
+                      <div className="pt-1.5 border-t border-rv-border space-y-1.5">
+                        <span className="block text-[11px] font-medium text-rv-muted-text">
                           Event Image / Illustration
                         </span>
                         <div className="flex items-center gap-2.5">
@@ -1559,12 +1410,12 @@ export function WebsiteStudioPage() {
                               style={{ borderColor: '#C5A059' }}
                             />
                           ) : (
-                            <div className="w-11 h-11 rounded-xl bg-champagne-50 border border-dashed border-champagne-300 flex items-center justify-center shrink-0">
-                              <ImageIcon className="w-4 h-4 text-champagne-500" />
+                            <div className="w-11 h-11 rounded-xl bg-rv-warm-ivory border border-dashed border-rv-border flex items-center justify-center shrink-0">
+                              <ImageIcon className="w-4 h-4 text-rv-muted-text" />
                             </div>
                           )}
                           <div className="flex flex-wrap xl:flex-nowrap items-center gap-1">
-                            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-burgundy-50 hover:bg-burgundy-100 text-burgundy-900 border border-burgundy-200 text-[11px] font-medium cursor-pointer transition-colors">
+                            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rv-primary-burgundy/10 hover:bg-burgundy-100 text-rv-primary-burgundy border border-burgundy-200 text-[11px] font-medium cursor-pointer transition-colors">
                               <Upload className="w-3 h-3" />
                               Upload Image
                               <input
@@ -1599,7 +1450,7 @@ export function WebsiteStudioPage() {
                                     return { ...s, content: { ...s.content, events: arr } };
                                   })
                                 }
-                                className="px-2 py-1.5 rounded-lg text-[11px] font-medium text-dark-brown-600 hover:text-red-600 hover:bg-red-50 border border-champagne-200 transition-colors"
+                                className="px-2 py-1.5 rounded-lg text-[11px] font-medium text-rv-muted-text hover:text-red-600 hover:bg-red-50 border border-rv-border transition-colors"
                               >
                                 Remove / Reset to Default Icon
                               </button>
@@ -1612,7 +1463,7 @@ export function WebsiteStudioPage() {
                 </div>
               )}
 
-              {activeTab === 'sections' && (
+              {activeTab === 'sections' || activeTab === 'pages' ? (
                 <div className="space-y-3">
                   <div className="space-y-2">
                     {content.sections.map((sec, idx) => (
@@ -1620,8 +1471,8 @@ export function WebsiteStudioPage() {
                         key={sec.id}
                         onClick={() => setSelectedSection(sec.id)}
                         className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer ${selectedSection === sec.id
-                          ? 'border-burgundy-950 bg-burgundy-50'
-                          : 'border-champagne-200'
+                          ? 'border-burgundy-950 bg-rv-primary-burgundy/10'
+                          : 'border-rv-border'
                           }`}
                       >
                         <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -1648,7 +1499,7 @@ export function WebsiteStudioPage() {
                                 return { ...s, content: { ...s.content, sections: arr } };
                               })
                             }
-                            className="w-full bg-transparent text-xs font-medium text-burgundy-950 focus:outline-none focus:bg-white focus:px-1.5 rounded"
+                            className="w-full bg-transparent text-xs font-medium text-rv-primary-burgundy focus:outline-none focus:bg-rv-soft-white focus:px-1.5 rounded"
                           />
                         </div>
                         <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -1705,9 +1556,9 @@ export function WebsiteStudioPage() {
                   </div>
 
                   {/* Add back removed sections or create a new custom page */}
-                  <div className="pt-3 border-t border-champagne-200 space-y-2">
+                  <div className="pt-3 border-t border-rv-border space-y-2">
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-champagne-600">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-rv-muted-text">
                         Add Section / Page
                       </p>
                       <button
@@ -1736,7 +1587,7 @@ export function WebsiteStudioPage() {
                           }));
                           setSelectedSection(newId);
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-antique-gold-950 text-ivory-50 hover:opacity-90"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rv-antique-gold text-ivory-50 hover:opacity-90"
                       >
                         <Plus className="w-3 h-3" />
                         Add Custom Page
@@ -1757,7 +1608,7 @@ export function WebsiteStudioPage() {
                                 },
                               }))
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-burgundy-50 text-burgundy-900 border border-burgundy-200 hover:bg-burgundy-100"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-rv-primary-burgundy/10 text-rv-primary-burgundy border border-burgundy-200 hover:bg-burgundy-100"
                           >
                             <Plus className="w-3 h-3" />
                             {ds.label}
@@ -1767,7 +1618,7 @@ export function WebsiteStudioPage() {
                     )}
                   </div>
                 </div>
-              )}
+              ) : null}
 
               {activeTab === 'layers' && (
                 <StudioLayersDrawer
@@ -1938,26 +1789,26 @@ export function WebsiteStudioPage() {
               {activeTab === 'theme' && (
                 <div className="space-y-4">
                   <div>
-                    <label className="label-field text-xs">Templates &amp; Layouts</label>
+                    <label className="rv-label text-xs">Templates &amp; Layouts</label>
                     <div className="space-y-4 mt-2">
                       {Object.values(TEMPLATE_REGISTRY).map((template) => {
                         const layout = getAllLayoutVariants().find(l => l.id === template.layoutVariant);
                         const isActive = theme.templateId === template.id;
                         return (
-                          <div key={template.id} className={`relative rounded-xl border-2 transition-all ${isActive ? 'border-burgundy-950 bg-burgundy-50' : 'border-champagne-200 hover:border-antique-gold-300'} overflow-hidden`}>
+                          <div key={template.id} className={`relative rounded-xl border-2 transition-all ${isActive ? 'border-burgundy-950 bg-rv-primary-burgundy/10' : 'border-rv-border hover:border-antique-gold-300'} overflow-hidden`}>
                             <div className="p-4">
                               <div className="flex items-start justify-between gap-3">
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <h4 className="font-heading font-semibold text-burgundy-950 truncate">{template.name}</h4>
-                                    {template.featured && <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-antique-gold-950 text-ivory-50">Featured</span>}
-                                    {isActive && <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-burgundy-950 text-ivory-50">Active</span>}
+                                    <h4 className="font-heading font-semibold text-rv-primary-burgundy truncate">{template.name}</h4>
+                                    {template.featured && <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-rv-antique-gold text-ivory-50">Featured</span>}
+                                    {isActive && <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-rv-primary-burgundy text-ivory-50">Active</span>}
                                   </div>
-                                  <p className="text-xs text-champagne-600 mb-2 truncate">{template.description}</p>
+                                  <p className="text-xs text-rv-muted-text mb-2 truncate">{template.description}</p>
                                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                                    <span className="px-2 py-0.5 rounded bg-champagne-100 text-champagne-700 font-medium">{template.category}</span>
+                                    <span className="px-2 py-0.5 rounded bg-rv-warm-ivory text-rv-muted-text font-medium">{template.category}</span>
                                     {layout && (
-                                      <span className="px-2 py-0.5 rounded bg-burgundy-50 text-burgundy-900 font-medium border border-burgundy-200">
+                                      <span className="px-2 py-0.5 rounded bg-rv-primary-burgundy/10 text-rv-primary-burgundy font-medium border border-burgundy-200">
                                         Layout: {layout.name}
                                       </span>
                                     )}
@@ -1990,9 +1841,9 @@ export function WebsiteStudioPage() {
                       })}
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-champagne-100">
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-rv-border">
                     <div>
-                      <label className="label-field text-xs">Primary</label>
+                      <label className="rv-label text-xs">Primary</label>
                       <input
                         type="color"
                         className="w-full h-9 rounded border"
@@ -2003,7 +1854,7 @@ export function WebsiteStudioPage() {
                       />
                     </div>
                     <div>
-                      <label className="label-field text-xs">Gold / Secondary</label>
+                      <label className="rv-label text-xs">Gold / Secondary</label>
                       <input
                         type="color"
                         className="w-full h-9 rounded border"
@@ -2016,7 +1867,7 @@ export function WebsiteStudioPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="label-field text-xs">Background</label>
+                      <label className="rv-label text-xs">Background</label>
                       <input
                         type="color"
                         className="w-full h-9 rounded border"
@@ -2027,7 +1878,7 @@ export function WebsiteStudioPage() {
                       />
                     </div>
                     <div>
-                      <label className="label-field text-xs">Accent</label>
+                      <label className="rv-label text-xs">Accent</label>
                       <input
                         type="color"
                         className="w-full h-9 rounded border"
@@ -2040,8 +1891,8 @@ export function WebsiteStudioPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="label-field text-xs">Heading Font</label>
-                      <select className="input-field py-2 text-xs" value={theme.headingFont} onChange={(e) => commitChange((s) => ({ ...s, theme: { ...s.theme, headingFont: e.target.value } }))}>
+                      <label className="rv-label text-xs">Heading Font</label>
+                      <select className="rv-input py-2 text-xs" value={theme.headingFont} onChange={(e) => commitChange((s) => ({ ...s, theme: { ...s.theme, headingFont: e.target.value } }))}>
                         <option value="Cormorant Garamond">Cormorant Garamond</option>
                         <option value="Cinzel">Cinzel</option>
                         <option value="Playfair Display">Playfair Display</option>
@@ -2049,8 +1900,8 @@ export function WebsiteStudioPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="label-field text-xs">Body Font</label>
-                      <select className="input-field py-2 text-xs" value={theme.bodyFont} onChange={(e) => commitChange((s) => ({ ...s, theme: { ...s.theme, bodyFont: e.target.value } }))}>
+                      <label className="rv-label text-xs">Body Font</label>
+                      <select className="rv-input py-2 text-xs" value={theme.bodyFont} onChange={(e) => commitChange((s) => ({ ...s, theme: { ...s.theme, bodyFont: e.target.value } }))}>
                         <option value="DM Sans">DM Sans</option>
                         <option value="Poppins">Poppins</option>
                       </select>
@@ -2058,25 +1909,25 @@ export function WebsiteStudioPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="label-field text-xs">Section Spacing</label>
-                      <select className="input-field py-2 text-xs" value={theme.sectionSpacing} onChange={(e) => commitChange((s) => ({ ...s, theme: { ...s.theme, sectionSpacing: e.target.value as any } }))}>
+                      <label className="rv-label text-xs">Section Spacing</label>
+                      <select className="rv-input py-2 text-xs" value={theme.sectionSpacing} onChange={(e) => commitChange((s) => ({ ...s, theme: { ...s.theme, sectionSpacing: e.target.value as any } }))}>
                         <option value="compact">Compact</option>
                         <option value="comfortable">Comfortable</option>
                         <option value="spacious">Spacious</option>
                       </select>
                     </div>
                     <div>
-                      <label className="label-field text-xs">Default Section Border</label>
-                      <select className="input-field py-2 text-xs" value={theme.borderStyle || 'none'} onChange={(e) => commitChange((s) => ({ ...s, theme: { ...s.theme, borderStyle: e.target.value as any } }))}>
+                      <label className="rv-label text-xs">Default Section Border</label>
+                      <select className="rv-input py-2 text-xs" value={theme.borderStyle || 'none'} onChange={(e) => commitChange((s) => ({ ...s, theme: { ...s.theme, borderStyle: e.target.value as any } }))}>
                         <option value="none">None</option>
                         <option value="subtle">Subtle</option>
                         <option value="gold-double">Double Gold</option>
                       </select>
                     </div>
                   </div>
-                  <div className="pt-3 border-t border-champagne-100 space-y-2.5">
-                    <span className="block text-xs font-semibold text-burgundy-950">Cinematic Animations</span>
-                    <label className="flex items-center justify-between gap-2 text-xs text-dark-brown-700 cursor-pointer">
+                  <div className="pt-3 border-t border-rv-border space-y-2.5">
+                    <span className="block text-xs font-semibold text-rv-primary-burgundy">Cinematic Animations</span>
+                    <label className="flex items-center justify-between gap-2 text-xs text-rv-muted-text cursor-pointer">
                       <span>Enable Veil Intro Animation</span>
                       <input
                         type="checkbox"
@@ -2087,19 +1938,19 @@ export function WebsiteStudioPage() {
                             content: { ...s.content, enableVeilIntro: e.target.checked },
                           }))
                         }
-                        className="rounded border-champagne-300 text-burgundy-950 focus:ring-burgundy-950"
+                        className="rounded border-rv-border text-rv-primary-burgundy focus:ring-burgundy-950"
                       />
                     </label>
                     {content.enableVeilIntro && (
                       <button
                         type="button"
                         onClick={() => setVeilReplayKey((k) => k + 1)}
-                        className="btn-secondary w-full py-1.5 text-xs"
+                        className="rv-btn-secondary w-full py-1.5 text-xs"
                       >
                         Replay Veil Intro
                       </button>
                     )}
-                    <label className="flex items-center justify-between gap-2 text-xs text-dark-brown-700 cursor-pointer">
+                    <label className="flex items-center justify-between gap-2 text-xs text-rv-muted-text cursor-pointer">
                       <span>Veiled Schedule Cards</span>
                       <input
                         type="checkbox"
@@ -2110,10 +1961,10 @@ export function WebsiteStudioPage() {
                             content: { ...s.content, enableCardVeil: e.target.checked },
                           }))
                         }
-                        className="rounded border-champagne-300 text-burgundy-950 focus:ring-burgundy-950"
+                        className="rounded border-rv-border text-rv-primary-burgundy focus:ring-burgundy-950"
                       />
                     </label>
-                    <label className="flex items-center justify-between gap-2 text-xs text-dark-brown-700 cursor-pointer">
+                    <label className="flex items-center justify-between gap-2 text-xs text-rv-muted-text cursor-pointer">
                       <span>Floating Petals</span>
                       <input
                         type="checkbox"
@@ -2136,7 +1987,7 @@ export function WebsiteStudioPage() {
                             },
                           }))
                         }
-                        className="rounded border-champagne-300 text-burgundy-950 focus:ring-burgundy-950"
+                        className="rounded border-rv-border text-rv-primary-burgundy focus:ring-burgundy-950"
                       />
                     </label>
                   </div>
@@ -2145,16 +1996,16 @@ export function WebsiteStudioPage() {
 
               {activeTab === 'animations' && (
                 <div className="space-y-4">
-                  <p className="text-xs text-champagne-600">
+                  <p className="text-xs text-rv-muted-text">
                     Customize card reveals, scroll entrances, ambient particles, and countdown ticks. Changes apply live and export to your static ZIP.
                   </p>
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Opening Gate
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.openingGate || (content.enableVeilIntro === false ? 'skip' : 'royal-doors')}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2190,11 +2041,11 @@ export function WebsiteStudioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Hero Entrance
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.heroEntrance || 'majestic-bloom'}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2226,11 +2077,11 @@ export function WebsiteStudioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Card Reveal Style
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.cardRevealStyle || 'fade-reveal'}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2268,11 +2119,11 @@ export function WebsiteStudioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Scroll Entrance
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.scrollEntrance || 'fade-up'}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2308,11 +2159,11 @@ export function WebsiteStudioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Card Accent Effect
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.cardAccentEffect || 'none'}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2348,11 +2199,11 @@ export function WebsiteStudioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Ambient Particles
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.ambientParticles || (content.enableFloatingPetals === false ? 'off' : 'gold-sparkles')}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2390,11 +2241,11 @@ export function WebsiteStudioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Countdown Tick
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.countdownTick || 'static'}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2429,11 +2280,11 @@ export function WebsiteStudioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Section Transitions
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.sectionTransition || 'royal-curtain'}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2470,11 +2321,11 @@ export function WebsiteStudioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-dark-brown-700 mb-1">
+                      <label className="block text-[11px] font-medium text-rv-muted-text mb-1">
                         Background Ambience
                       </label>
                       <select
-                        className="input-field py-1.5 text-xs"
+                        className="rv-input py-1.5 text-xs"
                         value={content.animations?.backgroundAmbience || 'subtle-glow'}
                         onChange={(e) => {
                           const val = e.target.value as any;
@@ -2516,7 +2367,7 @@ export function WebsiteStudioPage() {
                         setVeilReplayKey((k) => k + 1);
                         triggerAnimPreview('hero', 'replay-all');
                       }}
-                      className="btn-secondary w-full py-1.5 text-xs"
+                      className="rv-btn-secondary w-full py-1.5 text-xs"
                     >
                       Replay Animations
                     </button>
@@ -2524,12 +2375,12 @@ export function WebsiteStudioPage() {
                 </div>
               )}
 
-              {activeTab === 'music' && (
+              {activeTab === 'music' || activeTab === 'audio' ? (
                 <div className="space-y-4">
                   <div>
-                    <label className="label-field text-xs">Track Title</label>
+                    <label className="rv-label text-xs">Track Title</label>
                     <input
-                      className="input-field py-2 text-xs"
+                      className="rv-input py-2 text-xs"
                       placeholder="e.g., Shehnai & Santoor Ambience"
                       value={content.musicTitle || ''}
                       onChange={(e) =>
@@ -2538,10 +2389,10 @@ export function WebsiteStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="label-field text-xs">Audio URL (MP3 / OGG)</label>
+                    <label className="rv-label text-xs">Audio URL (MP3 / OGG)</label>
                     <input
                       type="url"
-                      className="input-field py-2 text-xs"
+                      className="rv-input py-2 text-xs"
                       placeholder="https://example.com/music.mp3"
                       value={content.musicUrl || ''}
                       onChange={(e) =>
@@ -2562,21 +2413,21 @@ export function WebsiteStudioPage() {
                           setIsTestingAudio(true);
                         }
                       }}
-                      className="btn-secondary w-full py-2 text-xs"
+                      className="rv-btn-secondary w-full py-2 text-xs"
                     >
                       {isTestingAudio ? 'Pause Audio Preview' : 'Test Audio'}
                     </button>
                   )}
                   <button
                     onClick={() => navigate(`/projects/${project.id}/guests`)}
-                    className="btn-ghost w-full py-2 text-xs border border-champagne-200"
+                    className="rv-btn-ghost w-full py-2 text-xs border border-rv-border"
                   >
                     Open Guests &amp; WhatsApp Manager →
                   </button>
                 </div>
-              )}
+              ) : null}
 
-              {activeTab === 'templates' && (
+              {activeTab === 'templates' || activeTab === 'designs' ? (
                 <TemplateManagerDrawer
                   project={project}
                   theme={theme}
@@ -2612,7 +2463,7 @@ export function WebsiteStudioPage() {
                   }}
                   onNotify={(title, msg) => success(title, msg)}
                 />
-              )}
+              ) : null}
 
               {activeTab === 'brandkit' && (
                 <div className="space-y-4">
@@ -2674,219 +2525,328 @@ export function WebsiteStudioPage() {
                 </div>
               )}
             </div>
-          )}
+          </div>
         </aside>
 
-        {/* Center Panel: Live Website Preview */}
-        <section
+        {/* C. Center Canvas Area — Live Design Preview via LayoutRenderer */}
+        <main
           ref={centerPaneRef}
-          className={`${mobilePane === 'preview' ? 'flex' : 'hidden lg:flex'
-            } flex-1 min-w-0 max-w-full box-border flex-col bg-champagne-100/70 overflow-y-auto overflow-x-clip p-4 lg:p-6 items-center relative`}
+          className={`rv-center-canvas studio-atelier-canvas ${mobilePane === 'preview' ? 'flex' : '!hidden lg:!flex'} flex-1 flex-col min-w-0 min-h-0 bg-[var(--rv-canvas-grey)] relative`}
         >
-        <CanvaFloatingToolbar
-          selectedElementId={selectedElementId}
-          elementStyle={selectedElementId ? content.elementStyles?.[selectedElementId] : undefined}
-          canvasRef={centerPaneRef}
-          headerOffset={64}
-          onUpdateElementStyle={(patch) => {
-            if (!selectedElementId) return;
-            commitChange((s) => ({
-              ...s,
-              content: {
-                ...s.content,
-                elementStyles: {
-                  ...(s.content.elementStyles || {}),
-                  [selectedElementId]: {
-                    ...(s.content.elementStyles?.[selectedElementId] || {}),
-                    ...patch,
-                  },
-                },
-              },
-            }));
-          }}
-          onResetElement={() => {
-            if (!selectedElementId) return;
-            commitChange((s) => {
-              const nextPos = { ...(s.content.elementPositions || {}) };
-              const nextSty = { ...(s.content.elementStyles || {}) };
-              delete nextPos[selectedElementId];
-              delete nextSty[selectedElementId];
-              return { ...s, content: { ...s.content, elementPositions: nextPos, elementStyles: nextSty } };
-            });
-          }}
-        />
-        <div
-          ref={previewRootRef}
-          className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative overflow-x-clip max-w-full ${previewMode === 'mobile'
-            ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
-            : 'w-full max-w-4xl'
-          }`}
-        >
-          <RoyalBurgundyWebsite
-            key={previewMode}
-            zoom={zoom}
-            project={project}
-            theme={theme}
-            content={content}
-            isMobilePreview={previewMode === 'mobile'}
-            isPreview={true}
-            veilReplayKey={veilReplayKey}
-            animFocus={animFocus}
-            selectedSection={selectedSection}
-            onSelectSection={(secId) => setSelectedSection(secId)}
-            selectedElementId={selectedElementId}
-            multiSelectedIds={multiSelectedIds}
-            showGrid={showGrid}
-            snapToGrid={snapToGrid}
-            showRulers={showRulers}
-            showSafeArea={showSafeArea}
-            activeTool={activeTool}
-            panOffset={panOffset}
-            onPanOffsetChange={setPanOffset}
-            guides={guides}
-            onGuidesChange={setGuides}
-            marquee={marquee}
-            onMarqueeChange={setMarquee}
-            onDropAsset={(asset, x, y) => {
-              const newEl: CanvasOverlayElement = {
-                id: `el-svg-${asset.id}-${Date.now()}`,
-                sectionId: selectedSection || 'hero',
-                kind: 'svg',
-                label: asset.label,
-                content: asset.svg,
-                x,
-                y,
-                width: 96,
-                height: 96,
-              };
-              commitChange((s) => ({
-                ...s,
-                content: {
-                  ...s.content,
-                  canvasElements: [...(s.content.canvasElements || []), newEl],
-                  elementPositions: {
-                    ...(s.content.elementPositions || {}),
-                    [newEl.id]: { x, y },
-                  },
-                },
-              }));
-              setSelectedElementId(newEl.id);
-            }}
-            onSelectElement={(elId, additive) => {
-              setSelectedElementId(elId);
-              if (!elId) {
-                setMultiSelectedIds([]);
-              } else if (additive) {
-                setMultiSelectedIds((prev) =>
-                  prev.includes(elId) ? prev.filter((x) => x !== elId) : [...prev, elId]
-                );
-              } else {
-                setMultiSelectedIds([elId]);
-              }
-            }}
-            onUpdateElementPosition={(elId, pos) =>
-              commitChange((s) => ({
-                ...s,
-                content: {
-                  ...s.content,
-                  elementPositions: {
-                    ...(s.content.elementPositions || {}),
-                    [elId]: pos,
-                  },
-                },
-              }))
-            }
-            onUpdateElementStyle={(elId, patch) =>
-              commitChange((s) => ({
-                ...s,
-                content: {
-                  ...s.content,
-                  elementStyles: {
-                    ...(s.content.elementStyles || {}),
-                    [elId]: {
-                      ...(s.content.elementStyles?.[elId] || {}),
-                      ...patch,
-                    },
-                  },
-                },
-              }))
-            }
-            onReportElementIds={(ids) => {
-              setCanvasElementIds((prev) =>
-                prev.length === ids.length && prev.every((v, i) => v === ids[i]) ? prev : ids
-              );
-            }}
-            onReportSelectionBox={(box) => setSelBox(box)}
-          />
-        </div>
+          {/* Canvas Tool & Zoom Sub-toolbar */}
+          <div className="studio-canvas-toolbar hidden md:flex">
+            <div className="flex items-center gap-0.5 bg-rv-surface-subtle rounded-lg p-0.5 border border-rv-border">
+              <button
+                type="button"
+                onClick={() => setActiveTool('select')}
+                className={`p-1.5 rounded ${activeTool === 'select' ? 'bg-rv-soft-white shadow-sm text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                title="Selection Tool (V)"
+                aria-label="Selection Tool"
+              >
+                <MousePointer2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTool('pan')}
+                className={`p-1.5 rounded ${activeTool === 'pan' ? 'bg-rv-soft-white shadow-sm text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                title="Pan Tool (H)"
+                aria-label="Pan Tool"
+              >
+                <Hand className="w-3.5 h-3.5" />
+              </button>
+              <div className="w-px h-4 bg-rv-border mx-0.5" />
+              <button
+                type="button"
+                onClick={() => setActiveTool('rectangle')}
+                className={`p-1.5 rounded ${activeTool === 'rectangle' ? 'bg-rv-soft-white shadow-sm text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                title="Rectangle (R)"
+                aria-label="Rectangle"
+              >
+                <Square className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTool('circle')}
+                className={`p-1.5 rounded ${activeTool === 'circle' ? 'bg-rv-soft-white shadow-sm text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                title="Ellipse (C)"
+                aria-label="Ellipse"
+              >
+                <Circle className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTool('line')}
+                className={`p-1.5 rounded ${activeTool === 'line' ? 'bg-rv-soft-white shadow-sm text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                title="Line (L)"
+                aria-label="Line"
+              >
+                <Square className="w-3.5 h-3.5 rotate-45" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTool('pen')}
+                className={`p-1.5 rounded ${activeTool === 'pen' ? 'bg-rv-soft-white shadow-sm text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                title="Pen Tool (P)"
+                aria-label="Pen Tool"
+              >
+                <PenTool className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTool('text')}
+                className={`p-1.5 rounded ${activeTool === 'text' ? 'bg-rv-soft-white shadow-sm text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                title="Text Tool (T)"
+                aria-label="Text Tool"
+              >
+                <Type className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
-        {/* Bottom Multi-Page Navigator Strip */}
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="sticky bottom-0 z-20 mt-4 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur border border-champagne-300 shadow-md max-w-full overflow-x-clip"
-        >
-          {content.sections.filter((s) => s.enabled).map((sec, idx) => (
-            <button
-              key={sec.id}
-              type="button"
-              onClick={() => {
-                setSelectedSection(sec.id);
-                const el = document.querySelector(`[data-rv-section="${sec.id}"]`);
-                el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors ${selectedSection === sec.id
-                ? 'bg-burgundy-950 text-white shadow-sm'
-                : 'bg-champagne-100 text-dark-brown-700 hover:bg-champagne-200'
+            <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 bg-rv-surface-subtle border border-rv-border rounded-lg px-2 py-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.max(25, z - 10))}
+                  className="p-0.5 text-rv-muted-text hover:text-rv-primary-burgundy"
+                  title="Zoom out (min 25%)"
+                  aria-label="Zoom out"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom(100)}
+                  className="w-10 text-center font-mono text-[11px] font-semibold text-rv-deep-wine hover:bg-rv-soft-white rounded px-0.5 transition-colors"
+                  title={`Current zoom: ${zoom}% — Click to reset to 100%`}
+                  aria-label={`Current zoom ${zoom}%, click to reset to 100%`}
+                >
+                  {zoom}%
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.min(200, z + 10))}
+                  className="p-0.5 text-rv-muted-text hover:text-rv-primary-burgundy"
+                  title="Zoom in (max 200%)"
+                  aria-label="Zoom in"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const avail = (centerPaneRef.current?.clientWidth || 720) - 64;
+                    const target = previewMode === 'mobile' ? 390 : 720;
+                    const fit = Math.max(25, Math.min(100, Math.floor((avail / target) * 100)));
+                    setZoom(fit);
+                  }}
+                  className="ml-0.5 px-1.5 py-0.5 rounded bg-rv-soft-white text-[10px] font-semibold text-rv-primary-burgundy border border-rv-border hover:bg-rv-warm-ivory"
+                  title="Fit canvas to screen"
+                >
+                  Fit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!selBox) return;
+                    const avail = (centerPaneRef.current?.clientWidth || 720) - 48;
+                    const padding = 40;
+                    const fitW = (avail - padding) / selBox.width;
+                    const fitH = (avail - padding) / selBox.height;
+                    const fit = Math.max(25, Math.min(200, Math.floor(Math.min(fitW, fitH) * 100)));
+                    setZoom(fit);
+                    const centerX = selBox.left + selBox.width / 2;
+                    const centerY = selBox.top + selBox.height / 2;
+                    const availW = centerPaneRef.current?.clientWidth || 720;
+                    const availH = centerPaneRef.current?.clientHeight || 720;
+                    setPanOffset({ x: availW / 2 - centerX * fit / 100, y: availH / 2 - centerY * fit / 100 });
+                  }}
+                  className="px-1.5 py-0.5 rounded bg-rv-soft-white text-[10px] font-semibold text-rv-primary-burgundy border border-rv-border hover:bg-rv-warm-ivory disabled:opacity-40"
+                  title="Fit selection to screen"
+                  disabled={!selBox}
+                >
+                  Fit Sel
+                </button>
+              </div>
+
+              <div className="flex items-center gap-0.5 bg-rv-surface-subtle border border-rv-border rounded-lg p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setShowGrid((g) => !g)}
+                  className={`p-1.5 rounded ${showGrid ? 'bg-rv-primary-tint text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                  title="Toggle alignment grid"
+                  aria-label="Toggle alignment grid"
+                >
+                  <Grid3X3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSnapToGrid((s) => !s)}
+                  className={`p-1.5 rounded ${snapToGrid ? 'bg-rv-primary-tint text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                  title="Toggle snap to 8px grid"
+                  aria-label="Toggle snap to grid"
+                >
+                  <Magnet className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowRulers((r) => !r)}
+                  className={`p-1.5 rounded ${showRulers ? 'bg-rv-primary-tint text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                  title="Toggle rulers"
+                  aria-label="Toggle rulers"
+                >
+                  <Ruler className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSafeArea((a) => !a)}
+                  className={`p-1.5 rounded ${showSafeArea ? 'bg-rv-primary-tint text-rv-primary-burgundy' : 'text-rv-muted-text hover:text-rv-deep-wine'}`}
+                  title="Toggle safe-area guides"
+                  aria-label="Toggle safe-area guides"
+                >
+                  <Frame className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Studio Canvas Header — Horizontal Ruler */}
+          {showRulers && (
+            <div className="hidden lg:flex h-5 shrink-0 bg-[var(--rv-soft-white)] border-b border-[var(--rv-border)] items-center pl-5 pr-lg select-none" aria-hidden="true">
+              <div className="flex-1 flex justify-between text-[var(--rv-font-label-sm)] text-[var(--rv-muted-text)] font-label tabular-nums px-[var(--rv-space-xl)]">
+                <span>0</span><span>120</span><span>240</span><span className="text-[var(--rv-primary-burgundy)]">360</span><span>480</span><span>600</span><span>720</span>
+              </div>
+            </div>
+          )}
+
+          <div className="flex-1 flex min-h-0 relative overflow-hidden">
+            {/* Left Vertical Ruler */}
+            {showRulers && (
+              <div className="hidden lg:flex w-5 shrink-0 bg-[var(--rv-soft-white)] border-r border-[var(--rv-border)] flex-col justify-between items-center py-[var(--rv-space-xl)] text-[var(--rv-font-label-sm)] text-[var(--rv-muted-text)] font-label tabular-nums select-none" aria-hidden="true">
+                <span>0</span><span>150</span><span className="text-[var(--rv-primary-burgundy)]">300</span><span>450</span><span>600</span>
+              </div>
+            )}
+
+            {/* Canvas Mat + Centered Artboard */}
+            <div className="studio-atelier-mat flex-1 relative overflow-auto">
+              {/* Smart Vertical Center Alignment Guide */}
+              <div className="hidden lg:block absolute inset-y-0 left-1/2 w-px border-l border-dashed border-[var(--rv-antique-gold)]/50 pointer-events-none" aria-hidden="true"></div>
+
+              {/* Live Design Preview container with zoom scaling */}
+              <div
+                className={`relative flex items-start justify-center shadow-lg rounded-lg overflow-hidden bg-white ${
+                  previewMode === 'mobile'
+                    ? 'w-full max-w-[390px]'
+                    : 'w-full max-w-full lg:w-[720px] lg:min-w-[720px]'
                 }`}
-            >
-              {idx + 1}. {sec.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              const newId = `custom-${Date.now()}`;
-              commitChange((s) => ({
-                ...s,
-                content: {
-                  ...s.content,
-                  sections: [
-                    ...s.content.sections,
-                    {
-                      id: newId,
-                      label: 'New Page',
-                      enabled: true,
-                      subtitle: 'Wedding Details',
-                      body: 'Add your custom invitation message here.',
-                    },
-                  ],
-                },
-              }));
-              setSelectedSection(newId);
-            }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-antique-gold-100 text-burgundy-950 hover:bg-antique-gold-200 whitespace-nowrap"
-          >
-            <Plus className="w-3 h-3" />
-            Page
-          </button>
-        </div>
-      </section>
+                style={{
+                  transform: zoom !== 100 ? `scale(${zoom / 100})` : undefined,
+                  transformOrigin: 'top center',
+                }}
+              >
+                {/* Live Design Preview — renders the actual invitation layout */}
+                <LayoutRenderer
+                  project={project}
+                  theme={theme}
+                  content={content}
+                  isMobilePreview={previewMode === 'mobile'}
+                  isPreview={false}
+                  selectedSection={selectedSection}
+                  onSelectSection={setSelectedSection}
+                  studioEditing={true}
+                />
+
+                {/* Canvas overlay elements (custom text, image, SVG elements placed by user) */}
+                {(content.canvasElements || []).map((el) => {
+                  const style = content.elementStyles?.[el.id];
+                  const pos = content.elementPositions?.[el.id] || { x: el.x, y: el.y };
+                  const isSelected = selectedElementId === el.id;
+                  return (
+                    <div
+                      key={el.id}
+                      data-rv-section={el.sectionId}
+                      data-rv-drag="1"
+                      data-rv-selected={isSelected ? '1' : '0'}
+                      className={`absolute cursor-move select-none ${isSelected ? 'border-2 border-[var(--rv-antique-gold)] shadow-[0_0_0_1px_var(--rv-antique-gold)] bg-white/10' : ''}`}
+                      style={{
+                        left: pos.x,
+                        top: pos.y,
+                        width: el.width || style?.width || 200,
+                        height: el.height || style?.height || 100,
+                        zIndex: style?.zIndex,
+                        opacity: style?.opacity ?? 1,
+                        transform: style?.rotate ? `rotate(${style.rotate}deg)` : undefined,
+                        filter: style?.filterBrightness || style?.filterContrast || style?.filterSaturate || style?.filterBlur || style?.filterSepia || style?.filterHueRotate
+                          ? `brightness(${style.filterBrightness ?? 1}) contrast(${style.filterContrast ?? 1}) saturate(${style.filterSaturate ?? 1}) blur(${style.filterBlur ?? 0}px) sepia(${style.filterSepia ?? 0}) hue-rotate(${style.filterHueRotate ?? 0}deg)`
+                          : undefined,
+                      }}
+                    >
+                      {el.kind === 'text' && (
+                        <div
+                          className="w-full h-full flex items-center justify-center p-2 overflow-hidden"
+                          style={{
+                            fontFamily: style?.fontFamily || theme.headingFont,
+                            fontSize: style?.fontSize ? `${style.fontSize}px` : '24px',
+                            fontWeight: style?.fontWeight || 'normal',
+                            letterSpacing: style?.letterSpacing ? `${style.letterSpacing}em` : '0',
+                            lineHeight: style?.lineHeight || 1.5,
+                            textTransform: style?.textTransform || 'none',
+                            color: style?.color || theme.textColor || '#291711',
+                            textAlign: style?.textAlign || 'center',
+                            textShadow: style?.textShadow === 'gold' ? '0 0 4px rgba(198, 161, 91, 0.8)' : style?.textShadow === 'soft' ? '0 0 8px rgba(0, 0, 0, 0.3)' : style?.textShadow === 'strong' ? '0 0 12px rgba(0, 0, 0, 0.5)' : 'none',
+                            backgroundColor: style?.bgColor || 'transparent',
+                            border: style?.borderWidth ? `${style.borderWidth}px solid ${style.borderColor || theme.accentColor}` : 'none',
+                            borderRadius: style?.borderRadius ? `${style.borderRadius}px` : '0',
+                            padding: style?.padding || '0',
+                          }}
+                        >
+                          {el.content}
+                        </div>
+                      )}
+                      {el.kind === 'image' && (
+                        <img
+                          src={el.content}
+                          alt={el.label}
+                          className="w-full h-full object-cover rounded-lg"
+                          style={{
+                            objectFit: style?.objectFit || 'cover',
+                            filter: style?.filterBrightness || style?.filterContrast || style?.filterSaturate || style?.filterBlur || style?.filterSepia || style?.filterHueRotate
+                              ? `brightness(${style.filterBrightness ?? 1}) contrast(${style.filterContrast ?? 1}) saturate(${style.filterSaturate ?? 1}) blur(${style.filterBlur ?? 0}px) sepia(${style.filterSepia ?? 0}) hue-rotate(${style.filterHueRotate ?? 0}deg)`
+                              : undefined,
+                          }}
+                        />
+                      )}
+                      {el.kind === 'svg' && (
+                        <div
+                          className="w-full h-full flex items-center justify-center"
+                          style={{ filter: style?.filterBrightness || style?.filterContrast || style?.filterSaturate || style?.filterBlur || style?.filterSepia || style?.filterHueRotate
+                            ? `brightness(${style.filterBrightness ?? 1}) contrast(${style.filterContrast ?? 1}) saturate(${style.filterSaturate ?? 1}) blur(${style.filterBlur ?? 0}px) sepia(${style.filterSepia ?? 0}) hue-rotate(${style.filterHueRotate ?? 0}deg)`
+                            : undefined }}
+                          dangerouslySetInnerHTML={{ __html: el.content }}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </main>
 
       {/* Right Panel: Contextual Design Properties */}
       <aside
-        className={`${mobilePane === 'properties' ? 'flex' : 'hidden lg:flex'
-          } ${rightCollapsed ? 'lg:w-12' : 'w-full lg:w-[290px]'
-          } bg-white border-l border-champagne-200 flex-col flex-shrink-0 min-h-0 transition-all duration-200`}
+        className={`studio-atelier-properties rv-right-panel ${mobilePane === 'properties' ? 'flex' : '!hidden lg:!flex'
+          } ${rightCollapsed ? 'lg:w-[80px]' : 'lg:w-[280px]'
+          } border-l border-rv-border flex-col flex-shrink-0 min-h-0 transition-all duration-200`}
       >
-        <div className="flex items-center justify-between px-3 py-3 border-b border-champagne-100">
+        <div className="flex items-center justify-between px-3 py-3 border-b border-rv-border">
           {!rightCollapsed && (
-            <h2 className="font-heading text-base font-semibold text-burgundy-950">
+            <h2 className="font-heading text-base font-semibold text-rv-primary-burgundy">
               Properties
             </h2>
           )}
           <button
             onClick={() => setRightCollapsed((c) => !c)}
-            className="hidden lg:flex p-1.5 rounded-lg text-dark-brown-600 hover:bg-champagne-100"
+            className="hidden lg:flex p-1.5 rounded-lg text-rv-muted-text hover:bg-rv-warm-ivory"
             title={rightCollapsed ? 'Expand properties' : 'Collapse properties'}
           >
             {rightCollapsed ? <PanelRightOpen className="w-4 h-4" /> : <PanelRightClose className="w-4 h-4" />}
@@ -2897,16 +2857,16 @@ export function WebsiteStudioPage() {
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {!activeSectionMeta ? (
               <div className="text-center py-12 px-3 space-y-2">
-                <Sparkles className="w-8 h-8 text-antique-gold-950/60 mx-auto" />
-                <p className="text-xs font-medium text-burgundy-950">No section selected</p>
-                <p className="text-xs text-champagne-600">
+                <Sparkles className="w-8 h-8 text-rv-antique-gold/60 mx-auto" />
+                <p className="text-xs font-medium text-rv-primary-burgundy">No section selected</p>
+                <p className="text-xs text-rv-muted-text">
                   Click any section in the live preview or Sections list to edit its typography, spacing, borders, and background.
                 </p>
               </div>
             ) : (
               <>
-                <div className="p-2.5 rounded-xl bg-burgundy-50 border border-burgundy-100 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-burgundy-950 truncate">{activeSectionMeta.label}</span>
+                <div className="p-2.5 rounded-xl bg-rv-primary-burgundy/10 border border-burgundy-100 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-rv-primary-burgundy truncate">{activeSectionMeta.label}</span>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
@@ -2940,7 +2900,7 @@ export function WebsiteStudioPage() {
                         success('Styles reset', `${activeSectionMeta.label} restored to template defaults.`);
                       }}
                       title="Reset section & typography overrides to template defaults"
-                      className="text-xs font-medium text-burgundy-700 hover:underline"
+                      className="text-xs font-medium text-rv-primary-burgundy hover:underline"
                     >
                       Reset Styles
                     </button>
@@ -2949,14 +2909,14 @@ export function WebsiteStudioPage() {
                       onClick={() => setSelectedSection(null)}
                       aria-label="Deselect section"
                       title="Deselect section"
-                      className="p-0.5 rounded text-burgundy-700/70 hover:text-burgundy-950 hover:bg-burgundy-100"
+                      className="p-0.5 rounded text-rv-primary-burgundy/70 hover:text-rv-primary-burgundy hover:bg-burgundy-100"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="studio-page-actions">
                   <button
                     type="button"
                     onClick={() => {
@@ -2979,9 +2939,9 @@ export function WebsiteStudioPage() {
                       });
                       setSelectedSection(newId);
                     }}
-                    className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-burgundy-50 text-burgundy-950 border border-burgundy-200 hover:bg-burgundy-100"
+                    className="studio-page-action studio-page-action--add"
                   >
-                    <Plus className="w-3 h-3" />
+                    <Plus className="studio-page-action-icon" />
                     Add Page Below
                   </button>
                   <button
@@ -2996,9 +2956,9 @@ export function WebsiteStudioPage() {
                       }));
                       setSelectedSection(null);
                     }}
-                    className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                    className="studio-page-action studio-page-action--remove"
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <Trash2 className="studio-page-action-icon" />
                     Remove Page
                   </button>
                 </div>
@@ -3106,25 +3066,25 @@ export function WebsiteStudioPage() {
                 )}
 
                 {/* Contextual Editable Text for Selected Section */}
-                <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900">
+                <div className="p-3 rounded-xl bg-rv-warm-ivory/70 border border-rv-border space-y-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-rv-primary-burgundy">
                     Section Text
                   </p>
                   {selectedSection === 'hero' && (
                     <>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
+                          <label className="block text-[11px] text-rv-muted-text mb-0.5">Groom Name</label>
                           <input
-                            className="input-field py-1.5 text-xs"
+                            className="rv-input py-1.5 text-xs"
                             value={project.groom_name || ''}
                             onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))}
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Name</label>
+                          <label className="block text-[11px] text-rv-muted-text mb-0.5">Bride Name</label>
                           <input
-                            className="input-field py-1.5 text-xs"
+                            className="rv-input py-1.5 text-xs"
                             value={project.bride_name || ''}
                             onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
                           />
@@ -3132,7 +3092,7 @@ export function WebsiteStudioPage() {
                       </div>
                       <div className="pt-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="block text-[11px] text-dark-brown-700">Groom Photo</label>
+                          <label className="block text-[11px] text-rv-muted-text">Groom Photo</label>
                           {content.groomPhotoUrl && (
                             <button
                               type="button"
@@ -3144,7 +3104,7 @@ export function WebsiteStudioPage() {
                           )}
                         </div>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="Groom photo URL or upload"
                           value={content.groomPhotoUrl || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomPhotoUrl: e.target.value } }))}
@@ -3152,7 +3112,7 @@ export function WebsiteStudioPage() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="block w-full text-[11px] text-champagne-700"
+                          className="block w-full text-[11px] text-rv-muted-text"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -3163,7 +3123,7 @@ export function WebsiteStudioPage() {
                       </div>
                       <div className="pt-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="block text-[11px] text-dark-brown-700">Bride Photo</label>
+                          <label className="block text-[11px] text-rv-muted-text">Bride Photo</label>
                           {content.bridePhotoUrl && (
                             <button
                               type="button"
@@ -3175,7 +3135,7 @@ export function WebsiteStudioPage() {
                           )}
                         </div>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="Bride photo URL or upload"
                           value={content.bridePhotoUrl || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, bridePhotoUrl: e.target.value } }))}
@@ -3183,7 +3143,7 @@ export function WebsiteStudioPage() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="block w-full text-[11px] text-champagne-700"
+                          className="block w-full text-[11px] text-rv-muted-text"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -3193,33 +3153,34 @@ export function WebsiteStudioPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Hindi Blessing</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.hindiBlessing}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Location / Subtitle</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Location / Subtitle</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="Udaipur · City of Lakes"
                           value={content.heroLocationLabel ?? 'Udaipur · City of Lakes'}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, heroLocationLabel: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Announcement</label>
-                        <input
-                          className="input-field py-1.5 text-xs"
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Announcement</label>
+                        <textarea
+                          rows={2}
+                          className="rv-input studio-announcement-input"
                           value={content.announcement}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, announcement: e.target.value } }))}
                         />
                       </div>
                       <div className="pt-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="block text-[11px] text-dark-brown-700">Hero Background Image</label>
+                          <label className="block text-[11px] text-rv-muted-text">Hero Background Image</label>
                           {content.heroBgUrl && (
                             <button
                               type="button"
@@ -3231,7 +3192,7 @@ export function WebsiteStudioPage() {
                           )}
                         </div>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="Image URL or upload below"
                           value={content.heroBgUrl || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, heroBgUrl: e.target.value } }))}
@@ -3239,7 +3200,7 @@ export function WebsiteStudioPage() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="block w-full text-[11px] text-champagne-700"
+                          className="block w-full text-[11px] text-rv-muted-text"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -3253,33 +3214,33 @@ export function WebsiteStudioPage() {
                   {selectedSection === 'couple' && (
                     <>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Name</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Groom Name</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={project.groom_name || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, groom_name: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Name</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Bride Name</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={project.bride_name || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, bride_name: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Blessing Subtitle</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Blessing Subtitle</label>
                         <textarea
                           rows={2}
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.blessingSubtitle}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
                         />
                       </div>
                       <div className="pt-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="block text-[11px] text-dark-brown-700">Groom Portrait</label>
+                          <label className="block text-[11px] text-rv-muted-text">Groom Portrait</label>
                           {content.groomPhotoUrl && (
                             <button
                               type="button"
@@ -3293,7 +3254,7 @@ export function WebsiteStudioPage() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="block w-full text-[11px] text-champagne-700"
+                          className="block w-full text-[11px] text-rv-muted-text"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -3304,7 +3265,7 @@ export function WebsiteStudioPage() {
                       </div>
                       <div className="pt-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="block text-[11px] text-dark-brown-700">Bride Portrait</label>
+                          <label className="block text-[11px] text-rv-muted-text">Bride Portrait</label>
                           {content.bridePhotoUrl && (
                             <button
                               type="button"
@@ -3318,7 +3279,7 @@ export function WebsiteStudioPage() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="block w-full text-[11px] text-champagne-700"
+                          className="block w-full text-[11px] text-rv-muted-text"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -3332,26 +3293,26 @@ export function WebsiteStudioPage() {
                   {selectedSection === 'blessings' && (
                     <>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Hindi Blessing</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Hindi Blessing</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.hindiBlessing}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, hindiBlessing: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Blessing Subtitle</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Blessing Subtitle</label>
                         <textarea
                           rows={2}
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.blessingSubtitle}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingSubtitle: e.target.value } }))}
                         />
                       </div>
                       <div className="pt-1 space-y-1">
-                        <label className="block text-[11px] text-dark-brown-700">Blessing Crest / Photo</label>
+                        <label className="block text-[11px] text-rv-muted-text">Blessing Crest / Photo</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="Image URL or upload below"
                           value={content.blessingImageUrl || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, blessingImageUrl: e.target.value } }))}
@@ -3359,7 +3320,7 @@ export function WebsiteStudioPage() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="block w-full text-[11px] text-champagne-700"
+                          className="block w-full text-[11px] text-rv-muted-text"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -3373,25 +3334,25 @@ export function WebsiteStudioPage() {
                   {selectedSection === 'moments' && (
                     <>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Moments Subtitle</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Moments Subtitle</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.momentsSubtitle ?? 'Captured Forever'}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsSubtitle: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Moments Title</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Moments Title</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.momentsTitle ?? 'Our Moments'}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, momentsTitle: e.target.value } }))}
                         />
                       </div>
                       <div className="pt-1 space-y-1">
-                        <label className="block text-[11px] text-dark-brown-700">Featured Couple Photo</label>
+                        <label className="block text-[11px] text-rv-muted-text">Featured Couple Photo</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="Couple photo URL or upload below"
                           value={content.couplePhotoUrl || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, couplePhotoUrl: e.target.value } }))}
@@ -3399,7 +3360,7 @@ export function WebsiteStudioPage() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="block w-full text-[11px] text-champagne-700"
+                          className="block w-full text-[11px] text-rv-muted-text"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -3410,11 +3371,11 @@ export function WebsiteStudioPage() {
                       </div>
                       {content.moments.length > 0 && (
                         <div className="pt-1 space-y-1.5">
-                          <label className="block text-[11px] text-dark-brown-700">Polaroid Captions</label>
+                          <label className="block text-[11px] text-rv-muted-text">Polaroid Captions</label>
                           {content.moments.slice(0, 4).map((m, idx) => (
                             <input
                               key={m.id}
-                              className="input-field py-1 text-xs"
+                              className="rv-input py-1 text-xs"
                               placeholder={`Moment ${idx + 1} caption`}
                               value={m.caption}
                               onChange={(e) =>
@@ -3438,43 +3399,43 @@ export function WebsiteStudioPage() {
                     <>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Wedding Date</label>
+                          <label className="block text-[11px] text-rv-muted-text mb-0.5">Wedding Date</label>
                           <input
                             type="date"
-                            className="input-field py-1.5 text-xs"
+                            className="rv-input py-1.5 text-xs"
                             value={project.wedding_date || ''}
                             onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, wedding_date: e.target.value } }))}
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Wedding Time</label>
+                          <label className="block text-[11px] text-rv-muted-text mb-0.5">Wedding Time</label>
                           <input
-                            className="input-field py-1.5 text-xs"
+                            className="rv-input py-1.5 text-xs"
                             value={project.wedding_time || ''}
                             onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, wedding_time: e.target.value } }))}
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Name</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Venue Name</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={project.venue_name || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_name: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Venue Address</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Venue Address</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={project.venue_address}
                           onChange={(e) => commitChange((s) => ({ ...s, project: { ...s.project, venue_address: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Google Maps URL</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Google Maps URL</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="https://maps.google.com/..."
                           value={content.mapUrl || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, mapUrl: e.target.value } }))}
@@ -3485,50 +3446,50 @@ export function WebsiteStudioPage() {
                   {(selectedSection === 'footer' || selectedSection === 'family') && (
                     <>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">RSVP Heading</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">RSVP Heading</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.rsvpHeading ?? 'Kindly RSVP'}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, rsvpHeading: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Closing Blessing</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Closing Blessing</label>
                         <textarea
                           rows={2}
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.closingBlessing}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, closingBlessing: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Thank You Message</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Thank You Message</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.thankYouMessage}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, thankYouMessage: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Bride Family</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Bride Family</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.brideFamily}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, brideFamily: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Groom Family</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Groom Family</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={content.groomFamily}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, groomFamily: e.target.value } }))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">WhatsApp Number</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">WhatsApp Number</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="+91 98..."
                           value={content.whatsappNumber || ''}
                           onChange={(e) => commitChange((s) => ({ ...s, content: { ...s.content, whatsappNumber: e.target.value } }))}
@@ -3539,9 +3500,9 @@ export function WebsiteStudioPage() {
                   {String(selectedSection).startsWith('custom-') && (
                     <>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Page Title</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Page Title</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={activeSectionMeta.label}
                           onChange={(e) =>
                             commitChange((s) => ({
@@ -3557,9 +3518,9 @@ export function WebsiteStudioPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Subtitle</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Subtitle</label>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={activeSectionMeta.subtitle || ''}
                           onChange={(e) =>
                             commitChange((s) => ({
@@ -3575,10 +3536,10 @@ export function WebsiteStudioPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-dark-brown-700 mb-0.5">Page Content</label>
+                        <label className="block text-[11px] text-rv-muted-text mb-0.5">Page Content</label>
                         <textarea
                           rows={3}
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           value={activeSectionMeta.body || ''}
                           onChange={(e) =>
                             commitChange((s) => ({
@@ -3595,7 +3556,7 @@ export function WebsiteStudioPage() {
                       </div>
                       <div className="pt-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="block text-[11px] text-dark-brown-700">Page Image (Optional)</label>
+                          <label className="block text-[11px] text-rv-muted-text">Page Image (Optional)</label>
                           {activeSectionMeta.imageUrl && (
                             <button
                               type="button"
@@ -3617,7 +3578,7 @@ export function WebsiteStudioPage() {
                           )}
                         </div>
                         <input
-                          className="input-field py-1.5 text-xs"
+                          className="rv-input py-1.5 text-xs"
                           placeholder="Image URL or upload"
                           value={activeSectionMeta.imageUrl || ''}
                           onChange={(e) =>
@@ -3635,7 +3596,7 @@ export function WebsiteStudioPage() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="block w-full text-[11px] text-champagne-700"
+                          className="block w-full text-[11px] text-rv-muted-text"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -3654,9 +3615,9 @@ export function WebsiteStudioPage() {
                       </div>
                       <div className="grid grid-cols-2 gap-2 pt-1">
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Button Label</label>
+                          <label className="block text-[11px] text-rv-muted-text mb-0.5">Button Label</label>
                           <input
-                            className="input-field py-1.5 text-xs"
+                            className="rv-input py-1.5 text-xs"
                             placeholder="e.g., View Guide"
                             value={activeSectionMeta.ctaLabel || ''}
                             onChange={(e) =>
@@ -3673,9 +3634,9 @@ export function WebsiteStudioPage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-dark-brown-700 mb-0.5">Button URL</label>
+                          <label className="block text-[11px] text-rv-muted-text mb-0.5">Button URL</label>
                           <input
-                            className="input-field py-1.5 text-xs"
+                            className="rv-input py-1.5 text-xs"
                             placeholder="https://..."
                             value={activeSectionMeta.ctaUrl || ''}
                             onChange={(e) =>
@@ -3696,13 +3657,13 @@ export function WebsiteStudioPage() {
                   )}
                   {selectedSection === 'events' && (
                     <div className="space-y-2">
-                      <p className="text-[11px] text-champagne-600">
+                      <p className="text-[11px] text-rv-muted-text">
                         Edit all events in the <strong>Wedding events</strong> tab on the left, or upload a featured ceremony photo below:
                       </p>
                       {content.events[0] && (
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <label className="block text-[11px] text-dark-brown-700">Featured Event Photo</label>
+                            <label className="block text-[11px] text-rv-muted-text">Featured Event Photo</label>
                             {content.events[0].imageUrl && (
                               <button
                                 type="button"
@@ -3724,7 +3685,7 @@ export function WebsiteStudioPage() {
                           <input
                             type="file"
                             accept="image/*"
-                            className="block w-full text-[11px] text-champagne-700"
+                            className="block w-full text-[11px] text-rv-muted-text"
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
@@ -3745,9 +3706,9 @@ export function WebsiteStudioPage() {
                 </div>
 
                 <div>
-                  <label className="label-field text-xs">Heading Font</label>
+                  <label className="rv-label text-xs">Heading Font</label>
                   <select
-                    className="input-field py-2 text-xs"
+                    className="rv-input py-2 text-xs"
                     value={theme.headingFont}
                     onChange={(e) =>
                       commitChange((s) => ({ ...s, theme: { ...s.theme, headingFont: e.target.value } }))
@@ -3761,9 +3722,9 @@ export function WebsiteStudioPage() {
                 </div>
 
                 <div>
-                  <label className="label-field text-xs">Body Font</label>
+                  <label className="rv-label text-xs">Body Font</label>
                   <select
-                    className="input-field py-2 text-xs"
+                    className="rv-input py-2 text-xs"
                     value={theme.bodyFont}
                     onChange={(e) =>
                       commitChange((s) => ({ ...s, theme: { ...s.theme, bodyFont: e.target.value } }))
@@ -3774,12 +3735,12 @@ export function WebsiteStudioPage() {
                   </select>
                 </div>
 
-                <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900 block">
+                <div className="p-3 rounded-xl bg-rv-warm-ivory/70 border border-rv-border space-y-2">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-rv-primary-burgundy block">
                     Theme Brand Colors
                   </label>
                   <div className="grid grid-cols-3 gap-2">
-                    <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
+                    <label className="flex flex-col items-center gap-1 text-[10px] text-rv-muted-text">
                       <input
                         type="color"
                         className="w-full h-8 rounded border cursor-pointer"
@@ -3790,7 +3751,7 @@ export function WebsiteStudioPage() {
                       />
                       <span>Primary</span>
                     </label>
-                    <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
+                    <label className="flex flex-col items-center gap-1 text-[10px] text-rv-muted-text">
                       <input
                         type="color"
                         className="w-full h-8 rounded border cursor-pointer"
@@ -3801,7 +3762,7 @@ export function WebsiteStudioPage() {
                       />
                       <span>Gold Accent</span>
                     </label>
-                    <label className="flex flex-col items-center gap-1 text-[10px] text-dark-brown-700">
+                    <label className="flex flex-col items-center gap-1 text-[10px] text-rv-muted-text">
                       <input
                         type="color"
                         className="w-full h-8 rounded border cursor-pointer"
@@ -3816,9 +3777,9 @@ export function WebsiteStudioPage() {
                 </div>
 
                 <div>
-                  <label className="label-field text-xs">Section Spacing</label>
+                  <label className="rv-label text-xs">Section Spacing</label>
                   <select
-                    className="input-field py-2 text-xs"
+                    className="rv-input py-2 text-xs"
                     value={activeSectionMeta.padding || theme.sectionSpacing}
                     onChange={(e) =>
                       updateSelectedSectionMeta({
@@ -3833,9 +3794,9 @@ export function WebsiteStudioPage() {
                 </div>
 
                 <div>
-                  <label className="label-field text-xs">Section Border</label>
+                  <label className="rv-label text-xs">Section Border</label>
                   <select
-                    className="input-field py-2 text-xs"
+                    className="rv-input py-2 text-xs"
                     value={activeSectionMeta.borderStyle || 'none'}
                     onChange={(e) =>
                       updateSelectedSectionMeta({
@@ -3850,7 +3811,7 @@ export function WebsiteStudioPage() {
                 </div>
 
                 <div>
-                  <label className="label-field text-xs">Section Text Color</label>
+                  <label className="rv-label text-xs">Section Text Color</label>
                   <input
                     type="color"
                     className="w-full h-9 rounded border"
@@ -3859,9 +3820,9 @@ export function WebsiteStudioPage() {
                   />
                 </div>
 
-                <div className="p-3 rounded-xl bg-champagne-50/70 border border-champagne-200 space-y-2">
+                <div className="p-3 rounded-xl bg-rv-warm-ivory/70 border border-rv-border space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-burgundy-900">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-rv-primary-burgundy">
                       Page Background Image
                     </label>
                     {(activeSectionMeta.background || (activeSectionMeta.overlayOpacity ?? 0) > 0) && (
@@ -3876,7 +3837,7 @@ export function WebsiteStudioPage() {
                   </div>
                   <input
                     type="text"
-                    className="input-field py-1.5 text-xs"
+                    className="rv-input py-1.5 text-xs"
                     placeholder="Image URL, #hex, or linear-gradient(...)"
                     value={activeSectionMeta.background || ''}
                     onChange={(e) => updateSelectedSectionMeta({ background: e.target.value })}
@@ -3884,7 +3845,7 @@ export function WebsiteStudioPage() {
                   <input
                     type="file"
                     accept="image/*"
-                    className="block w-full text-[11px] text-champagne-700"
+                    className="block w-full text-[11px] text-rv-muted-text"
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
@@ -3900,7 +3861,7 @@ export function WebsiteStudioPage() {
                           background: "url('/assets/templates/udaipur-courtyard-bg.jpg')",
                         })
                       }
-                      className="px-2 py-1 rounded-lg border border-champagne-200 bg-white text-[10px] font-medium text-burgundy-950 hover:border-burgundy-950 truncate"
+                      className="px-2 py-1 rounded-lg border border-rv-border bg-rv-soft-white text-[10px] font-medium text-rv-primary-burgundy hover:border-burgundy-950 truncate"
                     >
                       Courtyard Art
                     </button>
@@ -3911,13 +3872,13 @@ export function WebsiteStudioPage() {
                           background: "url('/assets/templates/udaipur-mandap-bg.jpg')",
                         })
                       }
-                      className="px-2 py-1 rounded-lg border border-champagne-200 bg-white text-[10px] font-medium text-burgundy-950 hover:border-burgundy-950 truncate"
+                      className="px-2 py-1 rounded-lg border border-rv-border bg-rv-soft-white text-[10px] font-medium text-rv-primary-burgundy hover:border-burgundy-950 truncate"
                     >
                       Mandap Art
                     </button>
                   </div>
                   <label className="block space-y-1 pt-1">
-                    <div className="flex items-center justify-between text-[11px] text-dark-brown-700">
+                    <div className="flex items-center justify-between text-[11px] text-rv-muted-text">
                       <span>Background Overlay Dim</span>
                       <span>{Math.round((activeSectionMeta.overlayOpacity ?? 0) * 100)}%</span>
                     </div>
@@ -4015,20 +3976,107 @@ export function WebsiteStudioPage() {
       </aside>
     </div>
 
+    <footer className="rv-bottom-strip studio-atelier-bottom flex-col" aria-label="Invitation pages and animation timeline">
+      <div className="studio-bottom-strip-header">
+        <div className="studio-bottom-strip-tabs">
+          <button
+            type="button"
+            onClick={() => setBottomMode('pages')}
+            aria-pressed={bottomMode === 'pages'}
+            className={`studio-bottom-strip-tab ${bottomMode === 'pages' ? 'studio-bottom-strip-tab--active' : ''}`}
+          >
+            <Layout className="studio-bottom-strip-tab-icon w-4 h-4" aria-hidden="true" />
+            Pages ({content.sections.filter((section) => section.enabled).length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setBottomMode('timeline')}
+            aria-pressed={bottomMode === 'timeline'}
+            className={`studio-bottom-strip-tab ${bottomMode === 'timeline' ? 'studio-bottom-strip-tab--active' : ''}`}
+          >
+            <Play className="studio-bottom-strip-tab-icon w-4 h-4" aria-hidden="true" />
+            Animation Timeline
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const id = `custom-${Date.now()}`;
+            commitChange((s) => ({
+              ...s,
+              content: {
+                ...s.content,
+                sections: [
+                  ...s.content.sections,
+                  {
+                    id,
+                    label: 'New Page',
+                    enabled: true,
+                    subtitle: 'Wedding Details',
+                    body: 'Add your custom invitation message here.',
+                  },
+                ],
+              },
+            }));
+            setSelectedSection(id);
+          }}
+          className="studio-bottom-strip-add"
+        >
+          <Plus className="studio-bottom-strip-add-icon w-4 h-4" aria-hidden="true" />
+          Add Page
+        </button>
+      </div>
+
+      {bottomMode === 'pages' ? (
+        <div className="studio-bottom-strip-pages">
+          {content.sections.filter((section) => section.enabled).map((section, index) => (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => setSelectedSection(section.id)}
+              className={`studio-bottom-strip-page-btn ${selectedSection === section.id ? 'studio-bottom-strip-page-btn--active' : ''}`}
+            >
+              <span className="studio-bottom-strip-page-number">{index + 1}</span>
+              <span className="studio-bottom-strip-page-label">{index + 1}. {section.label}</span>
+              <span className="studio-bottom-strip-page-subtitle">{section.subtitle || 'Invitation page'}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="studio-bottom-strip-timeline">
+          <div className="studio-bottom-strip-timeline-controls">
+            <Play className="w-5 h-5 text-[var(--rv-primary-burgundy)]" aria-hidden="true" />
+            <span className="font-label text-label-sm text-rv-deep-wine tabular-nums">00.0s / 06.0s</span>
+          </div>
+          <div className="studio-bottom-strip-timeline-track">
+            <div className="studio-bottom-strip-timeline-playhead" />
+          </div>
+          <div className="flex justify-between text-label-sm text-rv-muted-text font-label tabular-nums">
+            <span>0.0s</span><span>1.5s</span><span>3.0s</span><span>4.5s</span><span>6.0s</span>
+          </div>
+          <div className="h-4 rounded-sm bg-rv-warm-ivory border border-rv-antique-gold flex items-center px-xs">
+            <span className="font-label text-label-sm text-rv-deep-wine truncate">
+              {activeSectionMeta?.label || 'Invitation'} — Gentle Rise (0.6s)
+            </span>
+          </div>
+        </div>
+      )}
+    </footer>
+
       {/* Export & Sharing Modal */ }
   {
     showExportModal && (
       <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-        <div className="bg-white rounded-2xl border border-antique-gold-200 max-w-md w-full p-6 space-y-4">
+        <div className="bg-rv-soft-white rounded-2xl border border-antique-gold-200 max-w-md w-full p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-heading text-2xl font-semibold text-burgundy-950">Export &amp; Share</h3>
-            <button onClick={() => setShowExportModal(false)} className="p-1 rounded-lg hover:bg-champagne-100">
+            <h3 className="font-heading text-2xl font-semibold text-rv-primary-burgundy">Export &amp; Share</h3>
+            <button onClick={() => setShowExportModal(false)} className="p-1 rounded-lg hover:bg-rv-warm-ivory">
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {publishedLink && (
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-rv-warm-ivory border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
               <span>
                 Published: <code>{publishedLink}</code>
@@ -4036,27 +4084,27 @@ export function WebsiteStudioPage() {
             </div>
           )}
 
-          <p className="text-xs text-dark-brown-600">
+          <p className="text-xs text-rv-muted-text">
             Downloading exports a self-contained guest website that works offline or on Netlify Drop, Vercel, or GitHub Pages.
           </p>
 
           <div className="grid grid-cols-2 gap-3">
-            <button onClick={handleExportHtml} className="btn-primary py-2.5 text-xs">
+            <button onClick={handleExportHtml} className="rv-btn-primary py-2.5 text-xs">
               <FileCode className="w-4 h-4" />
               Download HTML
             </button>
-            <button onClick={handleExportZip} className="btn-secondary py-2.5 text-xs">
+            <button onClick={handleExportZip} className="rv-btn-secondary py-2.5 text-xs">
               <FileArchive className="w-4 h-4" />
               Download ZIP
             </button>
           </div>
 
-          <div className="pt-3 border-t border-champagne-200 space-y-2">
-            <label className="label-field text-xs">Hosted URL (once published online)</label>
+          <div className="pt-3 border-t border-rv-border space-y-2">
+            <label className="rv-label text-xs">Hosted URL (once published online)</label>
             <div className="flex gap-2">
               <input
                 type="url"
-                className="input-field py-2 text-xs"
+                className="rv-input py-2 text-xs"
                 placeholder="https://your-wedding.netlify.app"
                 value={hostedUrl}
                 onChange={(e) => setHostedUrl(e.target.value)}
@@ -4068,7 +4116,7 @@ export function WebsiteStudioPage() {
                   success('Copied', 'Hosted invitation link copied.');
                 }}
                 disabled={!hostedUrl.trim()}
-                className="btn-secondary px-3 py-2 text-xs disabled:opacity-40"
+                className="rv-btn-secondary px-3 py-2 text-xs disabled:opacity-40"
               >
                 <Copy className="w-4 h-4" />
               </button>
@@ -4076,13 +4124,13 @@ export function WebsiteStudioPage() {
             <label className="flex items-center gap-2 text-xs">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded border-champagne-300 text-burgundy-950 focus:ring-burgundy-950"
+                className="w-4 h-4 rounded border-rv-border text-rv-primary-burgundy focus:ring-burgundy-950"
                 checked={useRootUrl}
                 onChange={(e) => setUseRootUrl(e.target.checked)}
               />
-              <span className="text-dark-brown-600">Use root URL (https://your-site.com) instead of /invite/&lt;slug&gt;</span>
+              <span className="text-rv-muted-text">Use root URL (https://your-site.com) instead of /invite/&lt;slug&gt;</span>
             </label>
-            <button onClick={handleWhatsAppShare} className="btn-secondary w-full py-2 text-xs">
+            <button onClick={handleWhatsAppShare} className="rv-btn-secondary w-full py-2 text-xs">
               <Share2 className="w-4 h-4" />
               Share via WhatsApp
             </button>
@@ -4099,6 +4147,8 @@ export function WebsiteStudioPage() {
         project={project}
         theme={theme}
         content={content}
+        animFocus={animFocus}
+        replayKey={veilReplayKey}
       />
       <CinematicReelModal
         open={showReelModal}

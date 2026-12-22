@@ -14,13 +14,16 @@ import {
   Heart,
   Pencil,
   ChevronDown,
+  Download,
 } from 'lucide-react';
+import { buildGoogleCalendarUrl, downloadEventIcs, getCoupleNames } from '@/website/calendarLinks';
 
 interface LayoutProps {
   project: Project;
   theme: WebsiteThemeConfig;
   content: WebsiteContentConfig;
   isMobilePreview?: boolean;
+  isPreview?: boolean;
   selectedSection?: WebsiteSectionId | null;
   onSelectSection?: (id: WebsiteSectionId) => void;
   onNavigateSection?: (id: WebsiteSectionId) => void;
@@ -34,7 +37,7 @@ function RoyalLotusDivider({ dark = false }: { dark?: boolean }) {
   const line = dark ? '#E8C97A' : '#C8A04C';
   const dot = dark ? '#A9CBE3' : '#1D4E89';
   return (
-    <div className="flex items-center justify-center gap-3 w-full max-w-xs mx-auto my-3 pointer-events-none" aria-hidden="true">
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', margin: '16px auto 0' }} className="flex items-center justify-center gap-3 w-full max-w-xs mx-auto my-3 pointer-events-none" aria-hidden="true">
       <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${line})` }} />
       <svg viewBox="0 0 40 24" className="w-9 h-5 shrink-0">
         <path
@@ -164,7 +167,7 @@ function PalacePortraitCard({
       </div>
       <h3
         className="mt-2.5 text-2xl sm:text-3xl font-semibold italic leading-tight text-center"
-        style={{ color: '#0B2242' }}
+        style={{ color: '#163055' }}
       >
         {name}
       </h3>
@@ -192,6 +195,7 @@ export function UdaipurBlueCityLayout({
   theme,
   content,
   isMobilePreview = false,
+  isPreview = false,
   selectedSection = null,
   onSelectSection,
   onNavigateSection,
@@ -315,6 +319,10 @@ export function UdaipurBlueCityLayout({
             'linear-gradient(180deg, rgba(220,235,247,0.78) 0%, rgba(251,246,236,0.34) 44%, rgba(11,34,66,0.68) 100%)',
         }}
       />
+      {/* Preview scrim for hero text readability */}
+      {isPreview && (
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(11,34,66,0.35) 0%, rgba(11,34,66,0.15) 50%, rgba(11,34,66,0.45) 100%)' }} />
+      )}
 
       <FloatingPetals
         enabled={content.enableFloatingPetals !== false}
@@ -384,16 +392,16 @@ export function UdaipurBlueCityLayout({
         {/* Date & Venue Ribbon */}
         <div
           data-rv-drag="hero-date-ribbon"
-          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm font-medium mt-2 max-w-full"
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-sm font-medium mt-2 max-w-full text-center"
           style={{ color: '#FAF5EC' }}
         >
-          <span className="inline-flex items-center gap-1.5" style={{ color: '#FAF5EC' }}>
-            <Calendar className="w-3.5 h-3.5" style={{ color: '#E8C67A' }} />
+          <span className="inline-flex items-center gap-1.5 shrink-0" style={{ color: '#FAF5EC' }}>
+            <Calendar className="w-3.5 h-3.5 shrink-0" style={{ color: '#E8C67A' }} />
             {formattedDate}
           </span>
           {project.venue_name && (
-            <span className="inline-flex items-center gap-1.5" style={{ color: '#FAF5EC' }}>
-              <MapPin className="w-3.5 h-3.5" style={{ color: '#E8C67A' }} />
+            <span className="inline-flex items-center gap-1.5 whitespace-normal break-words" style={{ color: '#FAF5EC' }}>
+              <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: '#E8C67A' }} />
               {project.venue_name}
             </span>
           )}
@@ -511,6 +519,10 @@ export function UdaipurBlueCityLayout({
       }}
     >
       {isStudio && <StudioEditChip label="Edit Couple" />}
+      {/* Preview scrim for couple text readability */}
+      {isPreview && (
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(250,245,226,0.75) 0%, rgba(250,245,226,0.45) 50%, rgba(250,245,226,0.75) 100%)' }} />
+      )}
       <div className="max-w-5xl mx-auto">
         <p className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: primary }}>
           Royal Introduction
@@ -653,12 +665,12 @@ export function UdaipurBlueCityLayout({
               <RoyalLotusDivider />
             </div>
 
-            <div className={`grid grid-cols-1 ${isMobilePreview ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-5`}>
+            <div className="flex flex-wrap justify-center gap-5">
               {extraEvents.map((ev, idx) => (
                 <div
                   key={ev.id}
                   data-rv-drag={`event-card-${ev.id}`}
-                  className="rv-event-card relative p-5 rounded-2xl border bg-white/95 shadow-sm text-left flex flex-col justify-between transition-transform hover:-translate-y-0.5"
+                  className={`rv-event-card relative p-5 rounded-2xl border bg-white/95 shadow-sm text-left flex flex-col justify-between transition-transform hover:-translate-y-0.5 w-full ${isMobilePreview ? '' : 'sm:w-[calc(50%-0.625rem)] max-w-[340px]'}`}
                   style={{ borderColor: `${gold}88` }}
                 >
                   <div>
@@ -689,6 +701,37 @@ export function UdaipurBlueCityLayout({
                       {ev.description}
                     </p>
                   )}
+                  <div className="mt-4 pt-3 border-t flex flex-wrap items-center gap-2" style={{ borderColor: `${gold}44` }}>
+                    <a
+                      href={buildGoogleCalendarUrl(ev, getCoupleNames(project.groom_name, project.bride_name))}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors"
+                      style={{
+                        backgroundColor: '#1D4E89',
+                        color: '#FAF5EC',
+                        border: '1px solid #C8A04C',
+                      }}
+                      aria-label={`Add "${ev.name}" to Google Calendar`}
+                    >
+                      <Calendar className="w-3.5 h-3.5" />
+                      Google Calendar
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => downloadEventIcs(ev, getCoupleNames(project.groom_name, project.bride_name))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors"
+                      style={{
+                        backgroundColor: '#C8A04C',
+                        color: '#0B2242',
+                        border: '1px solid #C8A04C',
+                      }}
+                      aria-label={`Download "${ev.name}" as .ics file`}
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Add .ics
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -713,12 +756,14 @@ export function UdaipurBlueCityLayout({
     >
       {isStudio && <StudioEditChip label="Edit Moments" />}
       <div className="max-w-5xl mx-auto">
-        <p data-rv-drag="moments-subtitle" className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-1" style={{ color: '#E8C97A' }}>
-          {content.momentsSubtitle || 'Captured Forever'}
-        </p>
-        <h2 data-rv-drag="moments-title" className="text-3xl sm:text-4xl font-semibold italic mb-3" style={{ ...headingFont, color: ivory }}>
-          {content.momentsTitle || 'Our Moments'}
-        </h2>
+        <div className="inline-block bg-[#FAF5EC]/92 backdrop-blur-sm px-6 py-2.5 rounded-full shadow-sm mb-3 relative z-10 border border-[#C8A45D]/40">
+          <p data-rv-drag="moments-subtitle" className="text-[11px] uppercase tracking-[0.28em] font-semibold mb-0.5" style={{ color: '#1B3B66' }}>
+            {content.momentsSubtitle || 'Captured Forever'}
+          </p>
+          <h2 data-rv-drag="moments-title" className="text-3xl sm:text-4xl font-semibold italic leading-tight" style={{ ...headingFont, color: '#1B3B66' }}>
+            {content.momentsTitle || 'Our Moments'}
+          </h2>
+        </div>
         <RoyalLotusDivider dark />
 
         {/* View Toggle (Carousel vs Grid) */}
@@ -784,7 +829,7 @@ export function UdaipurBlueCityLayout({
                 <div className="w-full aspect-[4/4.2] overflow-hidden bg-[#DCEBF7]">
                   <img src={moments[activeSlide].imageUrl} alt={moments[activeSlide].caption} className="w-full h-full object-cover" />
                 </div>
-                <p className="mt-4 text-2xl sm:text-3xl leading-none" style={{ ...scriptFont, color: '#1B3B66' }}>
+                <p className="mt-4 text-2xl sm:text-3xl leading-none whitespace-normal break-words" style={{ ...scriptFont, color: '#1B3B66' }}>
                   {moments[activeSlide].caption}
                 </p>
               </div>
@@ -855,7 +900,7 @@ export function UdaipurBlueCityLayout({
                 <div className="aspect-square overflow-hidden bg-[#DCEBF7]">
                   <img src={m.imageUrl} alt={m.caption} className="w-full h-full object-cover" />
                 </div>
-                <p className="mt-2.5 text-lg leading-none truncate" style={{ ...scriptFont, color: '#1B3B66' }}>
+                <p className="mt-2.5 text-lg leading-none whitespace-normal break-words" style={{ ...scriptFont, color: '#1B3B66' }}>
                   {m.caption}
                 </p>
               </div>
@@ -891,31 +936,43 @@ export function UdaipurBlueCityLayout({
         <h2 data-rv-drag="venue-title" className="text-3xl sm:text-4xl font-semibold italic mb-2" style={{ ...headingFont, color: indigo }}>
           {project.venue_name || 'Taj Lake Palace, Udaipur'}
         </h2>
-        <p data-rv-drag="venue-address" className="text-xs sm:text-sm text-[#102A4E]/75 mb-5">
+        <p data-rv-drag="venue-address" className="text-xs sm:text-sm text-[#102A4E] mb-5 inline-block" style={{ background: 'rgba(250, 245, 236, 0.78)', backdropFilter: 'blur(4px)', padding: '4px 14px', borderRadius: '999px' }}>
           {project.venue_address || 'Lake Pichola, Udaipur, Rajasthan'}
         </p>
 
         <RoyalLotusDivider />
 
-        <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto mb-6">
-          {[
-            { v: timeLeft.days, l: 'Days' },
-            { v: timeLeft.hours, l: 'Hours' },
-            { v: timeLeft.mins, l: 'Mins' },
-            { v: timeLeft.secs, l: 'Secs' },
-          ].map((item) => (
-            <div
-              key={item.l}
-              className="py-3 sm:py-4 rounded-xl border shadow-sm"
-              style={{ backgroundColor: ivory, borderColor: `${gold}99` }}
-            >
-              <span key={item.v} className="rv-cd-flip block text-2xl sm:text-3xl font-semibold italic" style={{ ...headingFont, color: primary }}>
-                {item.v}
-              </span>
-              <span className="text-[9px] sm:text-[10px] uppercase tracking-widest text-[#102A4E]/65">{item.l}</span>
-            </div>
-          ))}
-        </div>
+        {(() => {
+            const venueSection = content.sections.find((s) => s.id === 'venue');
+            const numberFont = venueSection?.countdownNumberFont || 'Cormorant Garamond';
+            const numberSize = venueSection?.countdownNumberSize || '32px';
+            const numberColor = venueSection?.countdownNumberColor || primary;
+            const labelFont = venueSection?.countdownLabelFont || 'DM Sans';
+            const labelSize = venueSection?.countdownLabelSize || '10px';
+            const labelColor = venueSection?.countdownLabelColor || '#102A4E';
+            const layout = venueSection?.countdownLayout || 'stacked';
+            const numberStyle = { fontFamily: `'${numberFont}', Georgia, serif`, fontSize: numberSize, color: numberColor, fontVariantNumeric: 'tabular-nums' as const, fontWeight: 600 as const, fontStyle: 'italic' as const };
+            const labelStyle = { fontFamily: `'${labelFont}', system-ui, sans-serif`, fontSize: labelSize, color: labelColor, textTransform: 'uppercase' as const, letterSpacing: '0.14em', fontWeight: 500 as const };
+            const tileStyle = { backgroundColor: ivory, borderColor: `${gold}99` };
+            const tiles = [
+              { v: timeLeft.days, l: 'Days' },
+              { v: timeLeft.hours, l: 'Hours' },
+              { v: timeLeft.mins, l: 'Mins' },
+              { v: timeLeft.secs, l: 'Secs' },
+            ];
+            return (
+              <div className={layout === 'inline' ? 'flex flex-wrap justify-center gap-2 sm:gap-3 max-w-md mx-auto mb-6' : 'grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto mb-6'}>
+                {tiles.map((item) => (
+                  <div key={item.l} className="py-3 sm:py-4 rounded-xl border shadow-sm" style={tileStyle}>
+                    <span key={item.v} className="rv-cd-flip block" style={numberStyle}>
+                      {item.v}
+                    </span>
+                    <span style={labelStyle}>{item.l}</span>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
         {content.mapUrl && (
           <a
@@ -969,7 +1026,7 @@ export function UdaipurBlueCityLayout({
       id="udaipur-closing"
       data-rv-section="footer"
       {...sectionClick('footer')}
-      className={`px-6 pt-16 pb-[calc(92px+env(safe-area-inset-bottom))] text-center rv-reveal ${sectionClick('footer').className}`}
+      className={`px-6 pt-16 pb-8 text-center rv-reveal ${sectionClick('footer').className}`}
       style={{ backgroundColor: indigo, color: ivory }}
     >
       {isStudio && <StudioEditChip label="Edit Closing" />}

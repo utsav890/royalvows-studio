@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Play, Pause, Download, Loader2, AlertCircle, RotateCcw, Film, CheckCircle, XCircle } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { api } from '@/services/api';
@@ -9,9 +9,11 @@ import type { Project, RenderJob } from '@/types';
 
 export function RenderPage() {
   const { id: paramId } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const { data: projectsData } = useProjects(1, 50);
   const id = paramId || projectsData?.items?.[0]?.id || '';
   const { data: project, isLoading, error } = useProject(id);
+  const reelDurationFromUrl = searchParams.get('reelDuration');
   const [renderJob, setRenderJob] = useState<RenderJob | null>(null);
   const [renderHistory, setRenderHistory] = useState<RenderJob[]>([]);
   const [isRendering, setIsRendering] = useState(false);
@@ -148,7 +150,7 @@ export function RenderPage() {
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Preview Panel */}
         <div className="card-premium overflow-hidden">
-          <div className="relative aspect-[9/16] bg-burgundy-50">
+          <div className="rv-render-preview relative bg-burgundy-50">
             {project.template_id === 'royal-burgundy' && (
               <RoyalBurgundyPreview 
                 project={project} 
@@ -204,7 +206,9 @@ export function RenderPage() {
             </div>
             <div className="flex justify-between">
               <span className="text-champagne-600">Duration</span>
-              <span className="font-medium text-dark-brown-900">~55 seconds</span>
+              <span className="font-medium text-dark-brown-900">
+                {reelDurationFromUrl ? `~${reelDurationFromUrl} seconds` : '~55 seconds'}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-champagne-600">Format</span>
@@ -369,22 +373,50 @@ function RenderHistoryItem({ job, onDownload }: { job: RenderJob; onDownload: ()
   );
 }
 
-// Simple preview component - in production this would use Remotion Player
+// Preview component with animated playback timer and visual motion
 function RoyalBurgundyPreview({ project, playing }: { project: Project; playing: boolean }) {
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!playing) {
+      setElapsed(0);
+      return;
+    }
+    const start = Date.now();
+    const id = setInterval(() => {
+      const now = Math.floor((Date.now() - start) / 1000);
+      if (now >= 55) {
+        setElapsed(55);
+        clearInterval(id);
+      } else {
+        setElapsed(now);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [playing]);
+
+  const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
+  const minutes = pad(elapsed / 60);
+  const seconds = pad(elapsed % 60);
+
   return (
     <div className="relative w-full h-full flex items-center justify-center">
-      <div className="text-center p-8">
-        <div className="w-20 h-20 mx-auto mb-4 bg-burgundy-950 rounded-full flex items-center justify-center">
-          <span className="text-3xl text-antique-gold-950">👑</span>
+      <div className={`text-center p-8 ${playing ? 'animate-pulse' : ''}`}>
+        <div className={`w-20 h-20 mx-auto mb-4 bg-burgundy-950 rounded-full flex items-center justify-center transition-all duration-300 ${playing ? 'scale-110 rotate-12' : ''}`}>
+          <span className={`text-3xl text-antique-gold-950 ${playing ? 'animate-spin' : ''}`}>👑</span>
         </div>
         <h3 className="font-heading text-2xl font-semibold text-burgundy-950 mb-2">
           {project.bride_name} & {project.groom_name}
         </h3>
         <p className="text-champagne-600">{formatDate(project.wedding_date)}</p>
         <p className="text-champagne-600">{project.venue_name}</p>
-        <p className="text-sm text-champagne-500 mt-4">
+        <p className={`text-sm text-champagne-500 mt-4 ${playing ? 'animate-bounce' : ''}`}>
           {playing ? '▶ Playing preview...' : '▶ Click to preview'}
         </p>
+        <div className="mt-6 flex items-center gap-2 text-xs font-mono text-burgundy-700">
+          <span>{minutes}:{seconds}</span>
+          <span>/ 0:55</span>
+        </div>
       </div>
     </div>
   );

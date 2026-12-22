@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { Project, WebsiteThemeConfig, WebsiteContentConfig, WebsiteSectionId } from '@/types';
-import { MapPin, Calendar, ArrowDown } from 'lucide-react';
+import { MapPin, Calendar, ArrowDown, Download } from 'lucide-react';
 import { EventIllustration, getEventStyle } from '@/website/EventIllustration';
 import { SaveTheDateCalendarCard, FloatingPetals, CustomThemeSection } from '@/website/CinematicElements';
+import { buildGoogleCalendarUrl, downloadEventIcs, getCoupleNames } from '@/website/calendarLinks';
 
 interface LayoutProps {
   project: Project;
   theme: WebsiteThemeConfig;
   content: WebsiteContentConfig;
   isMobilePreview?: boolean;
+  isPreview?: boolean;
   selectedSection?: WebsiteSectionId | null;
   onSelectSection?: (id: WebsiteSectionId) => void;
 }
@@ -49,6 +51,7 @@ export function ModernMinimalLayout({
   theme,
   content,
   isMobilePreview = false,
+  isPreview = false,
   selectedSection = null,
   onSelectSection,
 }: LayoutProps) {
@@ -66,6 +69,10 @@ export function ModernMinimalLayout({
         const heroBg = customBg || theme.backgroundColor;
         return (
           <section key="hero" data-rv-section="hero" {...clickProps} className={`relative min-h-[480px] flex flex-col items-center justify-center px-6 py-16 text-center overflow-hidden ${clickProps.className || ''}`} style={{ background: heroBg, color: theme.primaryColor }}>
+            {/* Preview scrim for hero text readability */}
+            {isPreview && (
+              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(22,40,68,0.35) 0%, rgba(22,40,68,0.15) 50%, rgba(22,40,68,0.45) 100%)' }} />
+            )}
             <div className="max-w-4xl w-full px-4">
               <p className="text-xs uppercase tracking-[0.3em] mb-3 opacity-60">{content.announcement}</p>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light leading-tight mb-2" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>
@@ -99,6 +106,10 @@ export function ModernMinimalLayout({
       case 'couple':
         return (
           <section key="couple" data-rv-section="couple" {...clickProps} className={`${padClass} px-6 text-center`} style={wrapStyle}>
+            {/* Preview scrim for couple text readability */}
+            {isPreview && (
+              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(250,245,226,0.75) 0%, rgba(250,245,226,0.45) 50%, rgba(250,245,226,0.75) 100%)' }} />
+            )}
             <div className="max-w-4xl mx-auto">
               <p className="text-xs uppercase tracking-[0.3em] font-light mb-1" style={{ color: theme.primaryColor }}>The Couple</p>
               <h2 className="text-2xl font-light mb-8" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>{bride(project)} &amp; {groom(project)}</h2>
@@ -130,7 +141,7 @@ export function ModernMinimalLayout({
               <p className="text-xs uppercase tracking-[0.3em] font-light mb-1" style={{ color: theme.primaryColor }}>Wedding Festivities</p>
               <h2 className="text-2xl font-light mb-2" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>Celebration Schedule</h2>
               {renderDivider(theme)}
-              <div className={`grid gap-4 mt-8 ${isMobilePreview ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+              <div className={`grid gap-4 mt-8 ${isMobilePreview ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}`}>
                 {content.events.map((ev, idx) => {
                   const evStyle = getEventStyle(ev.name);
                   return (
@@ -162,6 +173,29 @@ export function ModernMinimalLayout({
                         <span className="flex items-center gap-1"><MapPin className="w-4 h-4" />{ev.venue}</span>
                       </div>
                       {ev.description && <p className="text-xs italic mt-2 max-w-xs leading-relaxed" style={{ color: theme.textColor }}>{ev.description}</p>}
+                      <div className="mt-4 pt-3 border-t flex flex-wrap items-center gap-2 justify-center" style={{ borderColor: `${theme.secondaryColor}66` }}>
+                        <a
+                          href={buildGoogleCalendarUrl(ev, getCoupleNames(groom(project), bride(project)))}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors"
+                          style={{ backgroundColor: theme.primaryColor, color: theme.accentColor, border: `1px solid ${theme.secondaryColor}` }}
+                          aria-label={`Add "${ev.name}" to Google Calendar`}
+                        >
+                          <Calendar className="w-3.5 h-3.5" />
+                          Google Calendar
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => downloadEventIcs(ev, getCoupleNames(groom(project), bride(project)))}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors"
+                          style={{ backgroundColor: theme.secondaryColor, color: theme.primaryColor, border: `1px solid ${theme.secondaryColor}` }}
+                          aria-label={`Download "${ev.name}" as .ics file`}
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          Add .ics
+                        </button>
+                      </div>
                     </article>
                   );
                 })}
@@ -189,7 +223,7 @@ export function ModernMinimalLayout({
             <div className="max-w-lg mx-auto">
               <p className="text-xs uppercase tracking-[0.3em] font-light mb-1" style={{ color: theme.primaryColor }}>Counting Down</p>
               <h2 className="text-2xl font-light mb-6" style={{ ...headingStyle, color: theme.primaryColor, fontWeight: 300 }}>Until We Say I Do</h2>
-              <CountdownBars theme={theme} headingStyle={headingStyle} />
+              <CountdownBars theme={theme} headingStyle={headingStyle} content={content} />
               <SaveTheDateCalendarCard project={project} theme={theme} />
             </div>
           </section>
@@ -243,22 +277,43 @@ export function ModernMinimalLayout({
   );
 }
 
-function CountdownBars({ theme, headingStyle }: { theme: WebsiteThemeConfig; headingStyle: React.CSSProperties }) {
+function CountdownBars({ theme, headingStyle: _headingStyle, content }: { theme: WebsiteThemeConfig; headingStyle: React.CSSProperties; content: WebsiteContentConfig }) {
   const [countdown, setCountdown] = useState({ d: '00', h: '00', m: '00', s: '00' });
   useEffect(() => {
-    const targetMs = new Date('2027-02-14T18:30:00').getTime();
+    const targetMs = (() => {
+      const raw = content.events?.[0]?.date || '2027-02-14';
+      const time = content.events?.[0]?.time || '18:30';
+      const d = new Date(`${raw}T${time}:00`);
+      return isNaN(d.getTime()) ? new Date('2027-02-14T18:30:00').getTime() : d.getTime();
+    })();
     const pad = (n: number) => String(Math.max(0, n)).padStart(2, '0');
     const tick = () => { const diff = Math.max(0, targetMs - Date.now()); setCountdown({ d: pad(Math.floor(diff / 86400000)), h: pad(Math.floor((diff / 3600000) % 24)), m: pad(Math.floor((diff / 60000) % 60)), s: pad(Math.floor((diff / 1000) % 60)) }); };
     tick(); const id = setInterval(tick, 1000); return () => clearInterval(id);
-  }, []);
+  }, [content.events?.[0]?.date, content.events?.[0]?.time]);
+  const countdownSection = content.sections.find((s) => s.id === 'countdown');
+  const numberFont = countdownSection?.countdownNumberFont || 'Cormorant Garamond';
+  const numberSize = countdownSection?.countdownNumberSize || '32px';
+  const numberColor = countdownSection?.countdownNumberColor || theme.accentColor;
+  const labelFont = countdownSection?.countdownLabelFont || 'DM Sans';
+  const labelSize = countdownSection?.countdownLabelSize || '10px';
+  const labelColor = countdownSection?.countdownLabelColor || theme.secondaryColor;
+  const layout = countdownSection?.countdownLayout || 'stacked';
+  const numberStyle = { fontFamily: `'${numberFont}', Georgia, serif`, fontSize: numberSize, color: numberColor, fontVariantNumeric: 'tabular-nums' as const, fontWeight: 700 as const };
+  const labelStyle = { fontFamily: `'${labelFont}', system-ui, sans-serif`, fontSize: labelSize, color: labelColor, textTransform: 'uppercase' as const, letterSpacing: '0.14em', fontWeight: 500 as const };
+  const tiles = [
+    { v: countdown.d, l: 'Days' },
+    { v: countdown.h, l: 'Hours' },
+    { v: countdown.m, l: 'Minutes' },
+    { v: countdown.s, l: 'Seconds' },
+  ];
   return (
-    <div className="flex justify-center gap-3 flex-wrap">
-      {[{ label: 'Days', val: countdown.d }, { label: 'Hours', val: countdown.h }, { label: 'Minutes', val: countdown.m }, { label: 'Seconds', val: countdown.s }].map((box) => (
-        <div key={box.label} className="flex flex-col items-center min-w-[70px]">
+    <div className={layout === 'inline' ? 'flex flex-wrap justify-center gap-3' : 'flex flex-col items-center gap-3'}>
+      {tiles.map((box) => (
+        <div key={box.l} className="flex flex-col items-center min-w-[70px]">
           <div className="w-full h-16 flex items-center justify-center rounded-lg" style={{ backgroundColor: theme.primaryColor }}>
-            <span key={box.val} className="rv-cd-flip text-xl font-bold" style={{ ...headingStyle, color: theme.accentColor }}>{box.val}</span>
+            <span key={box.v} className="rv-cd-flip" style={numberStyle}>{box.v}</span>
           </div>
-          <span className="block text-[10px] uppercase tracking-widest mt-2" style={{ color: theme.secondaryColor }}>{box.label}</span>
+          <span style={labelStyle}>{box.l}</span>
         </div>
       ))}
     </div>

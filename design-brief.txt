@@ -1,0 +1,8 @@
+Purpose:    RoyalVows Studio — professional wedding invitation editor for Indian & destination weddings
+Audience:   Wedding planners, couples, designers on desktop (1440px+), editing invitations & building wedding websites
+Tone:       Luxury editorial — premium creative software, restrained dark/light contrast, gold accents
+Reference:  Canva (layout) + Figma (component structure) + Adobe (creative tool density) — all with editorial restraint
+Palette:    Burgundy #641C2D primary, Warm Ivory #F8F0E3 surface, Antique Gold #C6A15B accent, Canvas Grey #EAE8E5
+Type:       Cormorant Garamond (display/editorial) + Inter/DM Sans (body/interface) — editorial headings, clean UI text
+Memorable:  Gold accents used sparingly (~10% of surface), cream/ivory backgrounds instead of stark white, serif headings for editorial feel
+Restraint:  No glassmorphism, no oversized rounded cards, no excessive shadows, no generic purple AI styling, no dashboard metrics

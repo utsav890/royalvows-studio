@@ -1,0 +1,97 @@
+<h2>Website Studio Layout Fixes</h2>
+<p class="subtitle">Minimal Vanilla CSS changes in the Studio JSX and shared theme stylesheet</p>
+
+<div class="section">
+  <h3>Recommended approach: surgical CSS classes</h3>
+  <p>Keep the existing React state, drag/resize handlers, undo/redo, and data sync. Replace only the affected utility-class styling with named CSS classes backed by existing <code>--rv-*</code> tokens.</p>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-image" style="padding:16px;background:#eae8e5;min-height:160px;display:flex;align-items:flex-end;justify-content:center">
+      <div style="position:relative;width:180px;height:110px;background:#f8f0e3;border:1px solid #e8e1d9">
+        <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:8px 12px;background:#fff;border:1px solid #e8e1d9;border-radius:999px;white-space:nowrap;font-size:12px">Snap · 100% · Fit</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>1. Zoom bar</h3>
+      <p>Bottom-center of the canvas, never over the artwork.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-image" style="padding:22px;background:#f8f0e3;min-height:160px;display:flex;align-items:center;justify-content:center">
+      <div style="position:relative;border:2px solid #641c2d;padding:10px 18px">
+        <span style="position:absolute;inset:-6px;border:1px solid #c6a15b"></span>
+        <strong>Aarav &amp; Ananya</strong>
+        <span style="position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #c6a15b"></span>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>2. Selection handles</h3>
+      <p>6px padded selection box; rotation control below the heading.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-image" style="padding:16px;background:#fffefc;min-height:160px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <label style="font-size:11px">WEDDING DATE<input style="width:100%;padding:8px" value="14-02-2027"></label>
+        <label style="font-size:11px">TIME<input style="width:100%;padding:8px" value="06:30 PM"></label>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <input style="flex:1;padding:8px" value="Search assets">
+        <button style="padding:8px">&lt;</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>3. Sidebar fields</h3>
+      <p>Stack date/time at narrow widths and separate search from collapse.</p>
+    </div>
+  </div>
+</div>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">Properties alignment</div>
+    <div class="mockup-body">
+      <label style="display:block;font-size:12px;margin-bottom:6px">Announcement</label>
+      <textarea rows="2" style="width:100%;padding:8px">Together with their families, joyfully invite...</textarea>
+      <div style="display:flex;gap:8px;white-space:nowrap;margin-top:12px">
+        <button>Add Page Below</button>
+        <button>Remove Page</button>
+      </div>
+      <p style="margin-top:12px">Hero card: <strong>Aarav &amp; Ananya</strong></p>
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">Bottom page selector</div>
+    <div class="mockup-body">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #e8e1d9">
+        <span>▦ Pages (9)</span>
+        <span>▶ Animation Timeline</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Trade-offs</h3>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>Recommended: named CSS classes</h4>
+      <ul>
+        <li>Minimal JSX changes</li>
+        <li>Existing handlers remain untouched</li>
+        <li>Reusable theme-token CSS</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Not chosen: Tailwind-only tweaks</h4>
+      <ul>
+        <li>Does not meet the Vanilla CSS requirement</li>
+        <li>More difficult to maintain exact offsets</li>
+      </ul>
+    </div>
+  </div>
+</div>

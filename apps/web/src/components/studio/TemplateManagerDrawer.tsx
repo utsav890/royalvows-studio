@@ -25,7 +25,9 @@ import {
   type TemplateDefinition,
 } from '@/website/templates/registry';
 import { THEME_PRESETS } from '@/website/defaults';
+import { getReadableTextColor } from '@/lib/utils';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
+import { buildInitialWebsiteState } from '@/website/defaults';
 import type { Project, WebsiteContentConfig, WebsiteThemeConfig } from '@/types';
 
 interface CustomSavedTemplate {
@@ -69,6 +71,27 @@ const COLLECTIONS = [
   'Modern Indian Collection',
 ] as const;
 
+// Human-readable names for the template palette colors (falls back to the hex code).
+const HEX_COLOR_LABELS: Record<string, string> = {
+  '#173f73': 'Royal Blue',
+  '#1b365d': 'Palace Navy',
+  '#291711': 'Espresso Brown',
+  '#2d4f3e': 'Forest Green',
+  '#520d20': 'Royal Burgundy',
+  '#5a0f1e': 'Maharaja Wine',
+  '#641c2d': 'Rajasthani Rose',
+  '#7e3b4e': 'Pastel Mauve',
+  '#8a1c1c': 'Sindoor Red',
+  '#8b1a1a': 'Traditional Red',
+  '#b84a39': 'Terracotta',
+  '#a68a56': 'Antique Bronze',
+  '#c6a15b': 'Soft Gold',
+  '#c8a45d': 'Antique Gold',
+  '#c99b52': 'Warm Gold',
+  '#d4af37': 'Royal Gold',
+  '#d99b26': 'Marigold Gold',
+};
+
 function readStorageArray<T>(key: string, fallback: T[]): T[] {
   try {
     const raw = localStorage.getItem(key);
@@ -91,8 +114,9 @@ export function TemplateManagerDrawer({
   const [collection, setCollection] = useState<string>('All Collections');
   const [layoutFilter, setLayoutFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'featured' | 'recent' | 'alpha'>('featured');
-  const [favorites, setFavorites] = useState<string[]>(() => readStorageArray('rv_fav_templates', []));
-  const [recentIds, setRecentIds] = useState<string[]>(() => readStorageArray('rv_recent_templates', []));
+  const [colorFilter, setColorFilter] = useState<string>('');
+  const [favorites, setFavorites] = useState<string[]>(() => readStorageArray('rv_fav_templates_gallery', []));
+  const [recentIds, setRecentIds] = useState<string[]>(() => readStorageArray('rv_recent_templates_gallery', []));
   const [customTemplates, setCustomTemplates] = useState<CustomSavedTemplate[]>(() =>
     readStorageArray('rv_custom_templates', [])
   );
@@ -102,6 +126,40 @@ export function TemplateManagerDrawer({
   const [jsonError, setJsonError] = useState<string | null>(null);
 
   const allTemplates = useMemo(() => Object.values(TEMPLATE_REGISTRY), []);
+
+  // Sample project for template previews
+  const sampleProject: Project = {
+    id: 'template-preview',
+    title: 'Ananya & Aarav Wedding',
+    template_id: 'royal-burgundy',
+    language: 'bilingual',
+    bride_name: 'Ananya',
+    groom_name: 'Aarav',
+    wedding_date: '2027-02-14',
+    wedding_time: '18:30',
+    venue_name: 'Taj Lake Palace, Udaipur',
+    venue_address: 'Lake Pichola, Udaipur, Rajasthan 313001',
+    invitation_message: 'Together with our families, we joyfully invite you to bless our union.',
+    project_type: 'website',
+    status: 'ready',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  // Preview state for each template (using template's default content)
+  const previewStates = useMemo(() => {
+    const states: Record<string, { project: Project; theme: WebsiteThemeConfig; content: WebsiteContentConfig }> = {};
+    allTemplates.forEach((tpl) => {
+      const preset = THEME_PRESETS[tpl.id] || tpl.theme;
+      const initial = buildInitialWebsiteState({ ...sampleProject, template_id: tpl.id }, []);
+      states[tpl.id] = {
+        project: { ...sampleProject, template_id: tpl.id },
+        theme: preset,
+        content: initial.content,
+      };
+    });
+    return states;
+  }, [allTemplates]);
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => {
@@ -158,7 +216,8 @@ export function TemplateManagerDrawer({
         tags.includes(category);
       const matchCol = collection === 'All Collections' || cols.includes(collection);
       const matchLayout = layoutFilter === 'all' || t.layoutVariant === layoutFilter;
-      return matchSearch && matchCat && matchCol && matchLayout;
+      const matchColor = !colorFilter || t.theme.primaryColor === colorFilter || t.theme.secondaryColor === colorFilter;
+      return matchSearch && matchCat && matchCol && matchLayout && matchColor;
     });
 
     if (sortBy === 'alpha') {
@@ -172,7 +231,19 @@ export function TemplateManagerDrawer({
       });
     }
     return [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
-  }, [allTemplates, search, category, collection, layoutFilter, sortBy, favorites, recentIds]);
+  }, [allTemplates, search, category, collection, layoutFilter, sortBy, colorFilter, favorites, recentIds]);
+
+  const uniqueColors = useMemo(() => {
+    const byHex = new Map<string, string>();
+    allTemplates.forEach((t) => {
+      [t.theme.primaryColor, t.theme.secondaryColor].forEach((hex) => {
+        if (hex && !byHex.has(hex)) {
+          byHex.set(hex, HEX_COLOR_LABELS[hex.toLowerCase()] || hex);
+        }
+      });
+    });
+    return Array.from(byHex.entries()).map(([hex, label]) => ({ hex, label }));
+  }, [allTemplates]);
 
   const saveCustomTemplates = (next: CustomSavedTemplate[]) => {
     setCustomTemplates(next);
@@ -222,19 +293,38 @@ export function TemplateManagerDrawer({
         </select>
       </div>
 
-      <select
-        className="input-field py-1.5 text-[11px]"
-        value={layoutFilter}
-        onChange={(e) => setLayoutFilter(e.target.value)}
-        aria-label="Filter by layout"
-      >
-        <option value="all">All Layouts</option>
-        <option value="udaipur-blue-city">Udaipur Blue City</option>
-        <option value="classic-arch">Classic Arch</option>
-        <option value="royal-framed">Royal Framed</option>
-        <option value="editorial-split">Editorial Split</option>
-        <option value="modern-minimal">Modern Minimal</option>
-      </select>
+      <div className="grid grid-cols-2 gap-1.5">
+        <select
+          className="input-field py-1.5 text-[11px]"
+          value={layoutFilter}
+          onChange={(e) => setLayoutFilter(e.target.value)}
+          aria-label="Filter by layout"
+        >
+          <option value="all">All Layouts</option>
+          <option value="udaipur-blue-city">Udaipur Blue City</option>
+          <option value="classic-arch">Classic Arch</option>
+          <option value="royal-framed">Royal Framed</option>
+          <option value="editorial-split">Editorial Split</option>
+          <option value="modern-minimal">Modern Minimal</option>
+        </select>
+        <select
+          className="input-field py-1.5 text-[11px]"
+          value={colorFilter}
+          onChange={(e) => setColorFilter(e.target.value)}
+          aria-label="Filter by primary color"
+        >
+          <option value="">Any Color</option>
+          {uniqueColors.map((c) => (
+            <option
+              key={c.hex}
+              value={c.hex}
+              style={{ backgroundColor: c.hex, color: getReadableTextColor(c.hex) }}
+            >
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {/* Category Pills */}
       <div className="flex flex-wrap gap-1">
@@ -599,16 +689,16 @@ export function TemplateManagerDrawer({
 
             <div className="flex-1 overflow-y-auto overflow-x-hidden bg-champagne-100/70 p-4 flex justify-center">
               <div
-                className={
+                className={`shrink-0 transition-all duration-300 mx-auto min-w-0 overflow-hidden relative ${
                   previewDevice === 'mobile'
-                    ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white h-fit'
-                    : 'w-full max-w-4xl min-w-0'
-                }
+                    ? 'w-[390px] max-w-full rounded-[2rem] border-4 border-dark-brown-900 shadow-2xl overflow-hidden bg-white'
+                    : 'w-full max-w-4xl'
+                }`}
               >
                 <RoyalBurgundyWebsite
-                  project={project}
+                  project={previewStates[previewTpl.id]?.project || project}
                   theme={previewTpl.theme}
-                  content={content}
+                  content={previewStates[previewTpl.id]?.content || content}
                   isMobilePreview={previewDevice === 'mobile'}
                   isPreview={true}
                 />

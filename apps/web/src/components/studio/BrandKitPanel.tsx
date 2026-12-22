@@ -24,6 +24,7 @@ import type {
   MonogramDesign,
 } from '@/types';
 import { DEFAULT_BRAND_DECORATIONS, createDefaultBrandKit, DEFAULT_COLOR_ROLES } from '@/website/defaults';
+import { getReadableTextColor } from '@/lib/utils';
 
 interface BrandKitPanelProps {
   brandKit: BrandKitConfig | undefined;
@@ -229,7 +230,7 @@ export function BrandKitPanel({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="rv-palette-grid">
               {kit.colorPalettes.map((palette: ColorPalette) => (
                 <div
                   key={palette.id}
@@ -296,7 +297,7 @@ export function BrandKitPanel({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-1.5 mb-3">
+                  <div className="rv-palette-swatches mb-3">
                     {palette.colors.map((color: ColorRole) => (
                       <div key={color.usage} className="space-y-1">
                         <div className="relative">
@@ -307,11 +308,9 @@ export function BrandKitPanel({
                             className="w-full h-10 rounded-lg border border-champagne-200 cursor-pointer appearance-none"
                           />
                           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                            {color.hex === '#000000' || color.hex === '#ffffff' ? (
-                              <span className="text-[10px] font-bold text-white/80 mix-blend-difference">#{color.usage.slice(0,3)}</span>
-                            ) : (
-                              <span className="text-[10px] font-bold text-white/90 drop-shadow">{color.usage.slice(0,3)}</span>
-                            )}
+                            <span className="rv-swatch-usage" style={{ color: getReadableTextColor(color.hex) }}>
+                              {color.usage.slice(0, 3)}
+                            </span>
                           </div>
                         </div>
                         <span className="text-[10px] text-champagne-600 truncate block">{CATEGORY_LABELS[color.usage]}</span>
@@ -319,7 +318,7 @@ export function BrandKitPanel({
                           type="text"
                           value={color.hex}
                           onChange={(e) => handleColorChange(palette.id, color.usage, e.target.value)}
-                          className="text-[10px] font-mono text-center bg-champagne-50 border border-champagne-200 rounded px-1 py-0.5"
+                          className="rv-hex-input text-[10px] font-mono text-center bg-champagne-50 border border-champagne-200 rounded px-1 py-0.5"
                         />
                       </div>
                     ))}

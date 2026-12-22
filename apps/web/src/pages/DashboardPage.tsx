@@ -475,7 +475,7 @@ function ProjectCard({
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-1 pt-1">
+        <div className="rv-card-actions">
           <button
             onClick={onEdit}
             className="btn-ghost text-xs py-1.5 px-2"

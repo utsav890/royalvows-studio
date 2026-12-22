@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Sparkles,
   Wand2,
@@ -38,6 +38,7 @@ import {
 import { createAnimationEngine } from '@/website/animationEngine';
 import { AnimationTimelinePanel } from './AnimationTimelinePanel';
 import { RoyalBurgundyWebsite } from '@/website/RoyalBurgundyWebsite';
+import { VeilIntroOverlay } from '@/website/CinematicElements';
 import { buildTimelineForPreset } from '@/animation/AnimationPresets';
 import type { AnimationTimelineDocument } from '@/animation/AnimationTypes';
 import { DEFAULT_ANIMATION_STUDIO_CONFIG } from '@/website/defaults';
@@ -87,7 +88,7 @@ export function AnimationStudioModal({
   selectedSection,
   onApplyAnimations,
   onPreviewAnimation,
-  onReplayAnimation: _onReplayAnimation,
+  onReplayAnimation,
   onResetAnimations,
   previewRootRef: _previewRootRef,
 }: AnimationStudioModalProps) {
@@ -99,7 +100,9 @@ export function AnimationStudioModal({
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('mobile');
   const [showGatePreview, setShowGatePreview] = useState(false);
   const [gateReplayKey, setGateReplayKey] = useState(0);
+  const [gateLifted, setGateLifted] = useState(false);
   const modalPreviewRef = useRef<HTMLDivElement>(null);
+  const animScrollRef = useRef<HTMLDivElement>(null);
   const [timelineDoc, setTimelineDoc] = useState<AnimationTimelineDocument>(() =>
     content.animationTimeline && content.animationTimeline.tracks?.length
       ? content.animationTimeline
@@ -249,6 +252,52 @@ export function AnimationStudioModal({
     }
   }, [content.musicUrl]);
 
+  // Keep the latest onClose without re-running the listener effect: the studio
+  // page passes a new inline closure on every render, and a parent re-render
+  // triggered during keydown dispatch (its own global handler calls setState)
+  // would otherwise remove + re-add this listener mid-dispatch, so the event
+  // is lost and Escape never closes the modal.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Close on Escape so the modal never traps the user.
+  // Capture phase + stable deps ([open] only) => the listener runs before any
+  // bubble-phase handler can trigger a re-render, and is never swapped out
+  // from under the in-flight event.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [open]);
+
+  // Lock the preview scroll while the intro gate overlay is active so the
+  // gate, CTA and Skip Intro stay centered and visible together.
+  useEffect(() => {
+    if (showGatePreview && animScrollRef.current) {
+      animScrollRef.current.scrollTop = 0;
+    }
+  }, [showGatePreview]);
+
+  // Lift the pinned intro gate: play the lift-out animation, start the music,
+  // then unmount the overlay and release the scroll lock.
+  const handleIntroGateLift = () => {
+    setGateLifted(true);
+    if (content.musicUrl && audioRef.current) {
+      audioRef.current.play().catch(() => undefined);
+    }
+    window.setTimeout(() => {
+      setShowGatePreview(false);
+      setGateLifted(false);
+    }, 1150);
+  };
+
   if (!open) return null;
 
   const activePresetMeta = ANIMATION_PRESET_LABELS[activePreset] || ANIMATION_PRESET_LABELS['royal-cinematic'];
@@ -259,19 +308,23 @@ export function AnimationStudioModal({
       role="dialog"
       aria-modal="true"
       aria-label="Animation Studio"
+      onClick={onClose}
     >
       {content.musicUrl && <audio ref={audioRef} src={content.musicUrl} loop preload="none" />}
 
-      <div className="bg-white rounded-3xl border border-antique-gold-200 max-w-6xl w-full overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-[460px_1fr] max-h-[92vh]">
+      <div
+        className={`bg-white rounded-3xl border border-antique-gold-200 max-w-6xl w-full overflow-hidden shadow-2xl grid grid-cols-1 ${previewDevice === 'desktop' ? 'lg:grid-cols-[560px_1fr]' : 'lg:grid-cols-[380px_1fr]'} max-h-[92vh]`}
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Left: Real Selected Template Live Preview Stage */}
-        <div className="bg-[#1B0D12] p-3 sm:p-4 flex flex-col border-r border-antique-gold-200 min-h-0 max-h-[92vh]">
+        <div className="bg-[#1B0D12] p-3 sm:p-4 flex flex-col border-r border-antique-gold-200 min-h-0 max-h-[92vh]" style={{ transition: 'width 200ms ease' }}>
           {/* Preview Header Controls */}
           <div className="flex items-center justify-between gap-2 mb-2.5 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-6 h-6 rounded-full border flex items-center justify-center shrink-0" style={{ borderColor: '#C8A45D' }}>
                 <Sparkles className="w-3 h-3 text-[#C8A45D]" />
               </span>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E8CFA0] truncate">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#E8CFA0]">
                 {activePresetMeta.label} · Live Template
               </span>
             </div>
@@ -279,6 +332,7 @@ export function AnimationStudioModal({
               <button
                 type="button"
                 onClick={() => {
+                  setGateLifted(false);
                   setShowGatePreview(true);
                   setGateReplayKey((k) => k + 1);
                 }}
@@ -315,30 +369,63 @@ export function AnimationStudioModal({
                   {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="rv-modal-close"
+                title="Close Animation Studio"
+                aria-label="Close Animation Studio"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
           {/* Scrollable Actual Selected Invitation Renderer */}
-          <div className="flex-1 min-h-[380px] max-h-[78vh] overflow-y-auto overflow-x-clip rounded-2xl border-2 border-[#C8A45D]/60 bg-white shadow-inner relative">
+          <div className="relative flex-1 min-h-[380px] max-h-[78vh] flex flex-col rounded-2xl overflow-hidden">
             <div
-              ref={modalPreviewRef}
-              className={previewDevice === 'mobile' ? 'w-full max-w-[390px] mx-auto relative' : 'w-full relative'}
+              ref={animScrollRef}
+              className={`flex-1 overflow-y-auto overflow-x-clip rounded-2xl border-2 border-[#C8A45D]/60 bg-white shadow-inner relative ${
+                showGatePreview ? 'rv-scroll-lock' : ''
+              }`}
             >
-              <RoyalBurgundyWebsite
-                project={project}
-                theme={theme}
-                content={content}
-                isPreview
-                showOpeningGate={showGatePreview}
-                veilReplayKey={gateReplayKey}
-                isMobilePreview={previewDevice === 'mobile'}
-              />
+              <div
+                ref={modalPreviewRef}
+                className={`w-full mx-auto relative ${previewDevice === 'mobile' ? 'max-w-[390px]' : 'max-w-[700px]'}`}
+              >
+                <RoyalBurgundyWebsite
+                  project={project}
+                  theme={theme}
+                  content={content}
+                  isPreview
+                  showOpeningGate={false}
+                  isMobilePreview={previewDevice === 'mobile'}
+                  onReplayAnimations={onReplayAnimation}
+                />
+              </div>
             </div>
+            {/* Intro gate pinned to the visible preview-frame viewport — the
+                gate, its CTA and Skip Intro stay centered without scrolling */}
+            {showGatePreview && (
+              <div className="rv-gate-layer">
+                <div className={`rv-gate-frame ${previewDevice === 'mobile' ? 'w-full max-w-[390px]' : 'w-full'}`}>
+                  <VeilIntroOverlay
+                    key={`intro-${gateReplayKey}`}
+                    project={project}
+                    theme={theme}
+                    content={content}
+                    isLifted={gateLifted}
+                    isPreview
+                    onLift={handleIntroGateLift}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Right: Animation Studio Controls */}
-        <div className="p-5 sm:p-6 flex flex-col overflow-y-auto space-y-5">
+        <div className="p-5 sm:p-6 flex flex-col h-full min-h-0 overflow-hidden space-y-5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-burgundy-50 text-burgundy-900 text-[11px] font-semibold mb-1.5">
@@ -362,8 +449,10 @@ export function AnimationStudioModal({
             </button>
           </div>
 
-          {/* Preset Selection */}
-          <div className="space-y-3">
+          {/* Scrollable body */}
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-5">
+            {/* Preset Selection */}
+            <div className="space-y-3">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-burgundy-900">
                 Choose Animation Style
@@ -388,27 +477,46 @@ export function AnimationStudioModal({
                     key={presetId}
                     type="button"
                     onClick={() => handlePresetSelect(presetId)}
-                    className={`p-3 rounded-xl border-2 text-left transition-all relative overflow-hidden ${isLast ? 'sm:col-span-2' : ''} ${
+                    className={`transition-all relative overflow-hidden ${isLast ? 'sm:col-span-full h-auto min-h-[72px] flex flex-col justify-between p-4 rounded-xl border-2' : 'p-3 rounded-xl border-2 text-left'} ${
                       selected
                         ? 'border-burgundy-950 bg-burgundy-50/70 shadow-sm'
-                        : 'border-champagne-200 hover:border-antique-gold-400 bg-white'
+                        : isLast
+                          ? 'border-champagne-200 hover:border-antique-gold-400 bg-white'
+                          : 'border-champagne-200 hover:border-antique-gold-400 bg-white'
                     }`}
                   >
                     <div
-                      className="absolute inset-0 opacity-10"
+                      className={`absolute inset-0 opacity-10 ${isLast ? 'relative z-0 h-auto' : ''}`}
                       style={{ background: preset.gradient }}
                     />
-                    <div className="relative flex items-center gap-2">
+                    <div className="relative flex items-center gap-2 z-10">
                       <span
                         className="w-5 h-5 rounded-full border shrink-0 relative z-10"
                         style={{ background: preset.gradient, borderColor: theme.secondaryColor }}
                       />
                       <span className="text-xs font-semibold text-burgundy-950 relative z-10">{preset.label}</span>
                     </div>
-                    <p className="text-[11px] text-champagne-700 mt-1 relative z-10">{preset.description}</p>
+                    {!isLast && (
+                      <p className="text-[11px] text-champagne-700 mt-1 relative z-10">{preset.description}</p>
+                    )}
                     {selected && (
-                      <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-burgundy-950 text-white flex items-center justify-center">
+                      <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-burgundy-950 text-white flex items-center justify-center z-10">
                         <Check className="w-3 h-3" />
+                      </div>
+                    )}
+                    {isLast && (
+                      <div className="mt-4 flex items-center justify-between gap-3 z-10">
+                        <div className="flex-1 min-w-0 overflow-hidden">
+                          <p className="text-[10px] text-burgundy-900 font-medium leading-snug">
+                            Cinematic confetti, golden sparkles, and celebratory fanfare across every section.
+                          </p>
+                        </div>
+                        {/* Plain span: the wrapping preset button already selects the
+                            preset on click — a nested <button> here is invalid HTML
+                            (button-in-button) and triggers React validateDOMNesting. */}
+                        <span className="text-xs font-semibold text-burgundy-950 hover:text-burgundy-800 uppercase tracking-wider">
+                          Apply
+                        </span>
                       </div>
                     )}
                   </button>
@@ -508,8 +616,9 @@ export function AnimationStudioModal({
             </div>
           )}
 
+          </div>
           {/* Action Buttons */}
-          <div className="pt-4 border-t border-champagne-200 space-y-2.5">
+          <div className="pt-4 border-t border-champagne-200 space-y-2.5 flex-shrink-0">
             <button
               type="button"
               onClick={handleAutoAnimate}
@@ -545,7 +654,7 @@ export function AnimationStudioModal({
               autoPlayNonce={autoPlayNonce}
             />
 
-            <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-champagne-200 p-4 space-y-3">
+            <div className="bg-white/95 backdrop-blur border-t border-champagne-200 px-4 py-3 space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"

@@ -665,12 +665,12 @@ function TemplateCard({
             Open in Studio
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-2 pt-1">
+        <div className="grid grid-cols-1 gap-1 pt-1">
           <NavLink
             to={`/projects/new?template=${template.id}&type=video`}
-            className="btn-secondary py-2 px-3 text-xs text-center flex items-center justify-center gap-1"
+            className="btn-secondary py-2 px-3 text-xs text-center flex items-center justify-center gap-1 whitespace-nowrap w-full"
           >
-            <Clapperboard className="w-3.5 h-3.5" />
+            <Clapperboard className="w-3 h-3" />
             Generate Video
           </NavLink>
         </div>

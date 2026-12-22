@@ -5,6 +5,65 @@ import { DEFAULT_ANIMATIONS } from './defaults';
 import { sanitizeCustomHtml, scopeSectionCss } from './CinematicElements';
 import { generateMobileOverridesCss } from './designDocument';
 
+/** Map of known Google Fonts to their available weights for optimal loading */
+const GOOGLE_FONT_WEIGHTS: Record<string, string> = {
+  'Cinzel': '500;600;700',
+  'Cormorant Garamond': 'ital,wght@0,500;0,600;0,700;1,500',
+  'DM Sans': '400;500;600',
+  'Great Vibes': '',
+  'Playfair Display': 'ital,wght@0,500;0,600;0,700;1,500',
+  'Poppins': '400;500;600',
+  'Tiro Devanagari Hindi': '',
+  'Noto Sans Gurmukhi': '400;600',
+  'Noto Serif Bengali': '400;600',
+  'Noto Serif Tamil': '400;600',
+  'Dancing Script': '600',
+  'Rozha One': '',
+  'Inter': '400;500;600;700',
+  'Montserrat': '400;500;600;700',
+  'Lora': '400;500;600;700',
+  'Merriweather': '400;700;900',
+  'Libre Baskerville': '400;700',
+  'Josefin Sans': '400;600;700',
+  'Quicksand': '400;500;600;700',
+  'Nunito': '400;600;700',
+  'Raleway': '400;500;600;700',
+};
+
+/** Build Google Fonts <link> href from a set of font families */
+function buildGoogleFontsHref(fontFamilies: Set<string>): string {
+  const families = Array.from(fontFamilies)
+    .filter((f) => f && f !== 'Georgia' && f !== 'serif' && f !== 'sans-serif' && f !== 'system-ui')
+    .map((f) => {
+      const weights = GOOGLE_FONT_WEIGHTS[f] || '400;500;600;700';
+      return weights ? `${f.replace(/\s+/g, '+')}:${weights}` : f.replace(/\s+/g, '+');
+    })
+    .join('&family=');
+  return families ? `https://fonts.googleapis.com/css2?family=${families}&display=swap` : '';
+}
+
+/** Collect all font families used in theme, content, and section meta */
+function collectFontFamilies(theme: WebsiteThemeConfig, content: WebsiteContentConfig): Set<string> {
+  const fonts = new Set<string>();
+  if (theme.headingFont) fonts.add(theme.headingFont);
+  if (theme.bodyFont) fonts.add(theme.bodyFont);
+  if (theme.blessingFont) fonts.add(theme.blessingFont);
+  // Countdown fonts from section meta
+  content.sections.forEach((s) => {
+    if (s.countdownNumberFont) fonts.add(s.countdownNumberFont);
+    if (s.countdownLabelFont) fonts.add(s.countdownLabelFont);
+  });
+  // Fonts from element styles
+  Object.values(content.elementStyles || {}).forEach((st) => {
+    if (st.fontFamily) fonts.add(st.fontFamily);
+    if (st.tablet?.fontFamily) fonts.add(st.tablet.fontFamily);
+    if (st.mobile?.fontFamily) fonts.add(st.mobile.fontFamily);
+  });
+  return fonts;
+}
+
+
+
 // Global calendar functions (defined in exported HTML vanilla JS)
 declare global {
   interface Window {
@@ -474,6 +533,20 @@ export function generateStandaloneHtml(
     .map((s) => `<a href="#rv-sec-${escapeHtml(s.id)}" onclick="rvToggleMenu(false)">${escapeHtml(s.label)}</a>`)
     .join('');
 
+  // Collect all font families for dynamic Google Fonts loading
+  const fontFamilies = collectFontFamilies(theme, content);
+  const googleFontsHref = buildGoogleFontsHref(fontFamilies);
+
+  // Countdown typography from section meta (venue/countdown sections)
+  const countdownSection = content.sections.find((s) => s.id === 'countdown' || s.id === 'venue');
+  const cdNumberFont = countdownSection?.countdownNumberFont || theme.headingFont;
+  const cdNumberSize = countdownSection?.countdownNumberSize || 'clamp(1.4rem, 5.5vw, 2.2rem)';
+  const cdNumberColor = countdownSection?.countdownNumberColor || 'var(--secondary)';
+  const cdLabelFont = countdownSection?.countdownLabelFont || theme.bodyFont;
+  const cdLabelSize = countdownSection?.countdownLabelSize || 'clamp(0.56rem, 2.1vw, 0.72rem)';
+  const cdLabelColor = countdownSection?.countdownLabelColor || 'var(--secondary)';
+  const cdLayout = countdownSection?.countdownLayout || 'inline';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -488,7 +561,7 @@ export function generateStandaloneHtml(
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600&family=Great+Vibes&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Serif+Bengali:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  ${googleFontsHref ? `<link href="${googleFontsHref}" rel="stylesheet" />` : ''}
   <style>
     :root {
       --primary: ${theme.primaryColor};
@@ -499,6 +572,13 @@ export function generateStandaloneHtml(
       --font-head: '${theme.headingFont}', Georgia, serif;
       --font-body: '${theme.bodyFont}', sans-serif;
       --font-blessing: '${theme.blessingFont || 'Tiro Devanagari Hindi'}', 'Tiro Devanagari Hindi', serif;
+      --font-countdown-number: '${cdNumberFont}', Georgia, serif;
+      --font-countdown-label: '${cdLabelFont}', sans-serif;
+      --cd-number-size: ${cdNumberSize};
+      --cd-label-size: ${cdLabelSize};
+      --cd-number-color: ${cdNumberColor};
+      --cd-label-color: ${cdLabelColor};
+      --cd-layout: ${cdLayout};
       --pad: ${spacingPad};
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -548,7 +628,7 @@ export function generateStandaloneHtml(
     .rv-polaroid:hover { transform: rotate(0deg) translateY(-6px); }
     .rv-clip { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 14px; height: 24px; border-radius: 4px; background: var(--secondary); }
     .rv-polaroid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 3px; }
-    .rv-polaroid figcaption { font-family: var(--font-head); font-size: 1.35rem; color: #1B3B66; margin-top: 10px; }
+    .rv-polaroid figcaption { font-family: var(--font-head); font-size: clamp(0.75rem, 1.05vw, 0.9rem); color: #1B3B66; margin-top: 10px; line-height: 1.2; text-align: center; white-space: normal; word-break: break-word; overflow: visible; text-overflow: unset; }
     .rv-events-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
     @media (max-width: 640px) { .rv-events-grid { grid-template-columns: 1fr; } }
     .rv-event-card { background: #fff; padding: 24px 18px; border-radius: 18px; border: 1px solid #C5A059; box-shadow: 0 8px 24px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; touch-action: manipulation; }
@@ -565,8 +645,8 @@ export function generateStandaloneHtml(
     .rv-btn:active { transform: scale(0.98); }
     .rv-countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 520px; margin: 24px auto 0; }
     .rv-countdown div { min-width: 0; background: var(--primary); color: var(--accent); padding: 18px 8px; border-radius: 14px; border: 1px solid var(--secondary); }
-    .rv-countdown span { display: block; font-family: var(--font-head); font-size: clamp(1.4rem, 5.5vw, 2.2rem); font-weight: 700; color: var(--secondary); line-height: 1; }
-    .rv-countdown small { display: block; margin-top: 6px; font-size: clamp(0.56rem, 2.1vw, 0.72rem); text-transform: uppercase; letter-spacing: 0.08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rv-countdown span { display: block; font-family: var(--font-countdown-number); font-size: var(--cd-number-size); font-weight: 700; color: var(--cd-number-color); line-height: 1; }
+    .rv-countdown small { display: block; margin-top: 6px; font-family: var(--font-countdown-label); font-size: var(--cd-label-size); color: var(--cd-label-color); text-transform: uppercase; letter-spacing: 0.08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     @media (max-width: 640px) {
       .rv-btn { width: 100%; }
       .rv-countdown { gap: 6px; }
@@ -633,6 +713,69 @@ export function generateStandaloneHtml(
     @keyframes rvPulseGlow { 0% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.08); text-shadow: 0 0 14px rgba(212,175,55,0.75); } 100% { transform: scale(1); text-shadow: none; } }
     [data-rv-countdown="flip-digit"] .rv-cd-flip { display: inline-block; animation: rvFlipDigit 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
     [data-rv-countdown="pulse-glow"] .rv-cd-flip { display: inline-block; animation: rvPulseGlow 0.55s ease; }
+    [data-rv-countdown="marigold-bloom"] .rv-cd-flip { display: inline-block; animation: rvCdMarigold 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* ===== Opening Gates — data-gate ===== */
+    [data-gate="royal-doors"] .rv-door-left { transform-origin: left center; }
+    [data-gate="royal-doors"] .rv-door-right { transform-origin: right center; }
+    [data-gate="royal-doors"]:not([data-gate-lifted="1"]) .rv-door-left { animation: rvDoorsOpenLeft 1.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="royal-doors"]:not([data-gate-lifted="1"]) .rv-door-right { animation: rvDoorsOpenRight 1.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="golden-curtain"] .rv-door-left, [data-gate="golden-curtain"] .rv-door-right { transform-origin: center center; }
+    [data-gate="golden-curtain"]:not([data-gate-lifted="1"]) .rv-door-left { animation: rvCurtainPartLeft 1.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="golden-curtain"]:not([data-gate-lifted="1"]) .rv-door-right { animation: rvCurtainPartRight 1.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="marigold-arch"] .rv-gate-arch { animation: rvArchBloom 1.6s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="marigold-arch"] .rv-gate-dust { animation: rvDustFloat 3s ease-in-out infinite; }
+    [data-gate="lotus-bloom"] .rv-gate-lotus { animation: rvLotusUnfold 1.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="pull-pearls"] .rv-gate-pearl-string { animation: rvPearlsPull 1.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="wax-envelope"] .rv-gate-wax-seal { animation: rvWaxBreak 1.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-gate="wax-envelope"] .rv-gate-envelope-flap { animation: rvEnvelopeOpen 1.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    /* ===== Hero Entrance — data-hero-anim ===== */
+    [data-hero-anim="majestic-bloom"] .rv-hero-bg { animation: rvHeroBgZoom 2.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-hero-anim="majestic-bloom"] .rv-hero-blessing { animation: rvHeroTextFade 1.2s cubic-bezier(0.22,1,0.36,1) 0.3s both; }
+    [data-hero-anim="majestic-bloom"] .rv-hero-names { animation: rvHeroNamesReveal 1.6s cubic-bezier(0.22,1,0.36,1) 0.7s both; }
+    [data-hero-anim="majestic-bloom"] .rv-hero-details { animation: rvHeroDetailsSlide 1.4s cubic-bezier(0.22,1,0.36,1) 1.1s both; }
+    [data-hero-anim="majestic-bloom"] .rv-hero-cta { animation: rvHeroCtaPop 0.8s cubic-bezier(0.22,1,0.36,1) 1.5s both; }
+    [data-hero-anim="arch-rise"] .rv-hero-bg { animation: rvHeroBgZoom 2.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-hero-anim="arch-rise"] .rv-hero-frame { animation: rvHeroFrameRise 1.8s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+    [data-hero-anim="arch-rise"] .rv-hero-blessing { animation: rvHeroTextFade 1s cubic-bezier(0.22,1,0.36,1) 0.5s both; }
+    [data-hero-anim="arch-rise"] .rv-hero-names { animation: rvHeroNamesReveal 1.4s cubic-bezier(0.22,1,0.36,1) 0.9s both; }
+    [data-hero-anim="royal-glide"] .rv-hero-bg { animation: rvHeroBgZoom 2.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-hero-anim="royal-glide"] .rv-hero-card { animation: rvHeroGlide 1.4s cubic-bezier(0.22,1,0.36,1) 0.3s both; }
+
+    /* ===== Card Reveal Styles — data-card-reveal ===== */
+    [data-card-reveal="3d-flip"] .rv-card-veil { transform-origin: left center; backface-visibility: hidden; animation: rvCard3dFlip 0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-card-reveal="curtain-split"] .rv-card-veil { clip-path: inset(0 0 0 0); animation: rvCardCurtainSplit 0.9s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-card-reveal="wax-seal-pop"] .rv-card-veil { animation: rvCardWaxPop 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    [data-card-reveal="royal-scroll-unroll"] .rv-card-veil { transform-origin: top center; animation: rvCardScrollUnroll 0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-card-reveal="velvet-slide-left"] .rv-card-veil { animation: rvCardVelvetSlide 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-card-reveal="lotus-bloom-reveal"] .rv-card-veil { transform-origin: center center; animation: rvCardLotusBloom 0.9s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    /* ===== Ambient Particles — data-particles ===== */
+    .rv-particle-layer { position: absolute; inset: 0; pointer-events: none; z-index: 40; overflow: visible; }
+    .rv-particle { position: absolute; border-radius: 50%; opacity: 0.85; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); animation: rvParticleFloat linear infinite; }
+    .rv-particle.fg { z-index: 42; filter: blur(0px); }
+    .rv-particle.bg { z-index: 38; filter: blur(1.5px); opacity: 0.55; }
+    [data-particles="gold-sparkles"] .rv-particle { background: radial-gradient(circle, #F5D061 0%, #C5A059 60%, transparent 100%); box-shadow: 0 0 10px rgba(245,208,97,0.6); }
+    [data-particles="marigold-petals"] .rv-particle { background: radial-gradient(circle, #FBBF24 0%, #D97706 70%, transparent 100%); border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%; box-shadow: 0 0 8px rgba(251,191,36,0.5); }
+    [data-particles="rose-petals"] .rv-particle { background: radial-gradient(circle, #FBCFE8 0%, #E879F9 70%, transparent 100%); border-radius: 55% 45% 60% 40% / 45% 55% 35% 55%; box-shadow: 0 0 8px rgba(232,121,249,0.5); }
+    [data-particles="diya-lights"] .rv-particle { background: radial-gradient(circle, #FDE047 0%, #F59E0B 60%, transparent 100%); box-shadow: 0 0 12px rgba(253,224,71,0.8); }
+
+    /* ===== Card Accent Effects — data-accent ===== */
+    @keyframes rvGoldSheen { 0% { transform: translateX(-120%); } 40%, 60% { transform: translateX(120%); } 100% { transform: translateX(-120%); } }
+
+    /* ===== Background Ambience — data-ambience ===== */
+    .rv-ambience-pulse { position: absolute; inset: 0; pointer-events: none; z-index: 5; border-radius: 50%; animation: rvAmbienceBreathe 6s ease-in-out infinite; }
+    [data-ambience="marigold-aura"] .rv-ambience-pulse { background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.25), transparent 60%); }
+    [data-ambience="palace-lanterns"] .rv-ambience-pulse { background: radial-gradient(circle at 30% 30%, rgba(255, 183, 77, 0.22), transparent 48%); }
+    [data-ambience="starry-night"] .rv-ambience-pulse { background: radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.15), transparent 40%); }
+    [data-ambience="subtle-glow"] .rv-ambience-pulse { background: radial-gradient(circle at 50% 40%, rgba(197, 160, 89, 0.16), transparent 55%); }
+
+    /* ===== Section Transitions — data-section-trans ===== */
+    .rv-sec-transition-pulse { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
+    [data-section-trans="royal-curtain"] .rv-sec-transition-pulse { animation: rvSecPulseRoyal 0.72s cubic-bezier(0.22,1,0.36,1) forwards; }
+    [data-section-trans="marigold-wipe"] .rv-sec-transition-pulse { animation: rvSecPulseMarigold 0.72s cubic-bezier(0.22,1,0.36,1) forwards; }
+
     .rv-ribbon-divider { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
     .rv-ribbon-tab { width: 12px; height: 26px; background: linear-gradient(90deg, #0A3540, #0F4C5C, #0A3540); border-left: 1px solid #C5A059; border-right: 1px solid #C5A059; }
     .rv-ribbon-seal { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E8CFA0, #C5A059 75%); border: 1.5px solid #FBF7F0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #0A3540; margin: -6px 0; z-index: 2; }
@@ -641,6 +784,51 @@ export function generateStandaloneHtml(
     .rv-petals { position: absolute; inset: 0 0 auto 0; height: 160px; overflow: hidden; pointer-events: none; z-index: 1; }
     .rv-petal { position: absolute; top: 0; width: 10px; height: 14px; border-radius: 60% 40% 70% 30%; opacity: 0; animation: rvPetalFall var(--pd, 7s) ease-in-out var(--pdelay, 0s) infinite; }
     @keyframes rvPetalFall { 0% { transform: translate3d(0,-12px,0) rotate(0deg); opacity: 0; } 15% { opacity: 0.75; } 85% { opacity: 0.65; } 100% { transform: translate3d(26px,140px,0) rotate(220deg); opacity: 0; } }
+
+    /* ===== Opening Gates — data-gate ===== */
+    @keyframes rvDoorsOpenLeft { 0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; } 100% { transform: perspective(1200px) rotateY(-110deg); opacity: 0; } }
+    @keyframes rvDoorsOpenRight { 0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; } 100% { transform: perspective(1200px) rotateY(110deg); opacity: 0; } }
+    @keyframes rvCurtainPartLeft { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-105%); opacity: 0; } }
+    @keyframes rvCurtainPartRight { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(105%); opacity: 0; } }
+    @keyframes rvArchBloom { 0% { transform: scaleY(0) scaleX(0.3); opacity: 0; transform-origin: bottom center; } 40% { transform: scaleY(1.05) scaleX(0.95); opacity: 0.9; transform-origin: bottom center; } 100% { transform: scaleY(1) scaleX(1); opacity: 1; transform-origin: bottom center; } }
+    @keyframes rvDustFloat { 0%, 100% { transform: translateY(0) translateX(0); opacity: 0.4; } 50% { transform: translateY(-40px) translateX(20px); opacity: 0.8; } }
+    @keyframes rvLotusUnfold { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 60% { transform: scale(1.1) rotate(10deg); opacity: 0.9; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+    @keyframes rvPearlsPull { 0% { transform: translateY(100%); opacity: 1; } 100% { transform: translateY(-10%); opacity: 0; } }
+    @keyframes rvWaxBreak { 0% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(1.15) rotate(12deg); opacity: 1; } 100% { transform: scale(0.85) rotate(-8deg); opacity: 0; } }
+    @keyframes rvEnvelopeOpen { 0% { transform: translateY(0) rotateX(0); } 100% { transform: translateY(-60px) rotateX(60deg); opacity: 0; } }
+
+    /* ===== Hero Entrance — data-hero-anim ===== */
+    @keyframes rvHeroBgZoom { 0% { transform: scale(1.06); opacity: 0.95; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes rvHeroFrameRise { 0% { transform: translateY(40px) scale(0.95); opacity: 0; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3)); } 100% { transform: translateY(0) scale(1); opacity: 1; filter: drop-shadow(0 0 30px rgba(197, 160, 89, 0.35)); } }
+    @keyframes rvHeroTextFade { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes rvHeroNamesReveal { 0% { opacity: 0; transform: translateY(10px) scale(0.95); filter: drop-shadow(0 0 0 rgba(0,0,0,0)); } 50% { filter: drop-shadow(0 0 12px rgba(197, 160, 89, 0.6)); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: drop-shadow(0 0 0 rgba(0,0,0,0)); } }
+    @keyframes rvHeroDetailsSlide { 0% { opacity: 0; transform: translateX(-16px); } 100% { opacity: 1; transform: translateX(0); } }
+    @keyframes rvHeroCtaPop { 0% { opacity: 0; transform: scale(0.85); } 80% { transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+
+    /* ===== Card Reveal Styles — data-card-reveal ===== */
+    @keyframes rvCard3dFlip { 0% { transform: perspective(900px) rotateY(-95deg); opacity: 0; } 100% { transform: perspective(900px) rotateY(0deg); opacity: 1; } }
+    @keyframes rvCardCurtainSplit { 0% { clip-path: inset(0 50% 0 50%); opacity: 0; } 100% { clip-path: inset(0 0 0 0); opacity: 1; } }
+    @keyframes rvCardWaxPop { 0% { transform: scale(1.18); filter: blur(4px); opacity: 0; } 100% { transform: scale(1); filter: blur(0); opacity: 1; } }
+    @keyframes rvCardScrollUnroll { 0% { transform: scaleY(0); opacity: 0; } 100% { transform: scaleY(1); opacity: 1; } }
+    @keyframes rvCardVelvetSlide { 0% { transform: translateX(-108%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+    @keyframes rvCardLotusBloom { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.08) rotate(5deg); opacity: 0.95; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+
+    /* ===== Ambient Particles — data-particles ===== */
+    @keyframes rvParticleFloat { 0% { transform: translateY(0) translateX(0) rotateX(0) rotateY(0) rotateZ(0); opacity: 0; } 10% { opacity: 0.9; } 50% { transform: translateY(-40px) translateX(15px) rotateX(20deg) rotateY(15deg) rotateZ(90deg); opacity: 0.6; } 90% { opacity: 0.9; } 100% { transform: translateY(-120px) translateX(-15px) rotateX(-20deg) rotateY(-15deg) rotateZ(-90deg); opacity: 0; } }
+
+    /* ===== Card Accent Effects — data-accent ===== */
+    @keyframes rvGoldSheen { 0% { transform: translateX(-120%); } 40%, 60% { transform: translateX(120%); } 100% { transform: translateX(-120%); } }
+
+    /* ===== Background Ambience — data-ambience ===== */
+    @keyframes rvAmbienceBreathe { 0%, 100% { transform: scale(1); opacity: 0.25; } 50% { transform: scale(1.15); opacity: 0.55; } }
+
+    /* ===== Section Transitions — data-section-trans ===== */
+    @keyframes rvSecPulseRoyal { 0% { opacity: 0; transform: scaleX(0); background: linear-gradient(90deg, rgba(15,76,92,0.38), rgba(197,160,89,0.35), rgba(15,76,92,0.38)); } 35% { opacity: 0.85; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.05); } }
+    @keyframes rvSecPulseMarigold { 0% { opacity: 0; transform: scaleX(0); background: linear-gradient(90deg, transparent, rgba(245,130,32,0.42), transparent); } 35% { opacity: 0.85; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.05); } }
+
+    /* ===== Countdown Tick — data-countdown-anim ===== */
+    @keyframes rvCdMarigold { 0% { transform: scale(0.8); opacity: 0.5; filter: hue-rotate(0deg); } 100% { transform: scale(1); opacity: 1; filter: hue-rotate(360deg); } }
+
     .rv-cal-card { max-width: 310px; margin: 36px auto 0; padding: 28px 22px 24px; background: #FBF7F0; border: 1.5px solid #C5A059; border-radius: 150px 150px 20px 20px; box-shadow: 0 10px 26px rgba(0,0,0,0.06); position: relative; }
     .rv-cal-seal { width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E8CFA0, #C5A059 75%); border: 2px solid #FBF7F0; color: #0F4C5C; display: flex; align-items: center; justify-content: center; margin: -48px auto 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
     .rv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: 0.76rem; }
@@ -673,7 +861,7 @@ export function generateStandaloneHtml(
     ${generateMobileOverridesCss(content.elementStyles)}
   </style>
 </head>
-<body data-rv-hero="${escapeHtml(anim.heroEntrance)}" data-rv-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-rv-scroll="${escapeHtml(anim.scrollEntrance)}" data-rv-accent="${escapeHtml(anim.cardAccentEffect)}" data-rv-countdown="${escapeHtml(anim.countdownTick)}" data-rv-ambience="${escapeHtml(anim.backgroundAmbience)}" data-rv-transition="${escapeHtml(anim.sectionTransition)}" ${content.animationStudio?.reducedMotion ? 'data-rv-reduced-motion="1"' : ''} ${content.animationStudio?.enabled ? `data-rv-auto-animate="${escapeHtml(content.animationStudio.preset)}"` : ''}>
+<body data-gate="${escapeHtml(anim.openingGate)}" data-hero-anim="${escapeHtml(anim.heroEntrance)}" data-card-reveal="${escapeHtml(anim.cardRevealStyle)}" data-scroll-anim="${escapeHtml(anim.scrollEntrance)}" data-accent="${escapeHtml(anim.cardAccentEffect)}" data-particles="${escapeHtml(anim.ambientParticles)}" data-countdown-anim="${escapeHtml(anim.countdownTick)}" data-section-trans="${escapeHtml(anim.sectionTransition)}" data-ambience="${escapeHtml(anim.backgroundAmbience)}" ${content.animationStudio?.reducedMotion ? 'data-rv-reduced-motion="1"' : ''} ${content.animationStudio?.enabled ? `data-rv-auto-animate="${escapeHtml(content.animationStudio.preset)}"` : ''}>
   ${anim.backgroundAmbience !== 'none' ? `<div style="position:fixed;inset:0;pointer-events:none;z-index:1;${anim.backgroundAmbience === 'starfield-sky' ? 'background-image:radial-gradient(rgba(250,246,239,0.7) 1.5px,transparent 1.5px);background-size:36px 36px;opacity:0.35' : anim.backgroundAmbience === 'marigold-aura' ? 'background:radial-gradient(circle at 20% 20%,rgba(245,130,32,0.2),transparent 55%)' : anim.backgroundAmbience === 'palace-lanterns' || anim.backgroundAmbience === 'diya-glow-bg' ? 'background:radial-gradient(circle at 18% 12%,rgba(255,183,77,0.28),transparent 38%),radial-gradient(circle at 82% 16%,rgba(255,152,0,0.26),transparent 38%)' : 'background:radial-gradient(circle at 50% 18%,rgba(212,175,55,0.14),transparent 60%)'}" aria-hidden="true"></div>` : ''}
   ${veilIntroHtml}
   ${content.musicUrl ? `<audio id="rv-audio" src="${escapeHtml(content.musicUrl)}" loop preload="none"></audio>` : ''}
@@ -777,6 +965,7 @@ export function generateStandaloneHtml(
         if (s.rotate) t.push('rotate(' + s.rotate + 'deg)');
         if (t.length) el.style.transform = t.join(' ');
         if (s.opacity !== undefined) el.style.opacity = String(s.opacity);
+        if (s.hidden) el.style.display = 'none';
         if (s.color) el.style.color = s.color;
         if (s.bgColor) el.style.backgroundColor = s.bgColor;
         if (s.textAlign) el.style.textAlign = s.textAlign;
@@ -803,6 +992,30 @@ export function generateStandaloneHtml(
         else if (s.frameShape === 'heart') el.style.clipPath = 'polygon(50% 88%, 15% 56%, 5% 36%, 12% 16%, 30% 10%, 50% 28%, 70% 10%, 88% 16%, 95% 36%, 85% 56%)';
         else if (s.frameShape === 'polaroid') { el.style.borderRadius = '4px'; el.style.padding = '8px 8px 28px 8px'; el.style.backgroundColor = '#ffffff'; el.style.boxShadow = '0 10px 26px rgba(0,0,0,0.22)'; }
         else if (s.borderRadius !== undefined) el.style.borderRadius = s.borderRadius + 'px';
+        // Layout properties
+        if (s.width !== undefined) el.style.width = s.width + 'px';
+        if (s.height !== undefined) el.style.height = s.height + 'px';
+        if (s.minWidth !== undefined) el.style.minWidth = s.minWidth + 'px';
+        if (s.maxWidth !== undefined) el.style.maxWidth = s.maxWidth + 'px';
+        if (s.minHeight !== undefined) el.style.minHeight = s.minHeight + 'px';
+        if (s.maxHeight !== undefined) el.style.maxHeight = s.maxHeight + 'px';
+        if (s.margin) el.style.margin = s.margin;
+        if (s.padding) el.style.padding = s.padding;
+        if (s.overflow) el.style.overflow = s.overflow;
+        if (s.textDecoration) el.style.textDecoration = s.textDecoration;
+        if (s.objectFit) el.style.objectFit = s.objectFit;
+        if (s.objectPosX !== undefined || s.objectPosY !== undefined) el.style.objectPosition = (s.objectPosX ?? 50) + '% ' + (s.objectPosY ?? 50) + '%';
+        // Filters
+        var flt = [];
+        if (s.filterBrightness !== undefined && s.filterBrightness !== 100) flt.push('brightness(' + s.filterBrightness + '%)');
+        if (s.filterContrast !== undefined && s.filterContrast !== 100) flt.push('contrast(' + s.filterContrast + '%)');
+        if (s.filterSaturate !== undefined && s.filterSaturate !== 100) flt.push('saturate(' + s.filterSaturate + '%)');
+        if (s.filterSepia) flt.push('sepia(' + s.filterSepia + '%)');
+        if (s.filterGrayscale) flt.push('grayscale(' + s.filterGrayscale + '%)');
+        if (s.filterHueRotate) flt.push('hue-rotate(' + s.filterHueRotate + 'deg)');
+        if (s.filterBlur) flt.push('blur(' + s.filterBlur + 'px)');
+        if (flt.length) el.style.filter = flt.join(' ');
+        if (s.textOverride !== undefined && el.childElementCount === 0) el.textContent = s.textOverride;
         if (s.objectFit) el.style.objectFit = s.objectFit;
         if (s.objectPosX !== undefined || s.objectPosY !== undefined) el.style.objectPosition = (s.objectPosX ?? 50) + '% ' + (s.objectPosY ?? 50) + '%';
         var flt = [];

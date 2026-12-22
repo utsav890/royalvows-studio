@@ -38,7 +38,7 @@ export function VeilIntroOverlay({
         e.stopPropagation();
         onLift();
       }}
-      className="absolute top-3 right-3 z-40 px-3 py-1.5 min-h-[36px] rounded-full text-[10px] uppercase tracking-[0.18em] font-semibold bg-black/45 hover:bg-black/65 text-[#F8EBD5] border border-[#C8A45D]/70 backdrop-blur-sm transition-colors"
+      className="rv-skip-btn px-3 py-1.5 min-h-[36px] rounded-full text-[10px] uppercase tracking-[0.18em] font-semibold bg-black/45 hover:bg-black/65 text-[#F8EBD5] border border-[#C8A45D]/70 backdrop-blur-sm transition-colors"
       aria-label="Skip Intro"
     >
       Skip Intro
@@ -78,10 +78,10 @@ export function VeilIntroOverlay({
 
   if (gateStyle === 'golden-curtain') {
     return (
-      <div className={`${gatePos} flex ${previewAlign} justify-center overflow-hidden select-none`} onClick={handleClick} role="dialog" aria-label="Golden Curtain Reveal invitation cover">
+      <div className={`${gatePos} flex flex-col items-center justify-center overflow-hidden select-none rv-opening-gate-overlay`} style={{ background: '#FBF7F0' }} onClick={handleClick} role="dialog" aria-label="Golden Curtain Reveal invitation cover">
         {skipButton}
-        <div className="rv-door-left absolute inset-y-0 left-0 w-1/2 border-r-2 transition-transform duration-1000" style={{ transform: isLifted ? 'translateX(-100%)' : 'translateX(0)', background: 'repeating-linear-gradient(90deg, #520D20 0px, #6D142C 18px, #3B0917 36px, #7A1A34 52px)', borderColor: '#E8CFA0', boxShadow: 'inset -12px 0 28px rgba(0,0,0,0.45)' }} />
-        <div className="rv-door-right absolute inset-y-0 right-0 w-1/2 border-l-2 transition-transform duration-1000" style={{ transform: isLifted ? 'translateX(100%)' : 'translateX(0)', background: 'repeating-linear-gradient(90deg, #520D20 0px, #6D142C 18px, #3B0917 36px, #7A1A34 52px)', borderColor: '#E8CFA0', boxShadow: 'inset 12px 0 28px rgba(0,0,0,0.45)' }} />
+        <div className="rv-door-left rv-curtain-panel absolute inset-y-0 left-0 border-r-2 transition-transform duration-1000" style={{ transform: isLifted ? 'translateX(-100%)' : 'translateX(0)', background: 'repeating-linear-gradient(90deg, #520D20 0px, #6D142C 18px, #3B0917 36px, #7A1A34 52px)', borderColor: '#E8CFA0', boxShadow: 'inset -12px 0 28px rgba(0,0,0,0.45)', opacity: 1 }} />
+        <div className="rv-door-right rv-curtain-panel absolute inset-y-0 right-0 border-l-2 transition-transform duration-1000" style={{ transform: isLifted ? 'translateX(100%)' : 'translateX(0)', background: 'repeating-linear-gradient(90deg, #520D20 0px, #6D142C 18px, #3B0917 36px, #7A1A34 52px)', borderColor: '#E8CFA0', boxShadow: 'inset 12px 0 28px rgba(0,0,0,0.45)', opacity: 1 }} />
         <div className="relative z-20 text-center px-6 py-8 max-w-sm">
           <div className="w-20 h-20 mx-auto mb-4 rounded-full border-2 border-[#E8CFA0] flex items-center justify-center bg-[#240B13]/85 shadow-xl">
             <span className="text-lg font-bold tracking-wider text-[#E8CFA0]" style={{ fontFamily: `'${theme.headingFont}', serif` }}>{initials}</span>
@@ -102,7 +102,7 @@ export function VeilIntroOverlay({
         <svg viewBox="0 0 400 220" className="absolute top-0 inset-x-0 w-full h-auto pointer-events-none" aria-hidden="true">
           <path d="M0 10 Q200 185 400 10" fill="none" stroke="#68765A" strokeWidth="6" strokeDasharray="8 6" />
           {[35, 75, 115, 155, 200, 245, 285, 325, 365].map((cx, i) => {
-            const cy = 22 + Math.sin((i / 8) * Math.PI) * 82;
+            const cy = 12 + Math.abs(Math.cos((i / 8) * Math.PI)) * 20;
             const fill = i % 2 === 0 ? '#E89B2D' : '#C94B5A';
             return (
               <g key={cx}>
@@ -113,6 +113,8 @@ export function VeilIntroOverlay({
           })}
         </svg>
         <div className="relative z-20 text-center px-6 py-8 max-w-sm mt-12">
+          {/* Backdrop separates blessing & couple names from garland circles behind */}
+          <div className="absolute inset-0 rounded-2xl bg-[#FDF6E9]/80 backdrop-blur-sm -z-1" />
           <p className="text-lg mb-1" style={{ fontFamily: `'${theme.blessingFont || 'Tiro Devanagari Hindi'}', serif`, color: '#520D20' }}>{content.hindiBlessing || 'श्री गणेशाय नमः'}</p>
           <p className="text-[10px] uppercase tracking-[0.26em] font-semibold mb-3" style={{ color: '#8A5A1E' }}>Floral Garland Welcome</p>
           <h2 className="text-3xl sm:text-4xl font-semibold mb-2" style={{ fontFamily: `'${theme.headingFont}', Georgia, serif`, color: '#520D20' }}>{bride} <span style={{ color: '#C8A45D' }}>&amp;</span> {groom}</h2>
@@ -195,7 +197,7 @@ export function VeilIntroOverlay({
             {content.hindiBlessing || 'श्री गणेशाय नमः'}
           </p>
           <p className="text-[10px] uppercase tracking-[0.26em] font-semibold mb-4" style={{ color: '#C5A059' }}>
-            {groom} &amp; {bride} &mdash; Royal Wedding Invitation
+            {bride} &amp; {groom} &mdash; Royal Wedding Invitation
           </p>
           <div
             className="w-24 h-24 mx-auto rounded-full flex items-center justify-center shadow-2xl mb-5 transition-transform duration-300 hover:scale-105"
@@ -233,7 +235,8 @@ export function VeilIntroOverlay({
       <div
         className={`${isPreview ? 'absolute inset-0 z-30' : 'fixed inset-0 z-50 rv-hero-vh'} rv-veil-intro rv-safe-bottom ${
           isLifted ? 'rv-veil-intro--lifted' : ''
-        } flex items-center justify-center overflow-hidden select-none`}
+        } rv-wax-envelope-bg flex items-center justify-center overflow-hidden select-none rv-opening-gate-overlay`}
+        style={{ background: '#FBF7F0' }}
         onClick={handleClick}
         role="dialog"
         aria-label="Wax Seal Envelope invitation cover"
@@ -247,9 +250,9 @@ export function VeilIntroOverlay({
           className="rv-env-bottom absolute inset-x-0 bottom-0 h-1/2 border-t-2"
           style={{ background: 'linear-gradient(0deg, #FBF7F0 0%, #EFE5D3 100%)', borderColor: '#C5A059' }}
         />
-        <div className="relative z-20 text-center px-6">
+        <div className="relative z-20 text-center px-4 sm:px-6">
           <p className="text-[11px] uppercase tracking-[0.26em] font-semibold mb-3" style={{ color: '#0F4C5C' }}>
-            {groom} &amp; {bride} &mdash; You Are Cordially Invited
+            {bride} &amp; {groom} &mdash; You Are Cordially Invited
           </p>
           <button
             type="button"
@@ -324,7 +327,7 @@ export function VeilIntroOverlay({
             {content.hindiBlessing || 'श्री गणेशाय नमः'}
           </p>
           <p className="text-[11px] uppercase tracking-[0.26em] font-semibold" style={{ color: '#E8CFA0' }}>
-            {groom} &amp; {bride} &mdash; Royal Wedding Invitation
+            {bride} &amp; {groom} &mdash; Royal Wedding Invitation
           </p>
           <h2
             className="text-4xl sm:text-5xl font-semibold leading-tight"
@@ -445,7 +448,7 @@ export function VeilIntroOverlay({
 
 export function RibbonDivider() {
   return (
-    <div className="flex flex-col items-center justify-center py-2 select-none" aria-hidden="true">
+    <div className="w-full flex flex-col items-center justify-center py-2 select-none" style={{ margin: '16px auto', display: 'flex', justifyContent: 'center', width: '100%' }} aria-hidden="true">
       {/* Vertical peacock-teal satin ribbon bookmark */}
       <div
         className="w-3 h-7 rounded-t-sm"
@@ -516,7 +519,7 @@ export function FloatingPetals({
     { left: '92%', dur: '6.0s', delay: '0.9s', color: colors[0] },
   ];
   return (
-    <div className="absolute inset-x-0 top-0 h-56 overflow-hidden pointer-events-none z-20" aria-hidden="true">
+    <div className="absolute inset-x-0 top-0 h-56 overflow-hidden pointer-events-none z-1" aria-hidden="true">
       {petals.map((p, i) => (
         <span
           key={i}

@@ -170,8 +170,8 @@ export function StudioBackgroundsDrawer({
                   className="w-full h-9 rounded-lg border border-champagne-300 shadow-sm group-hover:scale-105 transition-transform"
                   style={{ backgroundColor: swatch.value }}
                 />
-                <span className="text-[10px] text-dark-brown-600 truncate w-full text-center">
-                  {swatch.label.split(' ')[0]}
+                <span className="rv-swatch-label" title={swatch.label}>
+                  {swatch.label}
                 </span>
               </button>
             );
